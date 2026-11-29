@@ -19309,6 +19309,9 @@ installPolyV2Compat(window);
             bets.push(sebBet(p, stake, (Number(p.cashPnl) || 0) + (Number(p.realizedPnl) || 0), settled ? "done" : "open", settled ? end : null, acct, firstBuys));
           });
         }
+        // An account listed with propsOnly gives this tab its long-term props
+        // only (Seb 2.0 shows seb-whale's props, on request, 2026-11-30).
+        bets = bets.filter(function (b) { return !b.acct.propsOnly || isLongTermSlug(b.evSlug || b.slug); });
         // Long-term props sold before the end at a loss or about even are
         // cash-outs, not lost bets (on request, 2026-10-28): left out. A prop
         // really lost at resolution loses about the whole stake, so it stays.
@@ -20267,8 +20270,10 @@ installPolyV2Compat(window);
   setTimeout(function () { if (!document.getElementById("tab-seb").classList.contains("active")) SEB_TAB.load(); }, 20000);
   var SEB2_TAB = makeSeb({
     p: "seb2", metaPrefix: "seb2meta-", inherit: false, noSportOrigin: true,
-    accounts: [SEB_PREDICT_ACCOUNT],
-    intro: "Le même affichage que Seb, pour le compte sebpredict seul, en copie blanche : aucune note reprise de Saison 26/27 ni de Seb. Note la confiance (S/A/B) et l'ampleur (++ + - --) sur chaque carte en bas ; elles ne comptent qu'ici."
+    // seb-whale (the main account) lends its props; their rating record is
+    // Seb's own (sebmeta-), so a prop is rated once for both tabs
+    accounts: [SEB_PREDICT_ACCOUNT, Object.assign({ tag: "whale", metaPrefix: "sebmeta-", propsOnly: true }, SEB_MAIN_ACCOUNT, { label: "Profil seb-whale" })],
+    intro: "Le même affichage que Seb, pour le compte sebpredict, en copie blanche : aucune note reprise de Saison 26/27 ni de Seb. S'y ajoutent les props (paris long terme) du compte seb-whale, avec l'étiquette « whale » et la note qu'ils ont dans Seb. Note la confiance (S/A/B) et l'ampleur (++ + - --) sur chaque carte en bas."
   });
   var SEB2_STORE = SEB2_TAB.store;
 
