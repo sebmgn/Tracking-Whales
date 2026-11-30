@@ -2615,6 +2615,52 @@
   .seb-props-selbar { font-size: 12px; color: var(--text-dim); margin: 8px 0 2px; }
   .seb-props-selbar b { color: #14b8a6; }
   .seb-props-selbar .seb-btn { margin-left: 8px; padding: 2px 9px; font-size: 11.5px; }
+  .seb-pv-nav { margin: 10px 0 8px; }
+  .seb-pv-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; margin: 2px 0 8px; align-items: center; }
+  .seb-pv-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .seb-pv-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .seb-pv-legend i.tick { width: 3px; height: 14px; border-radius: 1px; background: var(--text); }
+  .seb-pv-legend i.dot { border-radius: 50%; background: #14b8a6; }
+  .seb-pv-grp { cursor: pointer; }
+  .seb-pv-grp td { background: color-mix(in srgb, var(--panel-border) 35%, transparent); }
+  .seb-pv-grp:hover td { background: color-mix(in srgb, #14b8a6 14%, transparent); }
+  .seb-pv-sub td.seb-q { padding-left: 22px; }
+  .seb-pv-theme td .seb-dim { font-size: 11px; }
+  .seb-pv-cal { display: grid; gap: 6px; align-items: end; height: 176px; }
+  .seb-pv-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; height: 100%; cursor: pointer; border-radius: 6px; padding: 2px; }
+  .seb-pv-col.empty { cursor: default; }
+  .seb-pv-col:not(.empty):hover { background: color-mix(in srgb, #14b8a6 10%, transparent); }
+  .seb-pv-col.on { background: color-mix(in srgb, #14b8a6 20%, transparent); }
+  .seb-pv-col .bar { width: 100%; max-width: 52px; border-radius: 4px 4px 0 0; background: #14b8a6; display: flex; flex-direction: column; overflow: hidden; }
+  .seb-pv-col .bar i { display: block; background: var(--green); border-bottom: 2px solid var(--panel); }
+  .seb-pv-col .v { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .seb-pv-col .m { font-size: 11px; color: var(--text-dim); border-top: 1px solid var(--panel-border); width: 100%; text-align: center; padding-top: 3px; white-space: nowrap; }
+  .seb-pv-rows { display: flex; flex-direction: column; gap: 2px; }
+  .seb-pv-row { display: grid; grid-template-columns: 18px minmax(150px, 230px) 1fr 150px 100px; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .seb-pv-row:hover { background: color-mix(in srgb, #14b8a6 8%, transparent); }
+  .seb-pv-row.on { background: color-mix(in srgb, #14b8a6 16%, transparent); }
+  .seb-pv-row .lab { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seb-pv-row .val, .seb-pv-row .val2 { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .seb-pv-row .val { color: var(--text-dim); font-size: 12px; }
+  .seb-pv-row .val2 { font-weight: 700; }
+  .seb-pv-row .rg { display: flex; gap: 2px; height: 14px; }
+  .seb-pv-row .rg i { display: block; height: 100%; }
+  .seb-pv-row .rg .r { background: var(--red); border-radius: 4px 0 0 4px; opacity: .85; }
+  .seb-pv-row .rg .g { background: var(--green); border-radius: 0 4px 4px 0; }
+  .seb-pv-row .px { position: relative; height: 18px; margin: 0 7px; }
+  .seb-pv-row .px::before { content: ""; position: absolute; left: -7px; right: -7px; top: 8px; height: 2px; background: var(--panel-border); }
+  .seb-pv-row .px i { position: absolute; display: block; }
+  .seb-pv-row .px .seg { top: 7px; height: 4px; border-radius: 2px; }
+  .seb-pv-row .px .in { top: 2px; width: 3px; height: 14px; margin-left: -1.5px; background: var(--text); border-radius: 1px; }
+  .seb-pv-row .px .now { top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 0 2px var(--panel); }
+  .seb-pv-axis { display: grid; grid-template-columns: 18px minmax(150px, 230px) 1fr 150px 100px; gap: 10px; padding: 0 6px; font-size: 11px; color: var(--text-dim); }
+  .seb-pv-axis div { position: relative; height: 16px; margin: 0 7px; }
+  .seb-pv-axis b { position: absolute; transform: translateX(-50%); font-weight: 500; }
+  .seb-pv-scen { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .seb-pv-scen > div { border: 1px solid var(--panel-border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+  .seb-pv-scen .n { font-size: 12px; color: var(--text-dim); min-height: 2.6em; line-height: 1.3; }
+  .seb-pv-scen b { font-size: 22px; font-variant-numeric: tabular-nums; }
+  .seb-pv-scen .s { font-size: 11.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
   .seb-props-row { cursor: pointer; }
   .seb-props-row:hover td { background: color-mix(in srgb, #14b8a6 8%, transparent); }
   .seb-props-row.on td { background: color-mix(in srgb, #14b8a6 16%, transparent); opacity: 1; }
@@ -20164,6 +20210,22 @@ installPolyV2Compat(window);
       document.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest("[data-seb-tip]")) sebTipHide(); });
       window.addEventListener("scroll", sebTipHide, true);
     }
+    // ROI if won, per year of money tied up (D)
+    function propYearRoi(b) {
+      var due = sebDueMs(b), days = due ? (due - Date.now()) / 86400000 : null;
+      return b.avg > 0 && days != null && days >= 1 ? (1 / b.avg - 1) * 100 * 365 / days : null;
+    }
+    // A prop's theme, read in its Polymarket title (B)
+    function propTheme(b) {
+      var t = String(b.title || "");
+      if (/relegat/i.test(t)) return "Relégation";
+      if (/top (\d+|four|six)\b/i.test(t)) return "Top 4 / classement";
+      if (/qualify for/i.test(t)) return "Qualification";
+      if (/president|election|\bvote\b|minister|parliament|referendum/i.test(t)) return "Politique";
+      if (/ballon d'or|clean sheets|top scorer|golden boot|most (goals|assists)|player of/i.test(t)) return "Joueurs";
+      if (/win the|champion/i.test(t)) return "Titre";
+      return "Autres";
+    }
     function sebPropsHtml(props) {
       var open = props.filter(function (b) { return b.status === "open"; }).sort(function (a, b) { return (sebDueMs(a) || 9e15) - (sebDueMs(b) || 9e15); });
       var done = props.filter(function (b) { return b.status !== "open"; }).sort(function (a, b) { return (b.doneAt || 0) - (a.doneAt || 0); });
@@ -20219,11 +20281,13 @@ installPolyV2Compat(window);
         var due = sebDueMs(b);
         var winGain = b.avg > 0 ? b.stake * (1 / b.avg - 1) : 0;
         var winRoi = b.avg > 0 ? (1 / b.avg - 1) * 100 : 0;
+        var yr = b.status === "open" ? propYearRoi(b) : null;
         var dueCell = due ? '<b>' + esc(new Date(due).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" })) + '</b><div class="seb-dim">' + (b.status === "open" ? esc(sebInLabel(due)) : "réglé") + '</div>' : '<span class="seb-dim">—</span>';
         var tail = b.status === "open"
           ? '<td class="pnl-pos seb-props-win" title="' + esc(fmtUSDSigned(winGain)) + '"><b>' + sebPct(winRoi) + '</b><div>' + sebEur(winGain, true) + '</div></td>' +
+            '<td class="seb-nowrap' + (yr == null ? ' seb-dim' : yr < 8 ? ' pnl-neg' : '') + '" title="ROI si gagné ramené à un an d\'argent bloqué : ROI × 365 ÷ jours restants">' + (yr == null ? '—' : sebPct(yr).replace("%", " %/an")) + '</td>' +
             '<td class="' + (b.pnl >= 0 ? "pnl-pos" : "pnl-neg") + '" title="' + esc(fmtUSDSigned(b.pnl)) + '">' + sebEur(b.pnl, true) + '<div class="seb-dim">' + sebPct(b.stake ? b.pnl / b.stake * 100 : 0) + '</div></td>'
-          : '<td class="' + (b.pnl > 0 ? "pnl-pos" : "pnl-neg") + '" colspan="2" title="' + esc(fmtUSDSigned(b.pnl)) + '"><b>' + (b.pnl > 0 ? "Gagné " : "Perdu ") + sebEur(b.pnl, true) + '</b> <span class="seb-dim">' + sebPct(b.stake ? b.pnl / b.stake * 100 : 0) + '</span></td>';
+          : '<td class="' + (b.pnl > 0 ? "pnl-pos" : "pnl-neg") + '" colspan="3" title="' + esc(fmtUSDSigned(b.pnl)) + '"><b>' + (b.pnl > 0 ? "Gagné " : "Perdu ") + sebEur(b.pnl, true) + '</b> <span class="seb-dim">' + sebPct(b.stake ? b.pnl / b.stake * 100 : 0) + '</span></td>';
         return '<tr class="seb-props-row' + (b.status === "open" ? '' : ' seb-props-done') + (sel[b.key] ? ' on' : '') + '" data-seb-prop="' + esc(b.key) + '" title="Clique pour ' + (sel[b.key] ? 'retirer ce prop de' : 'ajouter ce prop à') + ' la sélection">' +
           '<td class="seb-props-chk"><span class="seb-chk' + (sel[b.key] ? ' on' : '') + '">' + (sel[b.key] ? '✓' : '') + '</span></td>' +
           '<td class="seb-nowrap">' + dueCell + '</td>' +
@@ -20232,10 +20296,89 @@ installPolyV2Compat(window);
           '<td class="seb-nowrap">' + Math.round(b.avg * 1000) / 10 + '¢</td>' +
           tail + '</tr>';
       };
-      var head = '<tr><th></th><th>Résolution</th><th>Pari</th><th>Misé</th><th>Prix d\'entrée</th><th>Si gagné</th><th>Valeur latente</th></tr>';
+      var head = '<tr><th></th><th>Résolution</th><th>Pari</th><th>Misé</th><th>Prix d\'entrée</th><th>Si gagné</th><th title="ROI si gagné ramené à un an d\'argent bloqué">ROI / an</th><th>Valeur latente</th></tr>';
+      // Six views of the props still running (2026-11-30, the six pistes
+      // of mockups/props-propositions.html, all asked for) — one at a time,
+      // picked by buttons. Every row, bar or group ticks the same selection.
+      var view = sebState.propsView || "list";
+      var gain = function (b) { return b.avg > 0 ? b.stake * (1 / b.avg - 1) : 0; };
+      var chk = function (on) { return '<span class="seb-chk' + (on ? ' on' : '') + '">' + (on ? '✓' : '') + '</span>'; };
+      var groupAttr = function (xs) { return ' data-seb-prop-group="' + esc(xs.map(function (b) { return b.key; }).join("\n")) + '"'; };
+      var allOn = function (xs) { return xs.length > 0 && xs.every(function (b) { return sel[b.key]; }); };
+      var rowCls = function (b) { return 'seb-pv-row' + (sel[b.key] ? ' on' : '') + '" data-seb-prop="' + esc(b.key); };
+      var views = [["list", "Liste"], ["theme", "Par thème"], ["cal", "Calendrier"], ["risk", "Risque / gain"], ["price", "Prix"], ["scen", "Scénarios"]];
+      var nav = '<div class="seb-seg seb-pv-nav">' + views.map(function (v) { return '<button type="button" data-seb-prop-view="' + v[0] + '"' + (v[0] === view ? ' class="active"' : '') + '>' + v[1] + '</button>'; }).join("") + '</div>';
+      var body = "";
+      if (!open.length) body = '<div class="empty-note">Aucun prop en cours.</div>';
+      else if (view === "theme") {
+        // B — by theme, with a subtotal; the theme's box ticks all its props
+        var themes = {}, order = [];
+        open.forEach(function (b) { var t = propTheme(b); if (!themes[t]) { themes[t] = []; order.push(t); } themes[t].push(b); });
+        var tStake = function (xs) { return xs.reduce(function (a, b) { return a + b.stake; }, 0); }, totalStake = tStake(open);
+        order.sort(function (a, c) { return tStake(themes[c]) - tStake(themes[a]); });
+        body = '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl seb-pv-theme"><thead><tr><th></th><th>Thème</th><th>Misé</th><th>Part</th><th>Si tout gagne</th><th>Valeur latente</th></tr></thead><tbody>' +
+          order.map(function (t) {
+            var xs = themes[t], st = tStake(xs), g = xs.reduce(function (a, b) { return a + gain(b); }, 0), lat = xs.reduce(function (a, b) { return a + b.pnl; }, 0);
+            return '<tr class="seb-pv-grp"' + groupAttr(xs) + ' title="Clique pour cocher ou décocher tout le thème"><td class="seb-props-chk">' + chk(allOn(xs)) + '</td><td class="seb-q"><b>' + esc(t) + '</b> · ' + xs.length + '</td><td>' + sebEur(st) + '</td><td>' + (totalStake ? Math.round(st / totalStake * 100) : 0) + ' %</td>' +
+              '<td class="pnl-pos"><b>' + sebPct(st ? g / st * 100 : 0) + '</b> <span class="seb-dim">' + sebEur(g, true) + '</span></td><td class="' + sign(lat) + '">' + sebPct(st ? lat / st * 100 : 0) + ' <span class="seb-dim">' + sebEur(lat, true) + '</span></td></tr>' +
+              xs.map(function (b) {
+                return '<tr class="seb-props-row seb-pv-sub' + (sel[b.key] ? ' on' : '') + '" data-seb-prop="' + esc(b.key) + '"><td class="seb-props-chk">' + chk(sel[b.key]) + '</td><td class="seb-q">' + esc(sebPropLabel(b)) + '</td><td>' + sebEur(b.stake) + '</td><td>' + (totalStake ? Math.round(b.stake / totalStake * 100) : 0) + ' %</td>' +
+                  '<td class="pnl-pos">' + sebPct(b.avg > 0 ? (1 / b.avg - 1) * 100 : 0) + ' <span class="seb-dim">' + sebEur(gain(b), true) + '</span></td><td class="' + sign(b.pnl) + '">' + sebPct(b.stake ? b.pnl / b.stake * 100 : 0) + ' <span class="seb-dim">' + sebEur(b.pnl, true) + '</span></td></tr>';
+              }).join("");
+          }).join("") + '</tbody></table></div>';
+      } else if (view === "cal") {
+        // A — what comes back each month if everything wins (stake + gain)
+        var months = {}, mKeys = [];
+        open.forEach(function (b) { var due = sebDueMs(b); var k = due ? new Date(due).toISOString().slice(0, 7) : "?"; if (!months[k]) { months[k] = []; mKeys.push(k); } months[k].push(b); });
+        var dated = mKeys.filter(function (k) { return k !== "?"; }).sort(), cols = [];
+        if (dated.length) for (var cur = new Date(dated[0] + "-01T12:00:00Z"), last = dated[dated.length - 1]; cur.toISOString().slice(0, 7) <= last && cols.length < 36; cur.setUTCMonth(cur.getUTCMonth() + 1)) cols.push(cur.toISOString().slice(0, 7));
+        if (months["?"]) cols.push("?");
+        var back = function (xs) { return xs.reduce(function (a, b) { return a + b.stake + gain(b); }, 0); };
+        var maxBack = Math.max.apply(null, cols.map(function (k) { return back(months[k] || []); }).concat([1]));
+        body = '<div class="seb-pv-legend"><span><i style="background:#14b8a6"></i>Mise récupérée</span><span><i style="background:var(--green)"></i>Bénéfice</span><span class="seb-dim">Retour total si tout gagne, par mois de résolution — clique un mois pour cocher ses props</span></div>' +
+          '<div class="seb-scroll"><div class="seb-pv-cal" style="grid-template-columns:repeat(' + cols.length + ', minmax(46px, 1fr))">' + cols.map(function (k) {
+            var xs = months[k] || [], st = xs.reduce(function (a, b) { return a + b.stake; }, 0), tot = back(xs);
+            var label = k === "?" ? "sans date" : new Date(k + "-15T12:00:00Z").toLocaleDateString("fr-FR", { month: "short", year: k.slice(5) === "01" || k === cols[0] ? "2-digit" : undefined });
+            return '<div class="seb-pv-col' + (allOn(xs) ? ' on' : '') + (xs.length ? '"' + groupAttr(xs) + ' data-seb-tip="' + esc(label + " : " + xs.length + " prop" + (xs.length > 1 ? "s" : "") + "\n" + xs.map(sebPropLabel).join("\n") + "\nMise " + sebEur(st) + " · bénéfice " + sebEur(tot - st, true)) + '"' : ' empty"') + '>' +
+              (xs.length ? '<span class="v">' + sebEur(tot) + '</span><div class="bar" style="height:' + Math.max(tot / maxBack * 120, 4).toFixed(0) + 'px"><i style="height:' + ((tot - st) / tot * 100).toFixed(1) + '%"></i></div>' : '') + '<span class="m">' + esc(label) + '</span></div>';
+          }).join("") + '</div></div>';
+      } else if (view === "risk") {
+        // C — the stake at risk next to the gain, on one scale
+        var maxRG = Math.max.apply(null, open.map(function (b) { return b.stake + gain(b); }));
+        body = '<div class="seb-pv-legend"><span><i style="background:var(--red)"></i>Mise (perdue si le pari perd)</span><span><i style="background:var(--green)"></i>Gain si gagné</span></div><div class="seb-pv-rows">' +
+          open.slice().sort(function (a, b) { return b.stake - a.stake; }).map(function (b) {
+            var g = gain(b);
+            return '<div class="' + rowCls(b) + '">' + chk(sel[b.key]) + '<span class="lab">' + esc(sebPropLabel(b)) + '</span><div class="rg"><i class="r" style="width:' + (b.stake / maxRG * 100).toFixed(1) + '%"></i><i class="g" style="width:' + Math.max(g / maxRG * 100, 0.5).toFixed(1) + '%"></i></div>' +
+              '<span class="val">' + sebEur(b.stake) + ' → ' + sebEur(g, true) + '</span><span class="val2" title="Euros risqués pour 1 € de gain">' + (g > 0 ? Math.round(b.stake / g) + ' € pour 1 €' : '—') + '</span></div>';
+          }).join("") + '</div>';
+      } else if (view === "price") {
+        // F — entry price → price now, on the way to 100 ¢
+        var cents = function (b) { return b.finalPrice != null ? b.finalPrice * 100 : b.avg * 100 * (1 + (b.stake ? b.pnl / b.stake : 0)); };
+        var lo = Math.max(0, Math.floor(Math.min.apply(null, open.map(function (b) { return Math.min(b.avg * 100, cents(b)); }).concat([70])) / 10) * 10);
+        var px = function (v) { return ((Math.max(lo, Math.min(100, v)) - lo) / (100 - lo) * 100).toFixed(1); };
+        var ticks = []; for (var tv = lo; tv <= 100; tv += 10) ticks.push(tv);
+        body = '<div class="seb-pv-legend"><span><i class="tick"></i>Prix d\'entrée</span><span><i class="dot"></i>Prix actuel</span><span><i style="background:var(--green)"></i>En hausse</span><span><i style="background:var(--red)"></i>En baisse</span></div><div class="seb-pv-rows">' +
+          open.slice().sort(function (a, b) { return (cents(b) - b.avg * 100) - (cents(a) - a.avg * 100); }).map(function (b) {
+            var e = b.avg * 100, n = cents(b), a0 = Math.min(e, n), a1 = Math.max(e, n);
+            return '<div class="' + rowCls(b) + '">' + chk(sel[b.key]) + '<span class="lab">' + esc(sebPropLabel(b)) + '</span><div class="px"><i class="seg" style="left:' + px(a0) + '%;width:' + (px(a1) - px(a0)).toFixed(1) + '%;background:var(' + (n >= e ? "--green" : "--red") + ')"></i><i class="in" style="left:' + px(e) + '%"></i><i class="now" style="left:' + px(n) + '%"></i></div>' +
+              '<span class="val">' + (Math.round(e * 10) / 10 + "").replace(".", ",") + ' → ' + (Math.round(n * 10) / 10 + "").replace(".", ",") + ' ¢</span><span class="val2 ' + sign(n - e) + '">' + (n >= e ? "+" : "−") + (Math.abs(Math.round((n - e) * 10) / 10) + "").replace(".", ",") + ' ¢</span></div>';
+          }).join("") + '<div class="seb-pv-axis"><span></span><span></span><div>' + ticks.map(function (t) { return '<b style="left:' + px(t) + '%">' + t + ' ¢</b>'; }).join("") + '</div><span></span><span></span></div></div>';
+      } else if (view === "scen") {
+        // E — « si tout gagne » is the best case: what one or two losses do
+        var set = openS.slice().sort(function (a, b) { return b.stake - a.stake; }), allGain = set.reduce(function (a, b) { return a + gain(b); }, 0), allStake = set.reduce(function (a, b) { return a + b.stake; }, 0);
+        var lose = function (xs) { return xs.reduce(function (a, b) { return a - gain(b) - b.stake; }, allGain); };
+        var sc = [["Tout gagne", allGain]];
+        if (set.length > 1) sc.push(["Le plus petit perd (" + sebPropLabel(set[set.length - 1]) + ")", lose([set[set.length - 1]])], ["Le plus gros perd (" + sebPropLabel(set[0]) + ")", lose([set[0]])]);
+        if (set.length > 2) sc.push(["Les deux plus gros perdent", lose([set[0], set[1]])]);
+        var canLose = 0, sorted = set.slice().sort(function (a, b) { return a.stake - b.stake; }), run = allGain;
+        for (var ci = 0; ci < sorted.length; ci++) { run -= gain(sorted[ci]) + sorted[ci].stake; if (run >= 0) canLose++; else break; }
+        body = set.length ? '<div class="seb-pv-scen">' + sc.map(function (x) {
+            return '<div><span class="n">' + esc(x[0]) + '</span><b class="' + sign(x[1]) + '">' + sebPct(allStake ? x[1] / allStake * 100 : 0) + '</b><span class="s">' + sebEur(x[1], true) + ' sur ' + sebEur(allStake) + '</span></div>';
+          }).join("") + '</div><div class="seb-props-selbar">' + (selN ? 'Sur ta sélection : ' : 'Sur tes ' + set.length + ' props en cours : ') + (canLose ? 'tu restes gagnant même si tes ' + canLose + ' plus petit' + (canLose > 1 ? 's' : '') + ' prop' + (canLose > 1 ? 's' : '') + ' perd' + (canLose > 1 ? 'ent' : '') + '.' : 'une seule défaite, même du plus petit, te fait passer en perte.') + '</div>'
+          : '<div class="empty-note">Aucun prop en cours dans ta sélection.</div>';
+      } else body = tl + '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl"><thead>' + head + '</thead><tbody>' + open.map(row).join("") + '</tbody></table></div>';
       return '<div class="chart-box seb-box seb-props">' +
-        '<div class="tier-wr-title">⏳ Props — paris long terme</div>' + tiles + tl +
-        (open.length ? '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl"><thead>' + head + '</thead><tbody>' + open.map(row).join("") + '</tbody></table></div>' : '<div class="empty-note">Aucun prop en cours.</div>') +
+        '<div class="tier-wr-title">⏳ Props — paris long terme</div>' + tiles + nav + body +
         (done.length ? '<div class="seb-more-row"><button type="button" class="seb-btn seb-more" data-seb-props-done="1">' + (sebState.propsShowDone ? '▴ Masquer les props terminés' : '▸ Voir les ' + done.length + ' props terminés') + '</button></div>' +
           (sebState.propsShowDone ? '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl"><tbody>' + done.map(row).join("") + '</tbody></table></div>' : '') : '') +
         '<div class="seb-dim" style="font-size:11px;margin-top:6px;">« Si gagné » = gain net si le pari est gagné à la résolution, au prix d\'entrée ; « valeur latente » = gain ou perte si tu revendais au prix actuel. Montants en euros, ' + esc(rateNote) + ' — le montant en $ au survol.</div>' +
@@ -20268,10 +20411,15 @@ installPolyV2Compat(window);
     document.addEventListener("click", function (e) {
       var root = document.getElementById("tab-" + P);
       if (!root || !e.target.closest || !root.contains(e.target)) return;
-      var propEl = e.target.closest("[data-seb-prop], [data-seb-prop-clear]");
+      var propEl = e.target.closest("[data-seb-prop], [data-seb-prop-clear], [data-seb-prop-group], [data-seb-prop-view]");
       if (propEl && !e.target.closest("a")) {
         var ps = sebState.propsSel = sebState.propsSel || {}, pk = propEl.getAttribute("data-seb-prop");
-        if (pk == null) sebState.propsSel = {}; else if (ps[pk]) delete ps[pk]; else ps[pk] = 1;
+        if (propEl.hasAttribute("data-seb-prop-view")) sebState.propsView = propEl.getAttribute("data-seb-prop-view");
+        else if (propEl.hasAttribute("data-seb-prop-group")) { // a theme or a month: all its props on, or all off if they already are
+          var gk = propEl.getAttribute("data-seb-prop-group").split("\n"), every = gk.every(function (k) { return ps[k]; });
+          gk.forEach(function (k) { if (every) delete ps[k]; else ps[k] = 1; });
+        }
+        else if (pk == null) sebState.propsSel = {}; else if (ps[pk]) delete ps[pk]; else ps[pk] = 1;
         var pbox = root.querySelector(".seb-props");
         if (pbox && sebState.propsList) { sebTipHide(); pbox.outerHTML = sebPropsHtml(sebState.propsList); } else renderSeb();
         return;
