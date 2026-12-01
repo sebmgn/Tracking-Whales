@@ -11784,6 +11784,9 @@ installPolyV2Compat(window);
     var el = store.els.pnlChart;
     if (!el) return;
     var st = store.state;
+    // Seb tabs (on request, 2026-12-01): props stay out of the curve — they
+    // have their own ⏳ panel — unless the Type filter asks for them.
+    if (store.openFirst && [].concat(st.pnlChartOriginFilter || []).indexOf("props") === -1) cardsList = cardsList.filter(function (s) { return snapOrigin(s) !== "props"; });
     var smallN = cardsList.filter(isSmallStake).length;
     if (!st.showSmallStakes) cardsList = cardsList.filter(function (s) { return !isSmallStake(s); });
     // Counted only when the Sports list is open or a sport is picked — never
@@ -13347,8 +13350,11 @@ installPolyV2Compat(window);
     var a = store.state.panelArgs, q = snapSearchQuery(store);
     if (!a) return;
     var cardsList = snapSortCards(q ? snapSearchList(a.list, q) : a.cardsList, store), activeFilterLabels = a.labels;
+    // Seb tabs (on request, 2026-12-01): a running prop is not a card here,
+    // it lives under the ⏳ Props button. A search still finds it.
+    if (store.openFirst && !q) cardsList = cardsList.filter(function (s) { return !(s.sebOpen && snapOrigin(s) === "props"); });
     if (store.searchCount) store.searchCount.textContent = q ? cardsList.length + " résultat" + (cardsList.length > 1 ? "s" : "") : "";
-    var hasOpenFirst = !!store.openFirst && !q && a.list.some(function (s) { return s.sebOpen && !smallStakeHidden(store.state, s); });
+    var hasOpenFirst = !!store.openFirst && !q && a.list.some(function (s) { return s.sebOpen && snapOrigin(s) !== "props" && !smallStakeHidden(store.state, s); });
     if (!cardsList.length && !hasOpenFirst) {
       store.els.list.innerHTML = '<div class="empty-note">' + (q ? "Aucun " + store.itemNoun + " pour « " + esc(q) + " »."
         : activeFilterLabels.length
@@ -13361,10 +13367,10 @@ installPolyV2Compat(window);
     // filter is about the finished bets' stats, a running bet must stay in
     // sight. Not during a search, which lists its own results.
     if (store.openFirst && !q) {
-      var openCards = a.list.filter(function (s) { return s.sebOpen && !smallStakeHidden(store.state, s); }).sort(function (x, y) { return (snapSortTime(y) || 0) - (snapSortTime(x) || 0); }); // settled last first: props on top (2026-11-11)
+      var openCards = a.list.filter(function (s) { return s.sebOpen && snapOrigin(s) !== "props" && !smallStakeHidden(store.state, s); }).sort(function (x, y) { return (snapSortTime(y) || 0) - (snapSortTime(x) || 0); }); // settled last first: props on top (2026-11-11)
       if (openCards.length) {
         var restCards = cardsList.filter(function (s) { return !s.sebOpen; });
-        store.els.list.innerHTML = '<div class="open-cards-title">⏳ Paris en cours · ' + openCards.length + ' <span>celui qui se règle le plus tard en premier</span></div>' +
+        store.els.list.innerHTML = '<div class="open-cards-title">⏳ Paris en cours · ' + openCards.length + ' <span>celui qui se règle le plus tard en premier · les props sont sous le bouton ⏳ Props</span></div>' +
           openCards.map(function (snap) { return snapCardHtml(snap, false, store); }).join("") +
           '<div class="open-cards-title">Paris terminés · ' + restCards.length + (activeFilterLabels.length ? ' <span>selon les filtres</span>' : '') + '</div>' +
           (restCards.length ? restCards.map(function (snap) { return snapCardHtml(snap, false, store); }).join("") : '<div class="empty-note">Aucun pari terminé sur cette sélection.</div>');
