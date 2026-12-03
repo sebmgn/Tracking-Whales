@@ -280,3 +280,19 @@ test("Sports : la compétition d'un ancien pari sans lien se lit dans les équip
   assert.equal(typed, T.snapSportBucket({ id: "new1", question: "x", eventSlug: "fl1-lil-psg-2026-08-28" }));
   assert.equal(T.snapSportBucket({ id: "old2", question: "Arsenal - Fleetwood", leaderName: "Arsenal", eventDate: "2026-10-27" }), "EFL Cup");
 });
+
+test("Épargne Avenir : les paris en S, ceux à 92 ¢ et plus, et les props", () => {
+  const rec = (o) => Object.assign({ id: "x", isManual: true, eventSlug: "epl-ars-che-2026-12-05", leaderPriceAtSnapshot: 0.6, confidence: "A" }, o);
+  assert.equal(T.eaKeep(rec({})), false);
+  assert.equal(T.eaKeep(rec({ confidence: "S" })), true);
+  assert.equal(T.eaKeep(rec({ confidence: "A-" })), false);
+  assert.equal(T.eaKeep(rec({ leaderPriceAtSnapshot: 0.92 })), true);
+  assert.equal(T.eaKeep(rec({ leaderPriceAtSnapshot: 0.9199 })), false);
+  assert.equal(T.eaKeep(rec({ confidence: null, eventSlug: "will-nice-be-relegated" })), true); // prop
+  assert.equal(T.eaKeep(rec({}), { avg: 0.95 }), true); // le prix d'entrée du pari prime
+  // la rubrique principale, puis les anciens onglets de paris dans Archives
+  const groups = Array.from(T.TAB_GROUPS, (g) => g.id);
+  assert.equal(groups[0], "epargne");
+  const arch = T.TAB_GROUPS.filter((g) => g.id === "archives")[0];
+  for (const t of ["seb", "seb2", "snapshots", "test"]) assert.ok(Array.from(arch.tabs).includes(t), t);
+});

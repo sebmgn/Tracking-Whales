@@ -3060,8 +3060,8 @@
   .tab-bar.grouped .tab-btn.in-group { display: inline-flex; font-size: 13px; font-weight: 600; color: var(--text); padding: 4px 13px; border: 1px solid var(--panel-border); border-radius: 999px; background: var(--panel); letter-spacing: 0; }
   .tab-bar.grouped .tab-btn.in-group .tab-btn-icon { font-size: 13px; }
   .tab-bar.grouped .tab-btn.in-group.active { background: var(--accent); border-color: var(--accent); color: var(--panel); }
-  .tab-bar.grouped .tab-btn.in-group[data-tab="seb2"] { font-size: 16px; font-weight: 800; padding: 7px 20px; }
-  .tab-bar.grouped .tab-btn.in-group[data-tab="seb2"] .tab-btn-icon { font-size: 16px; }
+  .tab-bar.grouped .tab-btn.in-group[data-tab="seb2"], .tab-bar.grouped .tab-btn.in-group[data-tab="ea"] { font-size: 16px; font-weight: 800; padding: 7px 20px; }
+  .tab-bar.grouped .tab-btn.in-group[data-tab="seb2"] .tab-btn-icon, .tab-bar.grouped .tab-btn.in-group[data-tab="ea"] .tab-btn-icon { font-size: 16px; }
   .tab-bar.grouped .tab-break { display: none; }
   .tab-bar.grouped.single { display: none; }
   /* 🔔 Alertes match (2026-10-31) */
@@ -3262,6 +3262,7 @@
     <button class="tab-btn tab-btn-primary" data-tab="auto-bigtrade" type="button"><span class="tab-btn-icon">🐋</span>Big trades</button>
     <button class="tab-btn tab-btn-primary" data-tab="analyse" type="button"><span class="tab-btn-icon">🔬</span>Analyse</button>
     <button class="tab-btn tab-btn-primary" data-tab="sandbox" type="button"><span class="tab-btn-icon">📝</span>Test</button>
+    <button class="tab-btn tab-btn-primary tab-btn-seb" data-tab="ea" type="button"><span class="tab-btn-icon">💰</span>Épargne Avenir</button>
     <button class="tab-btn tab-btn-primary tab-btn-seb" data-tab="seb" type="button"><span class="tab-btn-icon">👤</span>Seb</button>
     <button class="tab-btn tab-btn-primary tab-btn-seb" data-tab="seb2" type="button"><span class="tab-btn-icon">👤</span>Seb 2.0</button>
     <span class="tab-break" aria-hidden="true"></span>
@@ -3527,6 +3528,31 @@
     <div id="testContent" class="value-trades-box">
       <div class="empty-note">Rien à afficher — aucun snapshot actuel ni archivé.</div>
     </div>
+  </div>
+
+  <div class="tab-panel" id="tab-ea">
+    <h2 class="section-title">💰 Épargne Avenir — paris en S, à 92 ¢ et plus, et props <span class="count-pill" id="eaCount">—</span></h2>
+    <div id="eaMain"></div>
+    <div class="snap-sync-bar"><button id="eaTrashToggleBtn" type="button" class="vt-dense-toggle-btn" title="Voir les paris que tu as mis à la corbeille (ils ne comptent plus dans les stats)">🗑 Corbeille</button></div>
+    <div id="eaPnlChartContent"></div>
+    <div id="eaMatrix"></div>
+    <div class="snap-toggle-bar">
+      <button type="button" id="eaTierWinrateToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="tier" data-store="ea">▸ Le winrate par conviction</button>
+      <button type="button" id="eaManualVsAutoToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="manualvsauto" data-store="ea">▸ Les analyses des paris</button>
+      <button type="button" id="eaWeeklyPnlToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="weeklypnl" data-store="ea">▸ Paris par semaine</button>
+      <button type="button" id="eaOtherStatsToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="otherstats" data-store="ea">▸ Autres stats</button>
+      <button type="button" id="eaTraderTableToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="tradertable" data-store="ea">▸ Le tableau des traders</button>
+      <button type="button" id="eaDistToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="dist" data-store="ea">▸ L'analyse cote × confiance</button>
+    </div>
+    <div id="eaTierWinrateContent"></div>
+    <div id="eaNoteWinrateContent"></div>
+    <div id="eaDistContent"></div>
+    <div id="eaManualVsAutoContent"></div>
+    <div id="eaWeeklyPnlContent"></div>
+    <div id="eaOtherStatsContent"></div>
+    <div id="eaTraderTableContent"></div>
+    <div id="eaExtra"></div>
+    <div id="eaContent" class="value-trades-box"></div>
   </div>
 
   <div class="tab-panel" id="tab-seb">
@@ -7907,7 +7933,7 @@ installPolyV2Compat(window);
       whenRatingIdle("store:" + store.name, function () { renderStoreView(store); });
       // Views filtered out of this same list (📝 Test, Comparateur ones)
       // redraw too when they're the open tab, so another device's adds show.
-      if (store === SNAPSHOTS_STORE) [["tab-sandbox", SANDBOX_STORE], ["tab-cmp-auto", CMP_AUTO_STORE], ["tab-cmp-pick", CMP_PICK_STORE], ["tab-gt-pick", GT_PICK_STORE], ["tab-seb", SEB_STORE], ["tab-seb2", SEB2_STORE]].forEach(function (v) {
+      if (store === SNAPSHOTS_STORE) [["tab-sandbox", SANDBOX_STORE], ["tab-cmp-auto", CMP_AUTO_STORE], ["tab-cmp-pick", CMP_PICK_STORE], ["tab-gt-pick", GT_PICK_STORE], ["tab-seb", SEB_STORE], ["tab-seb2", SEB2_STORE], ["tab-ea", EA_STORE]].forEach(function (v) {
         var tab = document.getElementById(v[0]);
         if (tab && tab.classList.contains("active")) whenRatingIdle("store:" + v[1].name, function () { renderStoreView(v[1]); });
       });
@@ -15115,6 +15141,7 @@ installPolyV2Compat(window);
       if (btn.getAttribute("data-tab") === "sandbox") renderSandbox();
       if (btn.getAttribute("data-tab") === "seb") sebOpen();
       if (btn.getAttribute("data-tab") === "seb2") SEB2_TAB.open();
+      if (btn.getAttribute("data-tab") === "ea") EA_TAB.open();
       if (btn.getAttribute("data-tab") === "recent-trades") ensureRecentMatchesFresh();
       if (btn.getAttribute("data-tab") === "trades-profiles") renderTraderSections();
       if (btn.getAttribute("data-tab") === "by-match") renderByMatch();
@@ -15630,6 +15657,7 @@ installPolyV2Compat(window);
     if (name === "sandbox") return SANDBOX_STORE;
     if (name === "seb") return SEB_STORE;
     if (name === "seb2") return SEB2_STORE;
+    if (name === "ea") return EA_STORE;
     return SNAPSHOTS_STORE;
   }
   // All Time is a merged VIEW (snapshots + positions, see loadTestRaw) with
@@ -16703,7 +16731,7 @@ installPolyV2Compat(window);
   // Seb's trades, negative = before kickoff); else, for a pinned card with a
   // real kickoff time, the pin made during the match (2 to 150 min after).
   var LIVE_MIN_AFTER = 2, LIVE_PIN_MAX = 150;
-  var LIVE_STORES = { snapshots: 1, unconfident: 1, positions: 1, test: 1, seb: 1, seb2: 1 };
+  var LIVE_STORES = { snapshots: 1, unconfident: 1, positions: 1, test: 1, seb: 1, seb2: 1, ea: 1 };
   function snapLiveInfo(snap) {
     if (!snap) return { on: false, how: "none" };
     if (snap.live === true || snap.live === false) return { on: snap.live, how: "hand", min: snap.liveMin != null ? snap.liveMin : null };
@@ -19781,9 +19809,28 @@ installPolyV2Compat(window);
     // no confiance letter when the button was clicked (sebState.noLetter =
     // their keys), so a card stays on screen once lettered — to add its
     // ampleur too — until the button is clicked again.
+    // cfg.keep (Épargne Avenir, 2026-12-03): the tab only shows the bets
+    // whose record passes it. Worked out once per list of bets and per
+    // state of the ratings (the stored list is the same array until a
+    // rating changes), not on every read.
+    var keepCache = null;
+    function sebKept() {
+      if (!cfg.keep || !sebState.bets) return null;
+      var metaList = cachedStoredList(SNAPSHOTS_KEY);
+      if (keepCache && keepCache.bets === sebState.bets && keepCache.meta === metaList) return keepCache.keys;
+      var keys = {}, byKey = {};
+      sebState.bets.forEach(function (b) { byKey[b.key] = b; });
+      sebRecords(sebState.bets).forEach(function (rec) { if (cfg.keep(rec, byKey[rec.sebKey])) keys[rec.sebKey] = true; });
+      keepCache = { bets: sebState.bets, meta: metaList, keys: keys };
+      return keys;
+    }
+    function sebAllBets() {
+      var kept = sebKept();
+      return kept ? (sebState.bets || []).filter(function (b) { return kept[b.key]; }) : (sebState.bets || []);
+    }
     function sebFiltered(ignoreNoLetter) {
       var from = sebState.period === "all" ? 0 : Date.now() - Number(sebState.period) * 86400000;
-      return (sebState.bets || []).filter(function (b) {
+      return sebAllBets().filter(function (b) {
         if (!ignoreNoLetter && sebState.noLetter && !sebState.noLetter[b.key]) return false;
         if (sebState.sport !== "all" && b.sport !== sebState.sport) return false;
         if (sebState.origin !== "all" && (sebState.origin === "site") !== sebFromSite(b)) return false;
@@ -20015,7 +20062,7 @@ installPolyV2Compat(window);
     function sebBreakdownsHtml() {
       if (!sebState.bets) return "";
       var sports = {};
-      sebState.bets.forEach(function (b) { sports[b.sport] = (sports[b.sport] || 0) + 1; });
+      sebAllBets().forEach(function (b) { sports[b.sport] = (sports[b.sport] || 0) + 1; });
       var list = sebFiltered();
       var done = list.filter(function (b) { return b.status === "done"; });
       var byOdds = SEB_ODDS.map(function (o) { return { label: o[2], st: sebStats(list.filter(function (b) { return b.avg >= o[0] && b.avg < o[1]; })) }; });
@@ -20084,7 +20131,7 @@ installPolyV2Compat(window);
         return;
       }
       if (toggleBar) toggleBar.hidden = false;
-      var all = sebState.bets;
+      var all = sebAllBets();
       var sports = {};
       all.forEach(function (b) { sports[b.sport] = (sports[b.sport] || 0) + 1; });
       var list = sebFiltered();
@@ -20489,6 +20536,20 @@ installPolyV2Compat(window);
     intro: "Le même affichage que Seb, pour le compte sebpredict, en copie blanche : aucune note reprise de Saison 26/27 ni de Seb. S'y ajoutent les props (paris long terme) du compte seb-whale, avec l'étiquette « whale » et la note qu'ils ont dans Seb. Note la confiance (S/A/B) et l'ampleur (++ + - --) sur chaque carte en bas."
   });
   var SEB2_STORE = SEB2_TAB.store;
+  // 💰 Épargne Avenir (on request, 2026-12-03): the main tab. Seb's bets and
+  // Seb's own rating records (same accounts, same prefixes — a letter given
+  // here or in Seb is the same letter), narrowed to three kinds of bets:
+  // rated S, entered at 92 ¢ or more, or a prop (long-term bet).
+  var EA_MIN_PRICE = 0.92;
+  function eaKeep(rec, bet) {
+    return snapOrigin(rec) === "props" || rec.confidence === "S" || (bet ? bet.avg : rec.leaderPriceAtSnapshot) >= EA_MIN_PRICE;
+  }
+  var EA_TAB = makeSeb({
+    p: "ea", metaPrefix: "sebmeta-", inherit: true, keep: eaKeep,
+    accounts: [SEB_MAIN_ACCOUNT, Object.assign({ tag: "2.0", metaPrefix: "seb2meta-" }, SEB_PREDICT_ACCOUNT)],
+    intro: "Seulement trois sortes de paris, sur tes deux comptes : ceux notés S, ceux pris à 92 ¢ et plus, et les props (sous le bouton ⏳ Props). Les notes sont celles de l'onglet Seb, rangé dans 🗄️ Archives avec tous tes autres paris : une lettre mise ici ou là-bas est la même. Un pari sous 92 ¢ n'apparaît ici qu'une fois noté S."
+  });
+  var EA_STORE = EA_TAB.store;
 
   // Value Trades: sport + tri on one line, the other filters folded behind
   // "Filtres" (on request, 2026-10-31) — the button names the active ones.
@@ -21019,13 +21080,16 @@ installPolyV2Compat(window);
   // group's tabs as pills underneath (the .tab-btn buttons themselves, so
   // every existing handler keeps working). A group reopens on its last tab.
   var TAB_GROUPS = [
-    { id: "paris", label: "📒 Mes paris", tabs: ["seb2", "seb", "snapshots", "test"] },
+    { id: "epargne", label: "💰 Épargne Avenir", tabs: ["ea"] },
+    // Every former « Mes paris » tab, still read and synced as before
+    // (Seb's background load included), plus the archived blocks.
+    { id: "archives", label: "🗄️ Archives", tabs: ["seb2", "seb", "snapshots", "test", "archives"] },
     { id: "cmp", label: "⚖️ Comparateur", tabs: ["comparateur", "cmp-auto", "cmp-pick"] },
     { id: "alertes", label: "🔔 Alertes", tabs: ["alertes"] },
     { id: "signaux", label: "📡 Signaux", tabs: ["value-trades", "auto-bigtrade", "by-match", "recent-trades", "trades-profiles"] },
-    { id: "labo", label: "🔬 Labo", tabs: ["analyse", "goaltrack", "gt-pick", "sandbox", "archives"] }
+    { id: "labo", label: "🔬 Labo", tabs: ["analyse", "goaltrack", "gt-pick", "sandbox"] }
   ];
-  function tabGroupOf(tab) { return TAB_GROUPS.filter(function (g) { return g.tabs.indexOf(tab) !== -1; })[0] || TAB_GROUPS[3]; }
+  function tabGroupOf(tab) { return TAB_GROUPS.filter(function (g) { return g.tabs.indexOf(tab) !== -1; })[0] || TAB_GROUPS.filter(function (g) { return g.id === "signaux"; })[0]; }
   function renderTabGroups() {
     var nav = document.getElementById("tabGroups"), bar = document.querySelector(".tab-bar");
     if (!nav || !bar) return;
@@ -21073,8 +21137,11 @@ installPolyV2Compat(window);
   (function () {
     var saved = null;
     try { saved = localStorage.getItem("vtLastTab"); } catch (e) { saved = null; }
+    // Épargne Avenir is the main tab (2026-12-03): a first visit lands on
+    // it, and so does the first visit after it shipped, once.
+    try { if (!localStorage.getItem("vtEaLanded")) { saved = "ea"; localStorage.setItem("vtEaLanded", "1"); } } catch (e) { /* convenience only */ }
     var savedBtn = saved ? document.querySelector('.tab-btn[data-tab="' + saved + '"]') : null;
-    (savedBtn || document.querySelector('.tab-btn[data-tab="value-trades"]')).click();
+    (savedBtn || document.querySelector('.tab-btn[data-tab="ea"]')).click();
   })();
 
   bigHydrate().then(function (found) { if (found) { renderStoreView(SNAPSHOTS_STORE); renderStoreView(POSITIONS_STORE); } });
