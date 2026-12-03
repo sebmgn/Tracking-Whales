@@ -20263,11 +20263,6 @@ installPolyV2Compat(window);
       document.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest("[data-seb-tip]")) sebTipHide(); });
       window.addEventListener("scroll", sebTipHide, true);
     }
-    // ROI if won, per year of money tied up (D)
-    function propYearRoi(b) {
-      var due = sebDueMs(b), days = due ? (due - Date.now()) / 86400000 : null;
-      return b.avg > 0 && days != null && days >= 1 ? (1 / b.avg - 1) * 100 * 365 / days : null;
-    }
     // A prop's theme, read in its Polymarket title (B)
     function propTheme(b) {
       var t = String(b.title || "");
@@ -20334,13 +20329,11 @@ installPolyV2Compat(window);
         var due = sebDueMs(b);
         var winGain = b.avg > 0 ? b.stake * (1 / b.avg - 1) : 0;
         var winRoi = b.avg > 0 ? (1 / b.avg - 1) * 100 : 0;
-        var yr = b.status === "open" ? propYearRoi(b) : null;
         var dueCell = due ? '<b>' + esc(new Date(due).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" })) + '</b><div class="seb-dim">' + (b.status === "open" ? esc(sebInLabel(due)) : "réglé") + '</div>' : '<span class="seb-dim">—</span>';
         var tail = b.status === "open"
           ? '<td class="pnl-pos seb-props-win" title="' + esc(fmtUSDSigned(winGain)) + '"><b>' + sebPct(winRoi) + '</b><div>' + sebEur(winGain, true) + '</div></td>' +
-            '<td class="seb-nowrap' + (yr == null ? ' seb-dim' : yr < 8 ? ' pnl-neg' : '') + '" title="ROI si gagné ramené à un an d\'argent bloqué : ROI × 365 ÷ jours restants">' + (yr == null ? '—' : sebPct(yr).replace("%", " %/an")) + '</td>' +
             '<td class="' + (b.pnl >= 0 ? "pnl-pos" : "pnl-neg") + '" title="' + esc(fmtUSDSigned(b.pnl)) + '">' + sebEur(b.pnl, true) + '<div class="seb-dim">' + sebPct(b.stake ? b.pnl / b.stake * 100 : 0) + '</div></td>'
-          : '<td class="' + (b.pnl > 0 ? "pnl-pos" : "pnl-neg") + '" colspan="3" title="' + esc(fmtUSDSigned(b.pnl)) + '"><b>' + (b.pnl > 0 ? "Gagné " : "Perdu ") + sebEur(b.pnl, true) + '</b> <span class="seb-dim">' + sebPct(b.stake ? b.pnl / b.stake * 100 : 0) + '</span></td>';
+          : '<td class="' + (b.pnl > 0 ? "pnl-pos" : "pnl-neg") + '" colspan="2" title="' + esc(fmtUSDSigned(b.pnl)) + '"><b>' + (b.pnl > 0 ? "Gagné " : "Perdu ") + sebEur(b.pnl, true) + '</b> <span class="seb-dim">' + sebPct(b.stake ? b.pnl / b.stake * 100 : 0) + '</span></td>';
         return '<tr class="seb-props-row' + (b.status === "open" ? '' : ' seb-props-done') + (sel[b.key] ? ' on' : '') + '" data-seb-prop="' + esc(b.key) + '" title="Clique pour ' + (sel[b.key] ? 'retirer ce prop de' : 'ajouter ce prop à') + ' la sélection">' +
           '<td class="seb-props-chk"><span class="seb-chk' + (sel[b.key] ? ' on' : '') + '">' + (sel[b.key] ? '✓' : '') + '</span></td>' +
           '<td class="seb-nowrap">' + dueCell + '</td>' +
@@ -20349,7 +20342,7 @@ installPolyV2Compat(window);
           '<td class="seb-nowrap">' + Math.round(b.avg * 1000) / 10 + '¢</td>' +
           tail + '</tr>';
       };
-      var head = '<tr><th></th><th>Résolution</th><th>Pari</th><th>Misé</th><th>Prix d\'entrée</th><th>Si gagné</th><th title="ROI si gagné ramené à un an d\'argent bloqué">ROI / an</th><th>Valeur latente</th></tr>';
+      var head = '<tr><th></th><th>Résolution</th><th>Pari</th><th>Misé</th><th>Prix d\'entrée</th><th>Si gagné</th><th>Valeur latente</th></tr>';
       // Six views of the props still running (2026-11-30, the six pistes
       // of mockups/props-propositions.html, all asked for) — one at a time,
       // picked by buttons. Every row, bar or group ticks the same selection.
