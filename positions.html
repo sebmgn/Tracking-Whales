@@ -20989,6 +20989,8 @@ installPolyV2Compat(window);
         tl = '<svg class="seb-tl" viewBox="0 0 ' + W + ' 56" role="img" aria-label="Dates de résolution"><line x1="20" x2="' + (W - 20) + '" y1="33" y2="33" class="seb-tl-axis"/>' + ticks +
           '<text x="20" y="50" class="seb-tl-lbl" text-anchor="start">auj.</text>' + dots + '</svg>';
       }
+      // Price now, in cents: the market's own when known, else read back from the latent value
+      var nowCents = function (b) { return b.finalPrice != null ? b.finalPrice * 100 : b.avg * 100 * (1 + (b.stake ? b.pnl / b.stake : 0)); };
       var row = function (b) {
         var url = b.slug ? "https://polymarket.com/event/" + encodeURIComponent(b.slug) : "";
         var due = sebDueMs(b);
@@ -21005,9 +21007,39 @@ installPolyV2Compat(window);
           '<td class="seb-q seb-props-q" title="' + esc(b.title + " → " + b.outcome) + '">' + esc(b.sport) + ' ' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(sebPropLabel(b)) + '</a>' : esc(sebPropLabel(b))) + '</td>' +
           '<td title="' + esc(fmtUSD(b.stake)) + '">' + sebEur(b.stake) + '</td>' +
           '<td class="seb-nowrap">' + Math.round(b.avg * 1000) / 10 + '¢</td>' +
+          (b.status === "open" ? '<td class="seb-nowrap ' + (nowCents(b) >= b.avg * 100 ? "pnl-pos" : "pnl-neg") + '" title="Prix actuel du marché (prix d\'entrée ' + Math.round(b.avg * 1000) / 10 + '¢)">' + Math.round(nowCents(b) * 10) / 10 + '¢</td>' : '') +
           tail + '</tr>';
       };
-      var head = '<tr><th></th><th>Résolution</th><th>Pari</th><th>Misé</th><th>Prix d\'entrée</th><th>Si gagné</th><th>Valeur latente</th></tr>';
+      // Sortable columns (on request, 2026-12-06): click a header to sort the
+      // list by it, click again to reverse. One sort for the running props,
+      // one for the finished ones; default = the date, as before.
+      var sortVal = {
+        due: function (b) { return sebDueMs(b); },
+        label: function (b) { return sebPropLabel(b).toLowerCase(); },
+        stake: function (b) { return b.stake; },
+        price: function (b) { return b.avg; },
+        win: function (b) { return b.avg > 0 ? b.stake * (1 / b.avg - 1) : 0; },
+        now: function (b) { return nowCents(b); },
+        pnl: function (b) { return b.pnl; }
+      };
+      var sortedBy = function (xs, st) {
+        if (!st || !sortVal[st.key]) return xs;
+        var f = sortVal[st.key], d = st.dir === "asc" ? 1 : -1;
+        return xs.slice().sort(function (a, b) {
+          var va = f(a), vb = f(b);
+          if (va == null || vb == null) return va == null ? (vb == null ? 0 : 1) : -1; // no date: last
+          return typeof va === "string" ? d * va.localeCompare(vb, "fr") : d * (va - vb);
+        });
+      };
+      var sortHead = function (which, cols) {
+        var st = sebState[which];
+        return '<tr><th></th>' + cols.map(function (c) {
+          var on = st && st.key === c[0];
+          return '<th class="sortable' + (on ? ' sorted' : '') + '" data-seb-prop-sort="' + which + ':' + c[0] + '"' + (c[3] ? ' colspan="' + c[3] + '"' : '') + ' title="Trier par ' + esc(c[2]) + '">' + c[1] + '<span class="sort-arrow">' + (on ? (st.dir === "asc" ? "▲" : "▼") : "↕") + '</span></th>';
+        }).join("") + '</tr>';
+      };
+      var head = sortHead("propsSort", [["due", "Résolution", "date de résolution"], ["label", "Pari", "nom du pari"], ["stake", "Misé", "mise"], ["price", "Prix d\'entrée", "prix d'entrée"], ["now", "Prix actuel", "prix actuel"], ["win", "Si gagné", "gain si gagné (en €)"], ["pnl", "Valeur latente", "valeur latente (en €)"]]);
+      var headDone = sortHead("propsSortDone", [["due", "Réglé le", "date de règlement"], ["label", "Pari", "nom du pari"], ["stake", "Misé", "mise"], ["price", "Prix d\'entrée", "prix d'entrée"], ["pnl", "Résultat", "gain ou perte (en €)", 2]]);
       // Six views of the props still running (2026-11-30, the six pistes
       // of mockups/props-propositions.html, all asked for) — one at a time,
       // picked by buttons. Every row, bar or group ticks the same selection.
@@ -21064,7 +21096,7 @@ installPolyV2Compat(window);
           }).join("") + '</div>';
       } else if (view === "price") {
         // F — entry price → price now, on the way to 100 ¢
-        var cents = function (b) { return b.finalPrice != null ? b.finalPrice * 100 : b.avg * 100 * (1 + (b.stake ? b.pnl / b.stake : 0)); };
+        var cents = nowCents;
         var lo = Math.max(0, Math.floor(Math.min.apply(null, open.map(function (b) { return Math.min(b.avg * 100, cents(b)); }).concat([70])) / 10) * 10);
         var px = function (v) { return ((Math.max(lo, Math.min(100, v)) - lo) / (100 - lo) * 100).toFixed(1); };
         var ticks = []; for (var tv = lo; tv <= 100; tv += 10) ticks.push(tv);
@@ -21087,11 +21119,11 @@ installPolyV2Compat(window);
             return '<div><span class="n">' + esc(x[0]) + '</span><b class="' + sign(x[1]) + '">' + sebPct(allStake ? x[1] / allStake * 100 : 0) + '</b><span class="s">' + sebEur(x[1], true) + ' sur ' + sebEur(allStake) + '</span></div>';
           }).join("") + '</div><div class="seb-props-selbar">' + (selN ? 'Sur ta sélection : ' : 'Sur tes ' + set.length + ' props en cours : ') + (canLose ? 'tu restes gagnant même si tes ' + canLose + ' plus petit' + (canLose > 1 ? 's' : '') + ' prop' + (canLose > 1 ? 's' : '') + ' perd' + (canLose > 1 ? 'ent' : '') + '.' : 'une seule défaite, même du plus petit, te fait passer en perte.') + '</div>'
           : '<div class="empty-note">Aucun prop en cours dans ta sélection.</div>';
-      } else body = tl + '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl"><thead>' + head + '</thead><tbody>' + open.map(row).join("") + '</tbody></table></div>';
+      } else body = tl + '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl"><thead>' + head + '</thead><tbody>' + sortedBy(open, sebState.propsSort).map(row).join("") + '</tbody></table></div>';
       return '<div class="chart-box seb-box seb-props">' +
         '<div class="tier-wr-title">⏳ Props — paris long terme</div>' + mode + tiles +
         (showDone
-          ? '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl"><thead><tr><th></th><th>Réglé le</th><th>Pari</th><th>Misé</th><th>Prix d\'entrée</th><th colspan="2">Résultat</th></tr></thead><tbody>' + done.map(row).join("") + '</tbody></table></div>'
+          ? '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl"><thead>' + headDone + '</thead><tbody>' + sortedBy(done, sebState.propsSortDone).map(row).join("") + '</tbody></table></div>'
           : nav + body) +
         '<div class="seb-dim" style="font-size:11px;margin-top:6px;">« Si gagné » = gain net si le pari est gagné à la résolution, au prix d\'entrée ; « valeur latente » = gain ou perte si tu revendais au prix actuel. Montants en euros, ' + esc(rateNote) + ' — le montant en $ au survol.</div>' +
       '</div>';
@@ -21123,10 +21155,14 @@ installPolyV2Compat(window);
     document.addEventListener("click", function (e) {
       var root = document.getElementById("tab-" + P);
       if (!root || !e.target.closest || !root.contains(e.target)) return;
-      var propEl = e.target.closest("[data-seb-prop], [data-seb-prop-clear], [data-seb-prop-group], [data-seb-prop-view]");
+      var propEl = e.target.closest("[data-seb-prop], [data-seb-prop-clear], [data-seb-prop-group], [data-seb-prop-view], [data-seb-prop-sort]");
       if (propEl && !e.target.closest("a")) {
         var ps = sebState.propsSel = sebState.propsSel || {}, pk = propEl.getAttribute("data-seb-prop");
-        if (propEl.hasAttribute("data-seb-prop-view")) sebState.propsView = propEl.getAttribute("data-seb-prop-view");
+        if (propEl.hasAttribute("data-seb-prop-sort")) { // a column header: sort by it, again = reverse (text and dates start ascending, amounts descending)
+          var sp = propEl.getAttribute("data-seb-prop-sort").split(":"), cur = sebState[sp[0]];
+          sebState[sp[0]] = { key: sp[1], dir: cur && cur.key === sp[1] ? (cur.dir === "asc" ? "desc" : "asc") : (sp[1] === "label" || sp[1] === "due" ? "asc" : "desc") };
+        }
+        else if (propEl.hasAttribute("data-seb-prop-view")) sebState.propsView = propEl.getAttribute("data-seb-prop-view");
         else if (propEl.hasAttribute("data-seb-prop-group")) { // a theme or a month: all its props on, or all off if they already are
           var gk = propEl.getAttribute("data-seb-prop-group").split("\n"), every = gk.every(function (k) { return ps[k]; });
           gk.forEach(function (k) { if (every) delete ps[k]; else ps[k] = 1; });
