@@ -17,7 +17,7 @@ export const NAMES = [
   "snapCashoutTag", "snapCashoutFinalHtml", "snapOrigin", "isLongTermSlug",
   "compactForStorage", "applyOpToList", "isCompleteRecord",
   "storeListSafely", "readStoredList", "bigMem",
-  "sportToggle", "sportTierToggle", "sportFilterPasses", "sportPresets", "sportSelLabels", "snapSportBucket", "confBreakEvenRows", "guessCompFromTeams", "teamKey", "eaKeep", "mbLabel", "mbPrice", "mbRecord", "isCmpSideList", "sebDefaultHidden", "pnlChartFilterList", "TAB_GROUPS",
+  "sportToggle", "sportTierToggle", "sportFilterPasses", "sportPresets", "sportSelLabels", "snapSportBucket", "confBreakEvenRows", "guessCompFromTeams", "teamKey", "eaKeep", "cashoutNeutral", "mbLabel", "mbPrice", "mbRecord", "isCmpSideList", "sebDefaultHidden", "pnlChartFilterList", "TAB_GROUPS",
   "copyAutoRating", "copyCorrelationNote", "copyConviction", "copyVoteWeight", "COPY_PROFILES", "TRADERS",
   "SNAPSHOTS_STORE", "POSITIONS_STORE", "HYPOTHETICAL_FLAT_STAKE", "OTHER_SIDE_SENTINEL",
 ];

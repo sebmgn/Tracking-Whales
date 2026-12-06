@@ -399,3 +399,10 @@ test("Test manuel : libellé du pari, prix d'achat et enregistrement", () => {
   assert.equal(rec.mb.cid, "0xabc"); assert.equal(rec.mb.oi, 1);
   assert.equal(T.isCmpSideList(rec), true); // never mixed with Saison / All Time
 });
+
+test("graphique : un cashout n'est ni gagné ni perdu, sauf s'il perd plus de 100 €", () => {
+  assert.equal(T.cashoutNeutral({ cashout: {} }, 40), true);     // sold in profit
+  assert.equal(T.cashoutNeutral({ cashout: {} }, -80), true);    // −80 $ ≈ −74 € : under 100 €
+  assert.equal(T.cashoutNeutral({ cashout: {} }, -150), false);  // −150 $ ≈ −138 € : a loss
+  assert.equal(T.cashoutNeutral({}, -500), false);               // not a cashout: counted as usual
+});

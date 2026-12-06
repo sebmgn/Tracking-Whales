@@ -9439,6 +9439,11 @@ installPolyV2Compat(window);
   // and get their result straight from the Polymarket market
   // (checkCmpResolutions). LOCAL TRACKING ONLY: no order is ever placed.
   var CMP_AUTO_MIN_DELTA = 75;
+  // A cashout is neither a win nor a loss in the chart's Réussite and
+  // Série (on request, 2026-12-06) — unless it lost more than 100 €, then
+  // it is a loss. Its PnL still counts in the curve, the PnL and the ROI.
+  var CASHOUT_LOSS_EUR = 100, USD_EUR_RATE = 0.92; // rate refreshed by the Seb tabs (ECB)
+  function cashoutNeutral(snap, pnlUsd) { return !!(snap && snap.cashout) && !(pnlUsd * USD_EUR_RATE < -CASHOUT_LOSS_EUR); }
   function isCmpSideList(s) { return !!s && (s.cmpAuto === true || s.cmpPick === true || s.sandbox === true || s.sebMeta === true || s.gtPick === true || s.mbet === true); }
   function cmpViewStore(name, opts) {
     function loadRaw() { return loadSnapshotsRaw().filter(function (s) { return s[name] === true; }); }
@@ -12559,7 +12564,7 @@ installPolyV2Compat(window);
       // (hypotheticalFlatPnl is only ever positive on a leader win, always
       // -stake on a loss).
       var won = pnl >= 0;
-      series.push({ date: new Date(snapSortTime(snap)), value: cum, delta: pnl, id: snap.id, win: won, note: snap.noteAtSnapshot, pointColor: snap.cashout ? "#9e9e9e" : won ? "#00e676" : "#ff1744", cashout: !!snap.cashout, isManual: !!snap.isManual, origin: snapOrigin(snap), finMin: snapFinMin(snap), confidence: snap.confidence, price: snapLeaderPrice(snap) });
+      series.push({ date: new Date(snapSortTime(snap)), value: cum, delta: pnl, id: snap.id, win: won, neutral: cashoutNeutral(snap, pnl), note: snap.noteAtSnapshot, pointColor: snap.cashout ? "#9e9e9e" : won ? "#00e676" : "#ff1744", cashout: !!snap.cashout, isManual: !!snap.isManual, origin: snapOrigin(snap), finMin: snapFinMin(snap), confidence: snap.confidence, price: snapLeaderPrice(snap) });
       chartSnaps[snap.id] = snap;
       comparePts.push({ i: series.length - 1, t: snapSortTime(snap), pnl: pnl, stake: stake, snap: snap });
       weeklySeries.push({ id: snap.id, cashout: !!snap.cashout, date: new Date(snapSortTime(snap)), pnl: pnl, stake: stake, note: snap.noteAtSnapshot, isManual: !!snap.isManual, origin: snapOrigin(snap), confidence: snap.confidence });
@@ -12726,8 +12731,10 @@ installPolyV2Compat(window);
     var monthlyMini = monthlyMiniHtml(computeMonthlyFromSeries(weeklySeries), selMonth);
     // Chiffres clés (2026-11-11): success rate, drawdown and current streak
     // of the very series the curve draws, so they follow every filter too.
-    var statsHasWin = statsCount > 0 && kS.every(function (p) { return p.win != null; });
-    var statsWins = statsHasWin ? kS.filter(function (p) { return p.win; }).length : 0;
+    // Cashouts stay out of both (cashoutNeutral), so the rate is over kW.
+    var kW = kS.filter(function (p) { return !p.neutral; }), statsNeutralN = kS.length - kW.length;
+    var statsHasWin = kW.length > 0 && kS.every(function (p) { return p.win != null; });
+    var statsWins = statsHasWin ? kW.filter(function (p) { return p.win; }).length : 0;
     var statsDd = statsCount ? computeDrawdown(kS) : null;
     // Cote moyenne (on request, 2026-12-06): plain average of the entry
     // prices of the bets counted, one bet = one voice whatever its stake.
@@ -12735,9 +12742,9 @@ installPolyV2Compat(window);
     var statsAvgPrice = statsPrices.length ? statsPrices.reduce(function (a, b) { return a + b; }, 0) / statsPrices.length : null;
     var statsStreak = 0, statsStreakWin = null;
     if (statsHasWin) {
-      for (var ski = kS.length - 1; ski >= 0; ski--) {
-        if (statsStreakWin === null) statsStreakWin = !!kS[ski].win;
-        if (!!kS[ski].win !== statsStreakWin) break;
+      for (var ski = kW.length - 1; ski >= 0; ski--) {
+        if (statsStreakWin === null) statsStreakWin = !!kW[ski].win;
+        if (!!kW[ski].win !== statsStreakWin) break;
         statsStreak++;
       }
     }
@@ -12765,9 +12772,9 @@ installPolyV2Compat(window);
       // est pas un — le PnL au centime près, lui, bouge bien.
       '<div class="pnl-chart-stat"><span class="pnl-chart-stat-label">ROI/paris</span><span class="pnl-chart-stat-value ' + (statsAvgRoi == null ? "" : (statsAvgRoi >= 0 ? "pnl-pos" : "pnl-neg")) + '">' + (statsAvgRoi == null ? "—" : (statsAvgRoi >= 0 ? "+" : "") + statsAvgRoi.toFixed(1).replace(".", ",") + " %") + '</span></div>' +
       (statsAvgPrice != null ? '<div class="pnl-chart-stat" title="Moyenne simple des prix d\'entrée des ' + statsPrices.length + ' paris comptés (chaque pari pèse pareil, quelle que soit sa mise)"><span class="pnl-chart-stat-label">Cote moyenne</span><span class="pnl-chart-stat-value">' + esc(fmtCents(statsAvgPrice)) + '</span></div>' : '') +
-      (statsHasWin ? '<div class="pnl-chart-stat" title="' + statsWins + ' gagnés sur ' + statsCount + ' paris décidés"><span class="pnl-chart-stat-label">Réussite</span><span class="pnl-chart-stat-value">' + (statsWins / statsCount * 100).toFixed(0) + ' %</span></div>' : '') +
+      (statsHasWin ? '<div class="pnl-chart-stat" title="' + statsWins + ' gagnés sur ' + kW.length + ' paris décidés' + (statsNeutralN ? ' — ' + statsNeutralN + ' cashout' + (statsNeutralN > 1 ? 's' : '') + ' ni gagné' + (statsNeutralN > 1 ? 's' : '') + ' ni perdu' + (statsNeutralN > 1 ? 's' : '') + ' (un cashout ne compte en défaite que s\'il perd plus de ' + CASHOUT_LOSS_EUR + ' €)' : '') + '"><span class="pnl-chart-stat-label">Réussite</span><span class="pnl-chart-stat-value">' + (statsWins / kW.length * 100).toFixed(0) + ' %</span></div>' : '') +
       (statsDd ? '<div class="pnl-chart-stat" title="Écart au plus haut atteint : maintenant, et au pire de la période"><span class="pnl-chart-stat-label">Drawdown</span><span class="pnl-chart-stat-value ' + (statsDd.current < 0 ? "pnl-neg" : "") + '">' + esc(fmtUSDSigned(statsDd.current)) + '</span><span class="pnl-chart-stat-sub">pire ' + esc(fmtUSDSigned(statsDd.maxDD)) + '</span></div>' : '') +
-      (statsHasWin ? '<div class="pnl-chart-stat" title="Série en cours : ' + statsStreak + (statsStreakWin ? ' gagné' : ' perdu') + (statsStreak > 1 ? 's' : '') + ' d\'affilée"><span class="pnl-chart-stat-label">Série</span><span class="pnl-chart-stat-value ' + (statsStreakWin ? "pnl-pos" : "pnl-neg") + '">' + statsStreak + (statsStreakWin ? ' ✓' : ' ✗') + '</span></div>' : '') +
+      (statsHasWin ? '<div class="pnl-chart-stat" title="' + (statsNeutralN ? 'Cashouts non comptés. ' : '') + 'Série en cours : ' + statsStreak + (statsStreakWin ? ' gagné' : ' perdu') + (statsStreak > 1 ? 's' : '') + ' d\'affilée"><span class="pnl-chart-stat-label">Série</span><span class="pnl-chart-stat-value ' + (statsStreakWin ? "pnl-pos" : "pnl-neg") + '">' + statsStreak + (statsStreakWin ? ' ✓' : ' ✗') + '</span></div>' : '') +
     '</div>';
     var headerHtml = '<div class="pnl-chart-header"><div class="tier-wr-title">Évolution du PnL simulé' + filterNote + '</div>' + statsHtml + '</div>';
     var boxId = store.name + "-snapPnlChartBox";
@@ -20053,7 +20060,7 @@ installPolyV2Compat(window);
         await sebFillKickoffs(bets);
         bets.forEach(function (b) { b.liveMin = b.kickoff && b.firstBuy ? Math.round((b.firstBuy - b.kickoff) / 60000) : null; });
         if (!sebState.eurRate) {
-          try { var fx = await sebFetchJson("https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR"); if (fx && fx.rates && fx.rates.EUR) { sebState.eurRate = Number(fx.rates.EUR); sebState.eurDate = fx.date || null; } } catch (e) { /* fallback rate below */ }
+          try { var fx = await sebFetchJson("https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR"); if (fx && fx.rates && fx.rates.EUR) { sebState.eurRate = USD_EUR_RATE = Number(fx.rates.EUR); sebState.eurDate = fx.date || null; } } catch (e) { /* fallback rate below */ }
         }
         sebState.bets = bets;
         sebState.at = Date.now();
