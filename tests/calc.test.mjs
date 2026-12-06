@@ -364,3 +364,38 @@ test("copiables : la taille de la mise pèse fortement dans la note de corrélat
   assert.equal(r.lead, 1);
   assert.equal(r.note, 3.8);
 });
+test("recensement : ROI = gain ÷ mise, frais 5 % × (1 − prix), marge méthode delta", () => {
+  // 100 $ à 50 ¢ gagné : +100 − 2,50 = +97,50 ; 100 $ à 80 ¢ perdu : −100 − 1 = −101
+  const s = T.csStats([{ b: { res: 1 }, p: 0.5 }, { b: { res: 0 }, p: 0.8 }]);
+  assert.equal(s.n, 2);
+  assert.ok(Math.abs(s.roi - -3.5 / 200) < 1e-12);
+  // écarts à roi × mise (−1,75) : +99,25 et −99,25 → 2 × √(2 × 99,25²) ÷ 200
+  assert.ok(Math.abs(s.margin - 2 * Math.sqrt(2 * 99.25 * 99.25) / 200) < 1e-12);
+  assert.equal(s.win, 0.5);
+});
+test("recensement : avant-match = l'entrée du suiveur (franchissement + 10 min) avant le coup d'envoi", () => {
+  const mk = (t, ko, p, res) => ({ tr: "A", src: "bf", res, m: { ko, sp: "⚽" }, x: [{ t, p, a: null, d: 0, w: [], g: [], h: 0 }, null, null] });
+  const f = { tr: "", sp: "", when: "pre", lv: "0", lo: "70", hi: "85", agr: "", hedge: "", src: "", px: "p" };
+  const bets = [mk(1000, 1700, 0.75, 1), mk(1000, 1500, 0.75, 1), mk(1000, 1700, 0.9, 1), mk(1000, 1700, 0.75, null)];
+  const r = T.csPick(f, bets);
+  assert.equal(r.rows.length, 1);  // 2e : entrée à 1600 > coup d'envoi 1500 ; 3e : hors tranche
+  assert.equal(r.pending, 1);
+});
+
+test("Test manuel : libellé du pari, prix d'achat et enregistrement", () => {
+  const ml = { sportsMarketType: "moneyline", groupItemTitle: "Manchester United FC", outcomes: '["Yes", "No"]', outcomePrices: '["0.485", "0.515"]', bestBid: 0.48, bestAsk: 0.49, conditionId: "0xabc" };
+  assert.equal(T.mbLabel(ml, 0), "Manchester United FC gagne");
+  assert.equal(T.mbLabel(ml, 1), "Manchester United FC ne gagne pas");
+  near(T.mbPrice(ml, 0), 0.49);       // buying Yes = best ask
+  near(T.mbPrice(ml, 1), 0.52);       // buying No = 1 − best bid
+  assert.equal(T.mbLabel({ sportsMarketType: "moneyline", groupItemTitle: "Draw (A vs. B)", outcomes: '["Yes", "No"]' }, 1), "Pas de match nul");
+  assert.equal(T.mbLabel({ sportsMarketType: "moneyline", outcomes: '["Suns", "Rockets"]' }, 1), "Rockets gagne");
+  assert.equal(T.mbLabel({ sportsMarketType: "spreads", groupItemTitle: "RB Leipzig (-1.5)", line: -1.5, outcomes: '["RB Leipzig", "Manchester United FC"]' }, 1), "Manchester United FC (+1,5)");
+  assert.equal(T.mbLabel({ sportsMarketType: "totals", groupItemTitle: "O/U 2.5", line: 2.5, outcomes: '["Over", "Under"]' }, 1), "moins de 2,5");
+  assert.equal(T.mbLabel({ sportsMarketType: "soccer_team_totals", groupItemTitle: "Manchester United FC O/U 0.5", line: 0.5, outcomes: '["Over", "Under"]' }, 0), "Manchester United FC : plus de 0,5");
+  const rec = T.mbRecord({ slug: "ucl-mnu-rbl-2026-12-08", title: "Manchester United FC vs. RB Leipzig", startTime: "2026-12-08T20:00:00Z" }, ml, 1, 0.52, "Ligue des Champions");
+  assert.equal(rec.question, "Manchester United FC – RB Leipzig");
+  assert.equal(rec.leaderName, "Manchester United FC ne gagne pas");
+  assert.equal(rec.mb.cid, "0xabc"); assert.equal(rec.mb.oi, 1);
+  assert.equal(T.isCmpSideList(rec), true); // never mixed with Saison / All Time
+});

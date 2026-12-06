@@ -11,12 +11,13 @@ const PAGE = process.env.TW_PAGE || new URL("../positions.html", import.meta.url
 const TAIL = "refresh(true);\n  setInterval(tick, 1000);";
 export const NAMES = [
   "fmtUSD", "fmtUSDSigned", "fmtCents", "fmtPct", "isPriceDecided",
+  "csStats", "csPick",
   "consensusGate", "scoreFromSnapshotSides", "normalizeSnapshotNumbers",
   "hypotheticalFlatPnl", "aggregateFlatPnl", "crPnl",
   "snapCashoutTag", "snapCashoutFinalHtml", "snapOrigin", "isLongTermSlug",
   "compactForStorage", "applyOpToList", "isCompleteRecord",
   "storeListSafely", "readStoredList", "bigMem",
-  "sportToggle", "sportTierToggle", "sportFilterPasses", "sportPresets", "sportSelLabels", "snapSportBucket", "confBreakEvenRows", "guessCompFromTeams", "teamKey", "eaKeep", "sebDefaultHidden", "pnlChartFilterList", "TAB_GROUPS",
+  "sportToggle", "sportTierToggle", "sportFilterPasses", "sportPresets", "sportSelLabels", "snapSportBucket", "confBreakEvenRows", "guessCompFromTeams", "teamKey", "eaKeep", "mbLabel", "mbPrice", "mbRecord", "isCmpSideList", "sebDefaultHidden", "pnlChartFilterList", "TAB_GROUPS",
   "copyAutoRating", "copyCorrelationNote", "copyConviction", "copyVoteWeight", "COPY_PROFILES", "TRADERS",
   "SNAPSHOTS_STORE", "POSITIONS_STORE", "HYPOTHETICAL_FLAT_STAKE", "OTHER_SIDE_SENTINEL",
 ];

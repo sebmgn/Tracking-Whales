@@ -2616,6 +2616,23 @@
   .seb-props-selbar b { color: #14b8a6; }
   .seb-props-selbar .seb-btn { margin-left: 8px; padding: 2px 9px; font-size: 11.5px; }
   .seb-pv-nav { margin: 10px 0 8px; }
+  .mb-box { margin-bottom: 14px; }
+  .mb-step { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-dim); font-weight: 700; margin: 12px 0 6px; }
+  .mb-step:first-child { margin-top: 0; }
+  .mb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .mb-row select, .mb-row input { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--panel-border); border-radius: 8px; background: var(--panel); color: var(--text); }
+  .mb-match { text-align: left; border-radius: 10px !important; padding: 7px 12px !important; }
+  .mb-match small { display: block; font-weight: 500; opacity: .75; }
+  .mb-mk { display: grid; grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(150px, 220px)); gap: 6px; align-items: center; padding: 4px 0; border-top: 1px solid var(--panel-border); font-size: 13px; }
+  .mb-mk:first-child { border-top: 0; }
+  .mb-out { font: inherit; font-size: 12.5px; font-weight: 700; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; text-align: left; }
+  .mb-out:hover { border-color: var(--text-dim); }
+  .mb-out.on { background: var(--text); border-color: var(--text); color: var(--panel); }
+  .mb-out i { font-style: normal; font-variant-numeric: tabular-nums; opacity: .8; white-space: nowrap; }
+  .mb-confirm { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--panel-border); border-radius: 10px; }
+  .mb-confirm b { font-size: 15px; }
+  .mb-confirm input { width: 80px; }
+  .mb-save { font: inherit; font-weight: 700; font-size: 13px; border: 0; border-radius: 8px; padding: 7px 14px; background: var(--green); color: #fff; cursor: pointer; }
   .seb-props-mode { margin: 4px 0 10px; }
   .seb-props-mode button { font-size: 13.5px; font-weight: 700; padding: 7px 14px; }
   .seb-props-bilan { margin: 8px 0 4px; }
@@ -3094,6 +3111,35 @@
   .gt-tbl tr.tot td { font-weight: 800; border-top: 1px solid var(--panel-border); }
   .gt-tbl .dim { color: var(--text-dim); font-size: 12px; }
   .gt-tbl .nw { white-space: nowrap; }
+  .cs-intro p { margin: 6px 0; font-size: 13.5px; line-height: 1.5; }
+  .cs-warn { margin-top: 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; background: color-mix(in srgb, var(--red) 9%, transparent); border: 1px solid color-mix(in srgb, var(--red) 30%, var(--panel-border)); }
+  .cs-prereg { border-color: color-mix(in srgb, var(--accent) 45%, var(--panel-border)); }
+  .cs-prereg p { margin: 4px 0 10px; font-size: 13.5px; line-height: 1.5; }
+  .cs-foot { font-size: 12px; color: var(--text-dim); margin-top: 8px; }
+  .cs-tbl tr.cs-on td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .cs-tbl tr.dim td { color: var(--text-dim); }
+  .cs-unsure { color: var(--text-dim); font-weight: 600; }
+  .cs-link { font: inherit; font-weight: 700; background: none; border: 0; padding: 0; color: var(--text); cursor: pointer; }
+  .cs-link:hover { color: var(--accent); text-decoration: underline; }
+  .cs-scroll { max-height: 460px; overflow: auto; }
+  .cs-two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; align-items: start; }
+  .cs-bars { display: flex; align-items: flex-end; gap: 2px; height: 96px; padding-top: 4px; border-bottom: 1px solid var(--panel-border); }
+  .cs-bar { flex: 1; min-width: 2px; background: color-mix(in srgb, #2f6fed 55%, transparent); border-radius: 2px 2px 0 0; }
+  .cs-bar.live { background: var(--green); }
+  .cs-filters { gap: 10px 16px; }
+  .cs-sel, .cs-num { font: inherit; font-size: 12.5px; padding: 3px 6px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
+  .cs-num { width: 66px; }
+  .cs-result { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: flex-end; padding: 10px 2px 4px; border-top: 1px solid var(--panel-border); }
+  .cs-big { font-size: 30px; font-weight: 800; line-height: 1; }
+  .cs-big small, .cs-kv small { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-dim); margin-top: 4px; }
+  .cs-kv b { font-size: 16px; }
+  .cs-verdict { font-size: 13px; margin: 6px 0 12px; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--panel-border) 35%, transparent); }
+  .cs-verdict.pos { background: color-mix(in srgb, var(--green) 12%, transparent); }
+  .cs-dims { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin: 4px 0 8px; }
+  .cs-dims .lbl { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--text-dim); margin-right: 4px; }
+  .cs-list { margin-top: 12px; }
+  .cs-list summary { cursor: pointer; font-weight: 700; font-size: 13.5px; }
+  .cs-more { margin-top: 8px; }
   .big-live-on { color: var(--red); font-weight: 800; }
   #copiablesContent a { color: var(--text); text-decoration: none; }
   #copiablesContent a:hover { color: var(--accent); text-decoration: underline; }
@@ -3330,9 +3376,15 @@
     <button class="tab-btn tab-btn-quiet" data-tab="cmp-pick" type="button"><span class="tab-btn-icon">✋</span>Choix comparateur</button>
     <button class="tab-btn tab-btn-quiet" data-tab="archives" type="button"><span class="tab-btn-icon">🗄️</span>Archives</button>
     <button class="tab-btn tab-btn-quiet" data-tab="test" type="button"><span class="tab-btn-icon">🌐</span>All Time</button>
+    <button class="tab-btn tab-btn-quiet" data-tab="manuel" type="button"><span class="tab-btn-icon">✍️</span>Test manuel</button>
     <button class="tab-btn tab-btn-quiet" data-tab="alertes" type="button"><span class="tab-btn-icon">🔔</span>Alertes match</button>
     <button class="tab-btn tab-btn-quiet" data-tab="goaltrack" type="button"><span class="tab-btn-icon">⏱️</span>Ne marque plus</button>
     <button class="tab-btn tab-btn-quiet" data-tab="gt-pick" type="button"><span class="tab-btn-icon">💾</span>Choix ne marque plus</button>
+    <button class="tab-btn tab-btn-quiet" data-tab="census" type="button"><span class="tab-btn-icon">🧮</span>Recensement</button>
+  </div>
+
+  <div class="tab-panel" id="tab-census">
+    <div id="csRoot"><div class="loading-state">Chargement…</div></div>
   </div>
 
   <div class="tab-panel" id="tab-goaltrack">
@@ -3763,6 +3815,35 @@
     <div id="gtPickTraderTableContent"></div>
     <div id="gtPickContent" class="value-trades-box">
       <div class="empty-note">Aucune ligne enregistrée pour l'instant — clique 💾 sur une ligne de l'onglet ⏱️ Ne marque plus.</div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-manuel">
+    <h2 class="section-title">✍️ Test manuel <span class="count-pill" id="mbetCount">—</span></h2>
+    <div class="empty-note" style="padding:0 4px 14px;">Les paris que tu prendrais à la main : choisis la compétition, la date, le match, puis le pari parmi ceux de Polymarket (Moneyline, Écart, Total…). Le prix Polymarket du moment est proposé, tu peux le corriger. Le résultat se remplit tout seul quand le marché est réglé. Enregistré sur le serveur (AWS) comme Saison 26/27, jamais mélangé avec le reste. Aucun vrai ordre n'est jamais passé.</div>
+    <div id="mbetPicker" class="chart-box mb-box"></div>
+    <div class="snap-sync-bar">
+      <button type="button" id="mbetExportBtn" class="snap-sync-link" title="Télécharger cette liste (y compris la corbeille) en JSON">⬇️ Exporter</button>
+      <button id="mbetTrashToggleBtn" type="button" class="vt-dense-toggle-btn" title="Voir les paris mis à la corbeille">🗑 Corbeille</button>
+    </div>
+    <div id="mbetPnlChartContent"></div>
+    <div class="snap-toggle-bar">
+      <button type="button" id="mbetTierWinrateToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="tier" data-store="mbet">▸ Le winrate par conviction</button>
+      <button type="button" id="mbetManualVsAutoToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="manualvsauto" data-store="mbet">▸ Les analyses des paris</button>
+      <button type="button" id="mbetWeeklyPnlToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="weeklypnl" data-store="mbet">▸ Paris par semaine</button>
+      <button type="button" id="mbetOtherStatsToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="otherstats" data-store="mbet">▸ Autres stats</button>
+      <button type="button" id="mbetTraderTableToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="tradertable" data-store="mbet">▸ Le tableau des traders</button>
+      <button type="button" id="mbetDistToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="dist" data-store="mbet">▸ L'analyse cote × confiance</button>
+    </div>
+    <div id="mbetTierWinrateContent"></div>
+    <div id="mbetNoteWinrateContent"></div>
+    <div id="mbetDistContent"></div>
+    <div id="mbetManualVsAutoContent"></div>
+    <div id="mbetWeeklyPnlContent"></div>
+    <div id="mbetOtherStatsContent"></div>
+    <div id="mbetTraderTableContent"></div>
+    <div id="mbetContent" class="value-trades-box">
+      <div class="empty-note">Aucun pari pour l'instant — choisis un match ci-dessus.</div>
     </div>
   </div>
 
@@ -8077,7 +8158,7 @@ installPolyV2Compat(window);
       whenRatingIdle("store:" + store.name, function () { renderStoreView(store); });
       // Views filtered out of this same list (📝 Test, Comparateur ones)
       // redraw too when they're the open tab, so another device's adds show.
-      if (store === SNAPSHOTS_STORE) [["tab-sandbox", SANDBOX_STORE], ["tab-cmp-auto", CMP_AUTO_STORE], ["tab-cmp-pick", CMP_PICK_STORE], ["tab-gt-pick", GT_PICK_STORE], ["tab-seb", SEB_STORE], ["tab-seb2", SEB2_STORE], ["tab-ea", EA_STORE]].forEach(function (v) {
+      if (store === SNAPSHOTS_STORE) [["tab-sandbox", SANDBOX_STORE], ["tab-cmp-auto", CMP_AUTO_STORE], ["tab-cmp-pick", CMP_PICK_STORE], ["tab-gt-pick", GT_PICK_STORE], ["tab-manuel", MBET_STORE], ["tab-seb", SEB_STORE], ["tab-seb2", SEB2_STORE], ["tab-ea", EA_STORE]].forEach(function (v) {
         var tab = document.getElementById(v[0]);
         if (tab && tab.classList.contains("active")) whenRatingIdle("store:" + v[1].name, function () { renderStoreView(v[1]); });
       });
@@ -9358,7 +9439,7 @@ installPolyV2Compat(window);
   // and get their result straight from the Polymarket market
   // (checkCmpResolutions). LOCAL TRACKING ONLY: no order is ever placed.
   var CMP_AUTO_MIN_DELTA = 75;
-  function isCmpSideList(s) { return !!s && (s.cmpAuto === true || s.cmpPick === true || s.sandbox === true || s.sebMeta === true || s.gtPick === true); }
+  function isCmpSideList(s) { return !!s && (s.cmpAuto === true || s.cmpPick === true || s.sandbox === true || s.sebMeta === true || s.gtPick === true || s.mbet === true); }
   function cmpViewStore(name, opts) {
     function loadRaw() { return loadSnapshotsRaw().filter(function (s) { return s[name] === true; }); }
     function load() { return loadRaw().filter(function (s) { return !s.deletedAt; }); }
@@ -9427,6 +9508,16 @@ installPolyV2Compat(window);
     emptyHint: "Aucune ligne enregistrée pour l'instant — clique 💾 sur une ligne de l'onglet ⏱️ Ne marque plus.",
     dateLabelPrefix: "Relevé le", priceMoment: "au moment du relevé"
   });
+  // ✍️ Test manuel (on request, 2026-12-06): bets the user would take by
+  // hand, picked from Polymarket's own markets (competition → date → match
+  // → market, see mbRender). Same flag-filtered view; manual-bet records
+  // with a frozen `mb` block (mbRecord); results from the market
+  // (checkCmpResolutions). LOCAL TRACKING ONLY: no order is ever placed.
+  var MBET_STORE = cmpViewStore("mbet", {
+    emptyHint: "Aucun pari pour l'instant — choisis un match ci-dessus.",
+    dateLabelPrefix: "Enregistré le", priceMoment: "au moment de l'enregistrement"
+  });
+  MBET_STORE.allowEditPosition = true;
   // 📝 Test (on request, 2026-10-21): a blank Saison 26/27 — same cards,
   // panels and controls, filled with 📝 on a Value Trades card. Same
   // flag-filtered-view pattern (sandbox:true, kept out of Saison, Mes
@@ -9491,11 +9582,11 @@ installPolyV2Compat(window);
   // that are already closed, so a still-open bet just comes back absent.
   var GAMMA_MARKETS_BASE = "https://gamma-api.polymarket.com/markets";
   async function checkCmpResolutions() {
-    var stores = [CMP_AUTO_STORE, CMP_PICK_STORE, GT_PICK_STORE];
+    var stores = [CMP_AUTO_STORE, CMP_PICK_STORE, GT_PICK_STORE, MBET_STORE];
     var pendingByCid = {};
     stores.forEach(function (store) {
       store.loadRaw().forEach(function (s) {
-        var m = s.cmp || s.gt; // the market bought: a Comparateur line, or a ⏱️ Ne marque plus one
+        var m = s.cmp || s.gt || s.mb; // the market bought: a Comparateur line, or a ⏱️ Ne marque plus one
         if (s.winningSide || s.deletedAt || !m || !m.cid) return;
         (pendingByCid[m.cid] = pendingByCid[m.cid] || []).push({ store: store, snap: s, oi: m.oi });
       });
@@ -15683,7 +15774,9 @@ installPolyV2Compat(window);
       if (btn.getAttribute("data-tab") === "analyse") { renderAnalyse(); anMaybeSync(true); }
       if (btn.getAttribute("data-tab") === "alertes") alertsOpen();
       if (btn.getAttribute("data-tab") === "goaltrack") gtOpen();
+      if (btn.getAttribute("data-tab") === "census") csOpen();
       if (btn.getAttribute("data-tab") === "gt-pick") { renderStoreView(GT_PICK_STORE); gtFetch(); }
+      if (btn.getAttribute("data-tab") === "manuel") { renderStoreView(MBET_STORE); mbOpen(); }
     });
   });
   rtFilters.querySelectorAll("button").forEach(function (btn) {
@@ -16191,6 +16284,7 @@ installPolyV2Compat(window);
     if (name === "cmpAuto") return CMP_AUTO_STORE;
     if (name === "cmpPick") return CMP_PICK_STORE;
     if (name === "gtPick") return GT_PICK_STORE;
+    if (name === "mbet") return MBET_STORE;
     if (name === "sandbox") return SANDBOX_STORE;
     if (name === "seb") return SEB_STORE;
     if (name === "seb2") return SEB2_STORE;
@@ -17030,6 +17124,8 @@ installPolyV2Compat(window);
   wireTrashToggle(CMP_PICK_STORE, "cmpPickTrashToggleBtn", function () { renderStoreView(CMP_PICK_STORE); });
   wireExport(GT_PICK_STORE, "gtPickExportBtn");
   wireTrashToggle(GT_PICK_STORE, "gtPickTrashToggleBtn", function () { renderStoreView(GT_PICK_STORE); });
+  wireExport(MBET_STORE, "mbetExportBtn");
+  wireTrashToggle(MBET_STORE, "mbetTrashToggleBtn", function () { renderStoreView(MBET_STORE); });
   wireExport(SANDBOX_STORE, "sandboxExportBtn");
   wireTrashToggle(SANDBOX_STORE, "sandboxTrashToggleBtn", renderSandbox);
   wireImport(POSITIONS_STORE, "posImportBtn", "posImportInput", renderPositions);
@@ -21441,6 +21537,200 @@ installPolyV2Compat(window);
     gtRender();
   });
 
+  // ---------- ✍️ Test manuel (on request, 2026-12-06) ----------
+  // Picker over Polymarket's own sports markets: competition (a gamma
+  // "series") → date → match → market type → outcome. One click on an
+  // outcome proposes the bet at the price of the moment (what a buy costs:
+  // best ask, or 1 − best bid for the second outcome), editable; saving
+  // makes a manual-bet record in MBET_STORE with the market's condition id,
+  // so checkCmpResolutions fills the result on its own.
+  var MB_COMPS = [["ucl", "Ligue des Champions", 10204], ["uel", "Ligue Europa", 10209], ["epl", "Premier League", 10188], ["fl1", "Ligue 1", 10195],
+    ["lal", "Liga", 10193], ["sea", "Serie A", 10203], ["bun", "Bundesliga", 10194], ["nba", "NBA", 10345], ["nfl", "NFL", 12185], ["nhl", "NHL", 10346],
+    ["atp", "ATP", 10365], ["wta", "WTA", 10366]];
+  var MB_TYPES = [["moneyline", "Moneyline"], ["spreads", "Écart"], ["totals", "Total"], ["both_teams_to_score", "Les deux marquent"], ["other", "Autres"]];
+  function mbToday(shift) { var d = new Date(Date.now() + (shift || 0) * 86400000); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  var MB = { comp: "ucl", series: 10204, compName: "Ligue des Champions", date: mbToday(), cache: {}, events: null, loading: false, err: null, match: null, type: "moneyline", pick: null, sports: null, saved: null };
+  function mbNum(v) { return String(Math.round(v * 100) / 100).replace(".", ","); }
+  function mbCents(p) { return (Math.round(p * 1000) / 10 + "").replace(".", ",") + " ¢"; }
+  function mbParse(v) { try { return typeof v === "string" ? JSON.parse(v) : (v || []); } catch (e) { return []; } }
+  function mbType(m) { var t = m.sportsMarketType; return t === "moneyline" || t === "spreads" || t === "totals" || t === "both_teams_to_score" ? t : "other"; }
+  // the bet in plain French: « Manchester United FC ne gagne pas », « plus de 2,5 »…
+  function mbLabel(m, oi) {
+    var outs = mbParse(m.outcomes), o = outs[oi] || "", t = m.groupItemTitle || m.question || "", yn = outs[0] === "Yes" && outs[1] === "No";
+    if (m.sportsMarketType === "moneyline") {
+      if (!yn) return o + " gagne";
+      if (/^draw\b/i.test(t)) return oi === 0 ? "Match nul" : "Pas de match nul";
+      return t + (oi === 0 ? " gagne" : " ne gagne pas");
+    }
+    if (m.sportsMarketType === "spreads" && m.line != null && !yn) return o + " (" + (oi === 0 ? "−" : "+") + mbNum(Math.abs(m.line)) + ")";
+    if (outs[0] === "Over" && outs[1] === "Under") {
+      var pre = t.replace(/\s*O\/U\s*[\d.]+\s*$/i, "").replace(/1st Half/i, "1re mi-temps").replace(/2nd Half/i, "2e mi-temps").trim();
+      var line = m.line != null ? m.line : parseFloat((/([\d.]+)\s*$/.exec(t) || [])[1]);
+      return (pre ? pre + " : " : "") + (oi === 0 ? "plus de " : "moins de ") + (isFinite(line) ? mbNum(line) : "?");
+    }
+    if (yn) return t + " : " + (oi === 0 ? "oui" : "non");
+    return t && t !== o ? t + " : " + o : o;
+  }
+  // what buying this outcome costs right now (0–1), null when unknown
+  function mbPrice(m, oi) {
+    var prices = mbParse(m.outcomePrices).map(Number);
+    if (!m.closed) {
+      var ask = oi === 0 ? Number(m.bestAsk) : (m.bestBid != null ? 1 - Number(m.bestBid) : NaN);
+      if (ask > 0 && ask < 1) return Math.round(ask * 1000) / 1000;
+    }
+    return prices[oi] > 0 && prices[oi] < 1 ? prices[oi] : null;
+  }
+  function mbMatchName(ev) { return String(ev.title || "").replace(/\s+vs\.?\s+/i, " – "); }
+  function mbRecord(ev, m, oi, price, compName) {
+    var label = mbLabel(m, oi);
+    return {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      isManual: true, mbet: true,
+      question: mbMatchName(ev),
+      leaderName: label,
+      leaderPriceAtSnapshot: price,
+      eventDate: ev.startTime || ev.endDate || null,
+      eventSlug: ev.slug,
+      confidence: null,
+      winningSide: null,
+      savedAt: new Date().toISOString(),
+      mb: { cid: m.conditionId, oi: oi, slug: ev.slug, comp: compName || null, smt: m.sportsMarketType || null, line: m.line != null ? m.line : null,
+        title: m.groupItemTitle || m.question || null, outcome: mbParse(m.outcomes)[oi] || null, poly: mbPrice(m, oi) }
+    };
+  }
+  async function mbLoad() {
+    var key = MB.series + "|" + MB.date;
+    MB.err = null; MB.match = null; MB.pick = null;
+    if (MB.cache[key]) { MB.events = MB.cache[key]; mbRender(); return; }
+    MB.events = null; MB.loading = true; mbRender();
+    try {
+      var all = [];
+      for (var off = 0; off < 400; off += 50) {
+        var res = await fetch(GAMMA_EVENTS_BASE + "?series_id=" + MB.series + "&event_date=" + MB.date + "&limit=50&offset=" + off);
+        if (!res.ok) throw new Error("Polymarket a répondu " + res.status);
+        var page = await res.json();
+        if (!Array.isArray(page)) break;
+        all = all.concat(page);
+        if (page.length < 50) break;
+      }
+      if (key !== MB.series + "|" + MB.date) return; // another competition / date was picked meanwhile
+      MB.cache[key] = MB.events = all;
+    } catch (e) { MB.err = /failed to fetch/i.test(e.message || "") ? "connexion à Polymarket impossible" : e.message; }
+    MB.loading = false; mbRender();
+  }
+  function mbMatches() {
+    return (MB.events || []).filter(function (e) { return !e.parentEventId; }).sort(function (a, b) { return String(a.startTime || "").localeCompare(String(b.startTime || "")); });
+  }
+  // every market of the match: its own event plus the « more markets »,
+  // half-time, corners… ones (player props left out: hundreds of lines)
+  function mbMarkets(slug) {
+    var out = [];
+    (MB.events || []).forEach(function (e) {
+      if (e.slug !== slug && e.slug.indexOf(slug + "-") !== 0) return;
+      if (/player-props$/.test(e.slug)) return;
+      (e.markets || []).forEach(function (m) { if (m.conditionId && mbParse(m.outcomes).length === 2) out.push(m); });
+    });
+    return out;
+  }
+  function mbFind(cid) { var slug = MB.match; return mbMarkets(slug).filter(function (m) { return m.conditionId === cid; })[0]; }
+  function mbRender() {
+    var root = document.getElementById("mbetPicker");
+    if (!root) return;
+    var known = MB_COMPS.some(function (c) { return c[0] === MB.comp; });
+    var h = '<div class="mb-step">1 · Compétition</div><div class="mb-row seb-seg">' +
+      MB_COMPS.map(function (c) { return '<button type="button" data-mb-comp="' + c[0] + '"' + (c[0] === MB.comp ? ' class="active"' : '') + '>' + esc(c[1]) + '</button>'; }).join("") +
+      '<select data-mb-other title="Toutes les compétitions de Polymarket"><option value="">' + (MB.sports ? "Autre compétition…" : "Autres : chargement…") + '</option>' +
+        (MB.sports || []).map(function (x) { return '<option value="' + esc(x.sport) + '"' + (!known && x.sport === MB.comp ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join("") + '</select></div>';
+    h += '<div class="mb-step">2 · Date du match</div><div class="mb-row seb-seg">' +
+      '<button type="button" data-mb-shift="-1" title="Jour précédent">◀</button><input type="date" data-mb-date value="' + esc(MB.date) + '"><button type="button" data-mb-shift="1" title="Jour suivant">▶</button>' +
+      '<button type="button" data-mb-day="0"' + (MB.date === mbToday() ? ' class="active"' : '') + '>Aujourd\'hui</button><button type="button" data-mb-day="1"' + (MB.date === mbToday(1) ? ' class="active"' : '') + '>Demain</button></div>';
+    h += '<div class="mb-step">3 · Match</div>';
+    var matches = mbMatches();
+    if (MB.loading) h += '<div class="empty-note">Recherche des matchs sur Polymarket…</div>';
+    else if (MB.err) h += '<div class="empty-note">Polymarket ne répond pas (' + esc(MB.err) + '). <button type="button" class="seb-btn" data-mb-retry="1">Réessayer</button></div>';
+    else if (!matches.length) h += '<div class="empty-note">Aucun match de ' + esc(MB.compName) + ' sur Polymarket à cette date. Les matchs de nuit (NBA, NFL…) sont rangés à la date américaine : essaie la veille.</div>';
+    else h += '<div class="mb-row seb-seg">' + matches.map(function (e) {
+        var t = e.startTime ? new Date(e.startTime).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+        return '<button type="button" class="mb-match' + (e.slug === MB.match ? ' active' : '') + '" data-mb-match="' + esc(e.slug) + '">' + esc(mbMatchName(e)) + '<small>' + esc(t) + (e.closed ? " · terminé" : "") + '</small></button>';
+      }).join("") + '</div>';
+    var ev = matches.filter(function (e) { return e.slug === MB.match; })[0];
+    if (ev) {
+      var mks = mbMarkets(ev.slug), types = MB_TYPES.filter(function (t) { return mks.some(function (m) { return mbType(m) === t[0]; }); });
+      if (types.length && !types.some(function (t) { return t[0] === MB.type; })) MB.type = types[0][0];
+      h += '<div class="mb-step">4 · Type de pari</div><div class="mb-row seb-seg">' + types.map(function (t) {
+        return '<button type="button" data-mb-type="' + t[0] + '"' + (t[0] === MB.type ? ' class="active"' : '') + '>' + t[1] + ' · ' + mks.filter(function (m) { return mbType(m) === t[0]; }).length + '</button>'; }).join("") + '</div>';
+      h += '<div class="mb-step">5 · Ton pari <span style="text-transform:none;letter-spacing:0;font-weight:500">— clique un camp, le prix affiché est celui d\'un achat maintenant</span></div><div>' +
+        mks.filter(function (m) { return mbType(m) === MB.type; }).sort(function (a, b) {
+          return String(a.sportsMarketType).localeCompare(String(b.sportsMarketType)) || (Math.abs(a.line || 0) - Math.abs(b.line || 0)) || 0;
+        }).map(function (m) {
+          var btn = function (oi) {
+            var p = mbPrice(m, oi), on = MB.pick && MB.pick.cid === m.conditionId && MB.pick.oi === oi;
+            return '<button type="button" class="mb-out' + (on ? ' on' : '') + '" data-mb-cid="' + esc(m.conditionId) + '" data-mb-oi="' + oi + '">' + esc(mbLabel(m, oi)) + '<i>' + (p != null ? mbCents(p) : m.closed ? "réglé" : "—") + '</i></button>';
+          };
+          return '<div class="mb-mk"><span class="seb-dim">' + esc(m.groupItemTitle || m.question || "") + '</span>' + btn(0) + btn(1) + '</div>';
+        }).join("") + '</div>';
+      if (!mks.length) h += '<div class="empty-note">Aucun marché sur ce match.</div>';
+      var pm = MB.pick && mbFind(MB.pick.cid);
+      if (pm) {
+        var pp = mbPrice(pm, MB.pick.oi);
+        h += '<div class="mb-confirm mb-row"><span>' + esc(mbMatchName(ev)) + ' →</span><b>' + esc(mbLabel(pm, MB.pick.oi)) + '</b>' +
+          '<label>Prix <input type="number" data-mb-price min="0.1" max="99.9" step="0.1" value="' + (pp != null ? Math.round(pp * 1000) / 10 : "") + '"> ¢</label>' +
+          '<button type="button" class="mb-save" data-mb-save="1">✅ Enregistrer ce pari</button></div>';
+      }
+    }
+    if (MB.saved) h += '<div class="mb-confirm pnl-pos">✅ Enregistré : ' + esc(MB.saved) + ' — il est dans la liste ci-dessous, le résultat se remplira tout seul.</div>';
+    root.innerHTML = h;
+  }
+  function mbSetComp(code, name, series) { MB.comp = code; MB.compName = name; MB.series = series; MB.saved = null; mbLoad(); }
+  function mbOpen() {
+    if (!MB.events && !MB.loading) mbLoad(); else mbRender();
+    checkCmpResolutions();
+    if (MB.sports || MB.sportsAsked) return;
+    MB.sportsAsked = true;
+    fetch("https://gamma-api.polymarket.com/sports").then(function (r) { return r.json(); }).then(function (list) {
+      MB.sports = (Array.isArray(list) ? list : []).filter(function (x) { return x.sport && x.series && x.name; })
+        .map(function (x) { return { sport: x.sport, name: x.name, series: Number(String(x.series).split(",")[0]) }; })
+        .sort(function (a, b) { return a.name.localeCompare(b.name); });
+      if (!MB.pick) mbRender();
+    }).catch(function () { MB.sportsAsked = false; });
+  }
+  (function () {
+    var root = document.getElementById("mbetPicker");
+    if (!root) return;
+    root.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.hasAttribute("data-mb-date") && t.value) { MB.date = t.value; MB.saved = null; mbLoad(); }
+      if (t.hasAttribute("data-mb-other") && t.value) {
+        var x = (MB.sports || []).filter(function (y) { return y.sport === t.value; })[0];
+        if (x) mbSetComp(x.sport, x.name, x.series);
+      }
+    });
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b) return;
+      if (b.hasAttribute("data-mb-comp")) { var c = MB_COMPS.filter(function (x) { return x[0] === b.getAttribute("data-mb-comp"); })[0]; if (c) mbSetComp(c[0], c[1], c[2]); return; }
+      if (b.hasAttribute("data-mb-shift")) { var d = new Date(MB.date + "T12:00:00"); d.setDate(d.getDate() + Number(b.getAttribute("data-mb-shift"))); MB.date = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); MB.saved = null; mbLoad(); return; }
+      if (b.hasAttribute("data-mb-day")) { MB.date = mbToday(Number(b.getAttribute("data-mb-day"))); MB.saved = null; mbLoad(); return; }
+      if (b.hasAttribute("data-mb-retry")) { mbLoad(); return; }
+      if (b.hasAttribute("data-mb-match")) { MB.match = b.getAttribute("data-mb-match"); MB.pick = null; MB.saved = null; mbRender(); return; }
+      if (b.hasAttribute("data-mb-type")) { MB.type = b.getAttribute("data-mb-type"); MB.pick = null; mbRender(); return; }
+      if (b.hasAttribute("data-mb-cid")) { MB.pick = { cid: b.getAttribute("data-mb-cid"), oi: Number(b.getAttribute("data-mb-oi")) }; MB.saved = null; mbRender(); return; }
+      if (b.hasAttribute("data-mb-save")) {
+        var ev = mbMatches().filter(function (x) { return x.slug === MB.match; })[0], m = MB.pick && mbFind(MB.pick.cid);
+        if (!ev || !m) return;
+        var input = root.querySelector("[data-mb-price]"), cents = parseFloat(String(input ? input.value : "").replace(",", "."));
+        if (!isFinite(cents) || cents <= 0 || cents >= 100) { alert("Prix invalide — entre un nombre entre 0 et 100 (¢)."); return; }
+        var oi = MB.pick.oi;
+        if (MBET_STORE.load().some(function (s) { return s.mb && s.mb.cid === m.conditionId && s.mb.oi === oi; }) && !confirm("Ce pari est déjà dans la liste. L'enregistrer une deuxième fois ?")) return;
+        var rec = mbRecord(ev, m, oi, cents / 100, MB.compName);
+        enqueueOp(MBET_STORE, { type: "add", id: rec.id, snapshot: rec });
+        MB.saved = rec.question + " → " + rec.leaderName + " à " + mbCents(rec.leaderPriceAtSnapshot); MB.pick = null;
+        mbRender(); renderStoreView(MBET_STORE);
+        if (m.closed) checkCmpResolutions();
+      }
+    });
+  })();
+
   // ---------- 🔔 Alertes match (on request, 2026-10-31) ----------
   // Pick a match (today and the next 7 days, ESPN via the comparator's
   // ?matches), a scenario and a label: the comparator Lambda watches the
@@ -21632,6 +21922,270 @@ installPolyV2Compat(window);
     });
   })();
 
+  // ---------- 🧮 Recensement (2026-12-06, on request) ----------
+  // « recenser l'ensemble des trades des meilleurs traders les plus pertinents
+  // pour avec le temps essayer de trouver des stratégies rentables de copie,
+  // de trades qu'on garde jusqu'à la fin ». One bet = trader × market × side;
+  // it counts from the moment his running total of buys crosses 1 k$ (5 k$,
+  // 10 k$): a follower copies then, at the market price 10 min later (p) or
+  // at the ask our recorder saw (a), holds to the result, pays the taker fee
+  // 5 % × (1 − price) × stake. ROI = Σ gain ÷ Σ stake (flat 100 $ per copy),
+  // margin = 2·√Σ(pnl − roi·stake)² ÷ Σ stake (delta method).
+  // Data: the notify Lambda's recorder (GET /census, /census?day=) since
+  // 2026-12-06 20:48 UTC (21:48 Paris), and the 90 days before it rebuilt the same way by
+  // tracking-whales-bot/census-backfill.mjs (census/backfill.json on the
+  // site's bucket). In memory only — localStorage keeps just the filters.
+  var CS = { meta: null, bf: null, bfErr: null, days: {}, bets: null, err: null, loading: false, loadedAt: 0, f: null, dim: "tr", shown: 40 };
+  var CS_STAKE = 100, CS_FEE = 0.05, CS_LV = ["1 k$", "5 k$", "10 k$"];
+  // Fixed on 2026-12-06 BEFORE looking at any census data (from the site's own
+  // ≥ 10 k$ captures, 10-04 → 12-06: +10,3 % ± 8,5 on 114): whales' bets ≥ 10 k$
+  // before kickoff, taken at 70–85 ¢ when seen. Only bets from 12-07 on test it.
+  var CS_PREREG = { traders: ["flaznorp", "RN1", "VeryLucky888"], lv: 2, lo: 0.70, hi: 0.85, from: Date.UTC(2026, 11, 7) / 1000 };
+  var CS_DEFAULT_F = { tr: "", sp: "", when: "pre", lv: "0", lo: "", hi: "", agr: "", hedge: "", src: "", px: "p" };
+  var CS_BANDS = [["", "", "Tous"], ["", "30", "< 30 ¢"], ["30", "50", "30–50"], ["50", "65", "50–65"], ["65", "80", "65–80"], ["70", "85", "70–85"], ["80", "92", "80–92"], ["92", "", "≥ 92 ¢"]];
+  function csDec(x, d) { return Number(x).toLocaleString("fr-FR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function csPct(x, d) { return x == null || !isFinite(x) ? "—" : (x >= 0 ? "+" : "−") + csDec(Math.abs(x * 100), d == null ? 1 : d) + " %"; }
+  function csDate(sec, withTime) { var d = new Date(sec * 1000); return withTime ? d.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }); }
+  function csLoadF() {
+    try { var s = JSON.parse(localStorage.getItem("csFilters") || "null"); if (s) return Object.assign({}, CS_DEFAULT_F, s); } catch (e) { /* convenience only */ }
+    return Object.assign({}, CS_DEFAULT_F);
+  }
+  function csSaveF() { try { localStorage.setItem("csFilters", JSON.stringify(CS.f)); } catch (e) { /* convenience only */ } }
+  function csJson(url) { return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
+  function csBfUrl() { return /cloudfront\.net$/.test(location.hostname) ? "census/backfill.json" : "https://d10c6trxs5p3hy.cloudfront.net/census/backfill.json"; }
+  function csOpen() {
+    if (!CS.f) CS.f = csLoadF();
+    csRender();
+    if (CS.loading || (CS.loadedAt && Date.now() - CS.loadedAt < 10 * 60000)) return;
+    CS.loading = true;
+    csJson(AWS_NOTIFY_URL + "/census").then(function (meta) {
+      CS.meta = meta;
+      // a day is read again while it has bets waiting for their result
+      var need = Object.keys(meta.days || {}).filter(function (d) { return !CS.days[d] || meta.days[d].o > 0 || CS.days[d].b.length !== meta.days[d].n; });
+      var i = 0, jobs = [];
+      function next() {
+        if (i >= need.length) return null;
+        var d = need[i++];
+        return csJson(AWS_NOTIFY_URL + "/census?day=" + d).then(function (x) { CS.days[d] = x; }, function () { /* next load */ }).then(next);
+      }
+      for (var k = 0; k < 4; k++) jobs.push(next());
+      if (!CS.bf) jobs.push(csJson(csBfUrl()).then(function (bf) { CS.bf = bf; CS.bfErr = null; }, function (e) { CS.bfErr = e.message; }));
+      return Promise.all(jobs);
+    }).then(function () { CS.bets = null; CS.loadedAt = Date.now(); CS.err = null; }, function (e) { CS.err = e.message; })
+      .then(function () { CS.loading = false; csRender(); });
+  }
+  function csAdd(c, src, out) {
+    var T = c.traders, M = c.m.map(function (m) { return { cid: m[0], ti: m[1], sl: m[2], ev: m[3], ko: m[4], sp: sportEmojiFor(m[1], m[2]) }; });
+    c.b.forEach(function (b) {
+      out.push({ tr: T[b[0]], m: M[b[1]], oi: b[2], o: b[3], t0: b[4], res: b[5], src: src, x: [6, 7, 8].map(function (i) {
+        var y = b[i];
+        return y ? { t: y[0], v: y[1], p: y[2], a: y[3], d: y[4], w: y[5].map(function (n) { return T[n]; }), g: y[6].map(function (n) { return T[n]; }), h: y[7] } : null;
+      }) });
+    });
+  }
+  function csAll() {
+    if (CS.bets) return CS.bets;
+    var out = [];
+    if (CS.bf) csAdd(CS.bf, "bf", out);
+    Object.keys(CS.days).sort().forEach(function (d) { csAdd(CS.days[d], "live", out); });
+    return (CS.bets = out);
+  }
+  // « avant » = the follower's entry (crossing + 10 min, or when our recorder saw
+  // it for the ask) is before kickoff; no kickoff known = not a game.
+  function csWhen(b, x, px) { var ko = b.m.ko; if (!ko) return "noko"; return (px === "a" ? (x.d || x.t) : x.t + 600) < ko ? "pre" : "live"; }
+  function csPick(f, bets) {
+    var lv = Number(f.lv) || 0, lo = f.lo === "" ? null : Number(f.lo) / 100, hi = f.hi === "" ? null : Number(f.hi) / 100;
+    var rows = [], pending = 0, noPrice = 0;
+    bets.forEach(function (b) {
+      var x = b.x[lv];
+      if (!x || (f.tr && b.tr !== f.tr) || (f.sp && b.m.sp !== f.sp) || (f.src && b.src !== f.src)) return;
+      if (f.when && csWhen(b, x, f.px) !== f.when) return;
+      if (f.agr === "with" && !x.w.length) return;
+      if (f.agr === "alone" && (x.w.length || x.g.length)) return;
+      if (f.agr === "noagainst" && x.g.length) return;
+      if (f.agr === "against" && !x.g.length) return;
+      if (f.hedge === "no" && x.h) return;
+      var p = f.px === "a" ? x.a : x.p;
+      if (!(p > 0 && p < 1)) { noPrice++; return; }
+      if ((lo != null && p < lo) || (hi != null && p >= hi)) return;
+      if (b.res == null) { pending++; return; }
+      rows.push({ b: b, x: x, p: p, t: x.t });
+    });
+    return { rows: rows, pending: pending, noPrice: noPrice };
+  }
+  function csStats(rows) {
+    var n = rows.length, S = 0, P = 0, W = 0, pS = 0;
+    if (!n) return { n: 0, roi: null, margin: null };
+    rows.forEach(function (r) { r.pnl = CS_STAKE * (r.b.res / r.p - 1) - CS_STAKE * CS_FEE * (1 - r.p); S += CS_STAKE; P += r.pnl; pS += r.p; if (r.b.res > 0.99) W++; });
+    var roi = P / S, v = 0;
+    rows.forEach(function (r) { v += Math.pow(r.pnl - roi * CS_STAKE, 2); });
+    return { n: n, roi: roi, margin: n > 1 ? 2 * Math.sqrt(v) / S : null, win: W / n, price: pS / n, pnl: P };
+  }
+  // the two halves of the period (split at the middle bet in time)
+  function csHalves(rows) {
+    var s = rows.slice().sort(function (a, b) { return a.t - b.t; }), h = Math.floor(s.length / 2);
+    return [csStats(s.slice(0, h)), csStats(s.slice(h)), s.length ? s[h] && s[h].t : null];
+  }
+  function csSpanDays(f) {
+    var now = Date.now() / 1000, st = CS.meta && CS.meta.start, bf = CS.bf;
+    var from = f.src === "live" ? st : bf ? bf.from : st, to = f.src === "bf" ? (bf ? bf.end : now) : now;
+    return from && to > from ? (to - from) / 86400 : null;
+  }
+  function csRoiHtml(st, small) {
+    if (!st || !st.n) return '<span class="dim">—</span>';
+    var sure = st.margin != null && Math.abs(st.roi) > st.margin;
+    return '<span class="' + (sure ? (st.roi >= 0 ? "pnl-pos" : "pnl-neg") : "cs-unsure") + '" title="' + (sure ? "" : "pas distinguable de zéro") + '">' + csPct(st.roi) + '</span>' +
+      (small ? ' <span class="dim">± ' + (st.margin == null ? "—" : csDec(st.margin * 100, 1)) + ' · ' + csDec(st.n) + '</span>' : '');
+  }
+  function csChip(key, val, label, title) {
+    return '<button type="button" class="al-chip' + (String(CS.f[key]) === String(val) ? ' on' : '') + '" data-cs-k="' + key + '" data-cs-v="' + esc(String(val)) + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(label) + '</button>';
+  }
+  var CS_DIMS = [
+    ["tr", "Trader", function (r) { return r.b.tr; }],
+    ["sp", "Sport", function (r) { return r.b.m.sp; }],
+    ["when", "Avant / live", function (r, f) { return { pre: "avant", live: "live", noko: "sans coup d'envoi" }[csWhen(r.b, r.x, f.px)]; }],
+    ["band", "Prix", function (r) { var p = r.p * 100; return p < 30 ? "< 30 ¢" : p < 50 ? "30–50 ¢" : p < 65 ? "50–65 ¢" : p < 80 ? "65–80 ¢" : p < 92 ? "80–92 ¢" : "≥ 92 ¢"; }],
+    ["agr", "Accord", function (r) { return r.x.g.length ? (r.x.w.length ? "avec et contre" : "≥ 1 contre") : r.x.w.length ? "≥ 1 avec, personne contre" : "seul"; }],
+    ["month", "Mois", function (r) { var d = new Date(r.t * 1000); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"); }],
+    ["src", "Source", function (r) { return r.b.src === "live" ? "en direct" : "reconstitué"; }]
+  ];
+  function csRender() {
+    var root = document.getElementById("csRoot");
+    if (!root) return;
+    if (!CS.f) CS.f = csLoadF();
+    var f = CS.f, meta = CS.meta;
+    if (!meta) { root.innerHTML = '<div class="loading-state">' + (CS.err ? "Le recensement ne répond pas (" + esc(CS.err) + "). Nouvel essai à la prochaine ouverture de l'onglet." : "Chargement…") + '</div>'; return; }
+    var bets = csAll(), now = Date.now() / 1000, live = bets.filter(function (b) { return b.src === "live"; });
+    var nBf = bets.length - live.length;
+    // ---- intro ----
+    var last = meta.last ? Math.round((now - meta.last.at) / 60) : null;
+    var intro = '<div class="gt-box cs-intro"><div class="gt-h">🧮 Recensement des paris des meilleurs traders <small>' + (meta.traders || []).length + ' traders : ceux notés ≥ 8 sur la plateforme, les 🎯 Copiables, flaznorp, RN1, VeryLucky888, homerun et GC-P</small></div>' +
+      '<p>Chaque pari (un trader × un marché × un camp) est noté <b>au moment où ses achats cumulés franchissent 1 k$, 5 k$ puis 10 k$</b>, comme un suiveur l\'aurait vu : prix du marché <b>10 min après</b> (ce que tu aurais payé), son prix moyen à ce moment-là, qui parmi eux est déjà du même côté ou en face, avant ou pendant le match. Puis le résultat. <b>Jamais sa mise finale ni son prix moyen final</b> (ce serait tricher avec le futur).</p>' +
+      '<p class="dim">En direct depuis le <b>' + (meta.start ? esc(csDate(meta.start, true)) : "—") + '</b> (relevé toutes les 15 min' + (last != null ? ', dernier passage il y a ' + last + ' min' : '') + ') : <b>' + csDec(live.length) + '</b> paris · reconstitués sur les ' + (CS.bf ? CS.bf.days : 90) + ' jours d\'avant, même méthode : <b>' + csDec(nBf) + '</b>' + (CS.bfErr ? ' <span class="pnl-neg">(fichier du passé indisponible : ' + esc(CS.bfErr) + ')</span>' : '') + (CS.loading ? ' · <i>mise à jour…</i>' : '') + '.</p>' +
+      '<div class="cs-warn">⚠ Les découpes que tu trouves en fouillant ci-dessous sont des <b>hypothèses, pas des preuves</b> : sur des dizaines de découpes, certaines sortent positives par hasard. Une découpe ne compte que si elle tient sur les <b>deux moitiés</b> de la période, avec une marge qui ne touche pas zéro, puis <b>sur les paris enregistrés après l\'avoir choisie</b> (comme le bloc pré-enregistré).</div></div>';
+    // ---- pre-registered ----
+    var pr = { tr: "", sp: "", when: "", lv: String(CS_PREREG.lv), lo: "", hi: "", agr: "", hedge: "", src: "", px: "a" };
+    function preRows(src, px) {
+      var out = [], pend = 0;
+      bets.forEach(function (b) {
+        if (CS_PREREG.traders.indexOf(b.tr) === -1 || b.src !== src) return;
+        var x = b.x[CS_PREREG.lv];
+        if (!x) return;
+        var seenAt = src === "live" ? (x.d || x.t) : x.t + 600, p = px === "a" ? (x.a != null ? x.a : x.p) : x.p;
+        if (src === "live" && x.t < CS_PREREG.from) return;
+        if (!b.m.ko || seenAt >= b.m.ko || !(p >= CS_PREREG.lo && p <= CS_PREREG.hi)) return;
+        if (b.res == null) { pend++; return; }
+        out.push({ b: b, x: x, p: p, t: x.t });
+      });
+      return { rows: out, pending: pend };
+    }
+    var tA = preRows("live", "a"), tP = preRows("live", "p"), sA = csStats(tA.rows), sP = csStats(tP.rows), bfR = preRows("bf", "p"), sB = csStats(bfR.rows);
+    var daysTest = Math.max(1, (now - CS_PREREG.from) / 86400);
+    var prereg = '<div class="gt-box cs-prereg"><div class="gt-h">📌 Pré-enregistré <small>hypothèse fixée le 06/12/2026 avant de regarder ces données — le seul test honnête ici</small></div>' +
+      '<p><b>Paris avant-match ≥ 10 k$ de flaznorp, RN1 et VeryLucky888, pris à 70–85 ¢ au moment où on les voit</b>, gardés jusqu\'au bout, frais compris. Trouvé sur les captures du site (04/10 → 06/12) : <b>+10,3 % ± 8,5</b> sur 114 paris, mais la tranche 70–85 ¢ a été choisie <i>après</i> avoir regardé. Seuls les paris <b>à partir du 07/12</b> le testent.</p>' +
+      '<table class="gt-tbl cs-tbl"><thead><tr><th></th><th class="num">Paris terminés</th><th class="num">ROI ± marge</th><th class="num">Gagnés</th><th class="num">Prix moyen</th><th class="num">Par jour</th><th class="num">En cours</th></tr></thead><tbody>' +
+      '<tr class="tot"><td>Test (depuis le 07/12), au prix vu (meilleur vendeur)</td><td class="num">' + sA.n + '</td><td class="num">' + csRoiHtml(sA) + ' <span class="dim">± ' + (sA.margin == null ? "—" : csDec(sA.margin * 100, 1)) + '</span></td><td class="num">' + (sA.n ? csDec(sA.win * 100) + " %" : "—") + '</td><td class="num">' + (sA.n ? csDec(sA.price * 100, 1) + " ¢" : "—") + '</td><td class="num">' + csDec((sA.n + tA.pending) / daysTest, 1) + '</td><td class="num dim">' + (tA.pending || "") + '</td></tr>' +
+      '<tr><td>Même test, au prix 10 min après le franchissement</td><td class="num">' + sP.n + '</td><td class="num">' + csRoiHtml(sP) + ' <span class="dim">± ' + (sP.margin == null ? "—" : csDec(sP.margin * 100, 1)) + '</span></td><td class="num">' + (sP.n ? csDec(sP.win * 100) + " %" : "—") + '</td><td class="num">' + (sP.n ? csDec(sP.price * 100, 1) + " ¢" : "—") + '</td><td class="num"></td><td class="num dim">' + (tP.pending || "") + '</td></tr>' +
+      '<tr class="dim"><td>Reconstitué sur les 90 jours d\'avant (même période que la découverte : <b>pas un test</b>)</td><td class="num">' + sB.n + '</td><td class="num">' + csRoiHtml(sB) + ' <span class="dim">± ' + (sB.margin == null ? "—" : csDec(sB.margin * 100, 1)) + '</span></td><td class="num">' + (sB.n ? csDec(sB.win * 100) + " %" : "—") + '</td><td class="num">' + (sB.n ? csDec(sB.price * 100, 1) + " ¢" : "—") + '</td><td class="num">' + (CS.bf ? csDec(sB.n / CS.bf.days, 1) : "") + '</td><td></td></tr>' +
+      '</tbody></table><div class="dim cs-foot">Pour une marge de ± 5 points il faut environ <b>480 paris</b> terminés (un pari à ~77 ¢ gagne ou perd tout : écart-type ≈ 55 % de la mise) — à ~2 par jour, compter plusieurs mois. Tant que la marge dépasse l\'écart à zéro, ce n\'est pas démontré.</div></div>';
+    // ---- counts per trader and per day ----
+    var span = csSpanDays({ src: "" }) || 1, byT = {};
+    (meta.traders || []).forEach(function (n) { byT[n] = { n: 0, n5: 0, n10: 0, live: 0, pre: 0, ko: 0 }; });
+    bets.forEach(function (b) {
+      var t = byT[b.tr] || (byT[b.tr] = { n: 0, n5: 0, n10: 0, live: 0, pre: 0, ko: 0 });
+      t.n++; if (b.x[1]) t.n5++; if (b.x[2]) t.n10++; if (b.src === "live") t.live++;
+      if (b.m.ko) { t.ko++; if (csWhen(b, b.x[0], "p") === "pre") t.pre++; }
+    });
+    var usual = Object.assign({}, (CS.bf && CS.bf.usual) || {}, meta.usual || {});
+    var names = Object.keys(byT).sort(function (a, b) { return byT[b].n - byT[a].n || (a < b ? -1 : 1); });
+    var perTrader = '<div class="gt-box"><div class="gt-h">Par trader <small>paris ayant franchi chaque seuil · clique un nom pour le filtrer</small></div><div class="gt-scroll cs-scroll"><table class="gt-tbl cs-tbl"><thead><tr><th>Trader</th><th class="num">≥ 1 k$</th><th class="num">≥ 5 k$</th><th class="num">≥ 10 k$</th><th class="num">Par jour</th><th class="num" title="Enregistrés en direct depuis le début du recensement">En direct</th><th class="num" title="Part des paris de match (coup d\'envoi connu) franchis 10 min avant le coup d\'envoi ou plus tôt">Avant-match</th><th class="num" title="Sa mise médiane par marché sur les 90 jours d\'avant (tous ses paris, petits compris)">Mise habituelle</th></tr></thead><tbody>' +
+      names.map(function (n) {
+        var t = byT[n];
+        return '<tr' + (f.tr === n ? ' class="cs-on"' : '') + '><td><button type="button" class="cs-link" data-cs-k="tr" data-cs-v="' + esc(f.tr === n ? "" : n) + '">' + esc(n) + '</button></td><td class="num">' + csDec(t.n) + '</td><td class="num">' + csDec(t.n5) + '</td><td class="num">' + csDec(t.n10) + '</td><td class="num">' + csDec(t.n / span, 1) + '</td><td class="num">' + csDec(t.live) + '</td><td class="num">' + (t.ko ? csDec(t.pre / t.ko * 100) + " %" : "—") + '</td><td class="num">' + (usual[n] ? csDec(usual[n]) + " $" : "—") + '</td></tr>';
+      }).join("") + '</tbody></table></div></div>';
+    var byD = {};
+    bets.forEach(function (b) { var d = new Date(b.x[0].t * 1000).toISOString().slice(0, 10), o = byD[d] || (byD[d] = { n: 0, n10: 0, live: 0, open: 0 }); o.n++; if (b.x[2]) o.n10++; if (b.src === "live") o.live++; if (b.res == null) o.open++; });
+    var dKeys = Object.keys(byD).sort(), maxD = dKeys.reduce(function (m, d) { return Math.max(m, byD[d].n); }, 1);
+    var perDay = '<div class="gt-box"><div class="gt-h">Par jour <small>paris ayant franchi 1 k$ ce jour-là (UTC) · bleu = reconstitué, vert = en direct · survole une barre</small></div><div class="cs-bars">' +
+      dKeys.map(function (d) {
+        var o = byD[d];
+        return '<span class="cs-bar' + (o.live ? ' live' : '') + '" style="height:' + Math.max(2, Math.round(o.n / maxD * 90)) + 'px" title="' + esc(d.slice(8, 10) + "/" + d.slice(5, 7) + " : " + csDec(o.n) + " paris ≥ 1 k$, dont " + csDec(o.n10) + " ≥ 10 k$" + (o.open ? " · " + o.open + " sans résultat" : "") + (o.live ? " · en direct" : "")) + '"></span>';
+      }).join("") + '</div><div class="dim cs-foot">' + (dKeys.length ? esc(dKeys[0].slice(8, 10) + "/" + dKeys[0].slice(5, 7)) + ' → ' + esc(dKeys[dKeys.length - 1].slice(8, 10) + "/" + dKeys[dKeys.length - 1].slice(5, 7)) + ' · en moyenne ' + csDec(bets.length / Math.max(1, dKeys.length)) + ' paris par jour' : '') + '</div></div>';
+    // ---- explorer ----
+    var sports = {};
+    bets.forEach(function (b) { sports[b.m.sp] = (sports[b.m.sp] || 0) + 1; });
+    var spList = Object.keys(sports).sort(function (a, b) { return sports[b] - sports[a]; });
+    var filters = '<div class="gt-filters cs-filters">' +
+      '<span class="grp"><span class="lbl">Trader</span><select class="cs-sel" data-cs-sel="tr"><option value="">Tous</option>' + names.map(function (n) { return '<option value="' + esc(n) + '"' + (f.tr === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join("") + '</select></span>' +
+      '<span class="grp"><span class="lbl">Sport</span>' + csChip("sp", "", "Tous") + spList.map(function (s) { return csChip("sp", s, s, csDec(sports[s]) + " paris"); }).join("") + '</span>' +
+      '<span class="grp"><span class="lbl">Seuil franchi</span>' + CS_LV.map(function (l, i) { return csChip("lv", String(i), l); }).join("") + '</span>' +
+      '<span class="grp"><span class="lbl">Moment</span>' + csChip("when", "", "Tous") + csChip("when", "pre", "Avant-match", "Ton entrée (10 min après le franchissement) avant le coup d'envoi") + csChip("when", "live", "Live") + csChip("when", "noko", "Hors match", "Pas de coup d'envoi : politique, crypto, futures…") + '</span>' +
+      '<span class="grp"><span class="lbl">Ton prix</span>' + CS_BANDS.map(function (b) { var on = String(f.lo) === b[0] && String(f.hi) === b[1]; return '<button type="button" class="al-chip' + (on ? ' on' : '') + '" data-cs-band="' + b[0] + '|' + b[1] + '">' + esc(b[2]) + '</button>'; }).join("") +
+        ' <input type="number" class="cs-num" data-cs-in="lo" min="0" max="100" placeholder="min ¢" value="' + esc(String(f.lo)) + '"><input type="number" class="cs-num" data-cs-in="hi" min="0" max="100" placeholder="max ¢" value="' + esc(String(f.hi)) + '"></span>' +
+      '<span class="grp"><span class="lbl">Les autres</span>' + csChip("agr", "", "Peu importe") + csChip("agr", "with", "≥ 1 avec lui", "Au moins un autre trader du recensement déjà ≥ 1 k$ du même côté") + csChip("agr", "noagainst", "Personne en face") + csChip("agr", "against", "≥ 1 en face") + csChip("agr", "alone", "Seul", "Personne d'autre ni avec ni contre") + '</span>' +
+      '<span class="grp"><span class="lbl">Lui en face</span>' + csChip("hedge", "", "Peu importe") + csChip("hedge", "no", "Exclure", "Écarte les paris où il a aussi ≥ 1 k$ sur l'autre camp (il couvre)") + '</span>' +
+      '<span class="grp"><span class="lbl">Données</span>' + csChip("src", "", "Tout") + csChip("src", "bf", "Reconstitué (90 j)") + csChip("src", "live", "En direct") + '</span>' +
+      '<span class="grp"><span class="lbl">Prix payé</span>' + csChip("px", "p", "10 min après", "Prix du marché 10 min après le franchissement — disponible partout") + csChip("px", "a", "Vu en direct", "Meilleur vendeur quand l'enregistreur l'a vu (en direct seulement)") + '</span>' +
+      '<button type="button" class="al-chip" data-cs-reset="1">↺ Réinitialiser</button></div>';
+    var pick = csPick(f, bets), st = csStats(pick.rows), hv = csHalves(pick.rows), days = csSpanDays(f);
+    var sure = st.n && st.margin != null && Math.abs(st.roi) > st.margin && hv[0].n && hv[1].n && hv[0].roi * st.roi > 0 && hv[1].roi * st.roi > 0;
+    var verdict = !st.n ? "Aucun pari terminé avec ces filtres." : st.n < 100 ? "Moins de 100 paris : trop peu pour dire quoi que ce soit." :
+      st.margin != null && Math.abs(st.roi) <= st.margin ? "La marge touche zéro : pas distinguable du hasard." :
+      !sure ? "Les deux moitiés ne vont pas dans le même sens : instable." :
+      st.roi > 0 ? "Positif sur la période et sur ses deux moitiés — reste une hypothèse : à confirmer sur les paris à venir." : "Négatif sur la période et sur ses deux moitiés : à éviter.";
+    var head = '<div class="cs-result"><div class="cs-big">' + csRoiHtml(st) + '<small>ROI = gain ÷ mise, frais compris</small></div>' +
+      '<div class="cs-kv"><b>± ' + (st.margin == null ? "—" : csDec(st.margin * 100, 1)) + '</b><small>marge (2 erreurs-types)</small></div>' +
+      '<div class="cs-kv"><b>' + csDec(st.n) + '</b><small>paris terminés' + (pick.pending ? ' · ' + csDec(pick.pending) + ' en cours' : '') + '</small></div>' +
+      '<div class="cs-kv"><b>' + (days ? csDec(st.n / days, 1) : "—") + '</b><small>par jour</small></div>' +
+      '<div class="cs-kv"><b>' + (st.n ? csDec(st.win * 100) + " %" : "—") + '</b><small>gagnés · prix moyen ' + (st.n ? csDec(st.price * 100, 1) + " ¢" : "—") + '</small></div>' +
+      '<div class="cs-kv"><b>' + csRoiHtml(hv[0]) + ' / ' + csRoiHtml(hv[1]) + '</b><small>1<sup>re</sup> moitié ± ' + (hv[0].margin == null ? "—" : csDec(hv[0].margin * 100, 1)) + ' / 2<sup>de</sup> ± ' + (hv[1].margin == null ? "—" : csDec(hv[1].margin * 100, 1)) + (hv[2] ? ' (coupure au ' + esc(csDate(hv[2])) + ')' : '') + '</small></div>' +
+      '</div><div class="cs-verdict' + (sure && st.roi > 0 ? ' pos' : '') + '">' + esc(verdict) + (pick.noPrice ? ' <span class="dim">(' + csDec(pick.noPrice) + ' paris sans prix suiveur écartés)</span>' : '') + '</div>';
+    var dim = CS_DIMS.filter(function (d) { return d[0] === CS.dim; })[0] || CS_DIMS[0];
+    var groups = {};
+    pick.rows.forEach(function (r) { var k = dim[2](r, f); (groups[k] = groups[k] || []).push(r); });
+    var gKeys = Object.keys(groups).sort(function (a, b) { return CS.dim === "month" || CS.dim === "band" ? (a < b ? -1 : 1) : groups[b].length - groups[a].length; });
+    var breakdown = '<div class="cs-dims"><span class="lbl">Découper par</span>' + CS_DIMS.map(function (d) { return '<button type="button" class="al-chip' + (d[0] === CS.dim ? ' on' : '') + '" data-cs-dim="' + d[0] + '">' + esc(d[1]) + '</button>'; }).join("") + '</div>' +
+      '<div class="gt-scroll cs-scroll"><table class="gt-tbl cs-tbl"><thead><tr><th>' + esc(dim[1]) + '</th><th class="num">Paris</th><th class="num">ROI ± marge</th><th class="num">Par jour</th><th class="num">Gagnés</th><th class="num">Prix moyen</th><th class="num">1<sup>re</sup> moitié</th><th class="num">2<sup>de</sup> moitié</th></tr></thead><tbody>' +
+      gKeys.map(function (k) {
+        var g = groups[k], s = csStats(g), h = csHalves(g);
+        return '<tr><td>' + esc(k) + '</td><td class="num">' + csDec(s.n) + '</td><td class="num">' + csRoiHtml(s) + ' <span class="dim">± ' + (s.margin == null ? "—" : csDec(s.margin * 100, 1)) + '</span></td><td class="num">' + (days ? csDec(s.n / days, 1) : "—") + '</td><td class="num">' + csDec(s.win * 100) + ' %</td><td class="num">' + csDec(s.price * 100, 1) + ' ¢</td><td class="num">' + csRoiHtml(h[0], true) + '</td><td class="num">' + csRoiHtml(h[1], true) + '</td></tr>';
+      }).join("") + '</tbody></table></div>';
+    // the cut's latest bets
+    var recent = pick.rows.slice().sort(function (a, b) { return b.t - a.t; }), shown = recent.slice(0, CS.shown);
+    var list = '<details class="cs-list"><summary>Les paris de cette découpe (' + csDec(recent.length) + ' terminés, les plus récents en haut)</summary><div class="gt-scroll cs-scroll"><table class="gt-tbl cs-tbl"><thead><tr><th>Franchi le</th><th>Trader</th><th>Marché</th><th>Camp</th><th class="num" title="Son prix moyen au moment du franchissement">Lui</th><th class="num">Toi</th><th>Avec / contre</th><th>Résultat</th><th class="num">Gain sur 100 $</th></tr></thead><tbody>' +
+      shown.map(function (r) {
+        var b = r.b, x = r.x;
+        return '<tr><td class="nw">' + esc(csDate(x.t, true)) + (b.m.ko ? '<div class="dim">match ' + esc(csDate(b.m.ko, true)) + '</div>' : '') + '</td><td>' + esc(b.tr) + '</td><td>' + esc(b.m.sp + " " + b.m.ti) + '</td><td>' + esc(b.o || "") + '</td><td class="num">' + csDec(x.v * 100, 1) + ' ¢</td><td class="num">' + csDec(r.p * 100, 1) + ' ¢</td>' +
+          '<td class="dim">' + esc((x.w.length ? "avec " + x.w.join(", ") : "") + (x.w.length && x.g.length ? " · " : "") + (x.g.length ? "contre " + x.g.join(", ") : "") + (x.h ? " · il couvre" : "")) + '</td>' +
+          '<td>' + (b.res > 0.99 ? '<span class="pnl-pos">✓ gagné</span>' : b.res < 0.01 ? '<span class="pnl-neg">✗ perdu</span>' : 'remboursé ' + csDec(b.res * 100) + ' ¢') + '</td><td class="num ' + (r.pnl >= 0 ? "pnl-pos" : "pnl-neg") + '">' + (r.pnl >= 0 ? "+" : "−") + csDec(Math.abs(r.pnl), 2) + ' $</td></tr>';
+      }).join("") + '</tbody></table></div>' + (recent.length > shown.length ? '<button type="button" class="al-chip cs-more" data-cs-more="1">Voir 100 de plus</button>' : '') + '</details>';
+    var explorer = '<div class="gt-box"><div class="gt-h">🔎 Explorateur de stratégies <small>copier chaque pari au franchissement du seuil, mise fixe de 100 $, garder jusqu\'au résultat · <b>hypothèses, pas des preuves</b></small></div>' + filters + head + breakdown + list + '</div>';
+    var openList = root.querySelector(".cs-list");
+    var keepOpen = openList && openList.open;
+    root.innerHTML = intro + prereg + explorer + '<div class="cs-two">' + perTrader + perDay + '</div>';
+    if (keepOpen) { var l2 = root.querySelector(".cs-list"); if (l2) l2.open = true; }
+  }
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest ? e.target.closest("#csRoot [data-cs-k], #csRoot [data-cs-band], #csRoot [data-cs-dim], #csRoot [data-cs-reset], #csRoot [data-cs-more]") : null;
+    if (!el) return;
+    if (el.hasAttribute("data-cs-k")) CS.f[el.getAttribute("data-cs-k")] = el.getAttribute("data-cs-v");
+    if (el.hasAttribute("data-cs-band")) { var b = el.getAttribute("data-cs-band").split("|"); CS.f.lo = b[0]; CS.f.hi = b[1]; }
+    if (el.hasAttribute("data-cs-dim")) CS.dim = el.getAttribute("data-cs-dim");
+    if (el.hasAttribute("data-cs-reset")) CS.f = Object.assign({}, CS_DEFAULT_F);
+    if (el.hasAttribute("data-cs-more")) CS.shown += 100; else CS.shown = 40;
+    csSaveF();
+    csRender();
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (!el || !el.closest || !el.closest("#csRoot")) return;
+    if (el.hasAttribute("data-cs-sel")) CS.f[el.getAttribute("data-cs-sel")] = el.value;
+    else if (el.hasAttribute("data-cs-in")) CS.f[el.getAttribute("data-cs-in")] = el.value === "" ? "" : String(Math.max(0, Math.min(100, Number(el.value) || 0)));
+    else return;
+    csSaveF();
+    csRender();
+  });
+
   // ---------- Rubriques (on request, 2026-10-31) ----------
   // The 15 tabs sorted into 5 groups: the group row on top, the active
   // group's tabs as pills underneath (the .tab-btn buttons themselves, so
@@ -21640,11 +22194,11 @@ installPolyV2Compat(window);
     { id: "epargne", label: "💰 Épargne Avenir", tabs: ["ea"] },
     // Every former « Mes paris » tab, still read and synced as before
     // (Seb's background load included), plus the archived blocks.
-    { id: "archives", label: "🗄️ Archives", tabs: ["seb2", "seb", "snapshots", "test", "archives"] },
+    { id: "archives", label: "🗄️ Archives", tabs: ["seb2", "seb", "snapshots", "test", "manuel", "archives"] },
     { id: "cmp", label: "⚖️ Comparateur", tabs: ["comparateur", "cmp-auto", "cmp-pick"] },
     { id: "alertes", label: "🔔 Alertes", tabs: ["alertes"] },
     { id: "signaux", label: "📡 Signaux", tabs: ["value-trades", "copiables", "auto-bigtrade", "by-match", "recent-trades", "trades-profiles"] },
-    { id: "labo", label: "🔬 Labo", tabs: ["analyse", "goaltrack", "gt-pick", "sandbox"] }
+    { id: "labo", label: "🔬 Labo", tabs: ["analyse", "census", "goaltrack", "gt-pick", "sandbox"] }
   ];
   function tabGroupOf(tab) { return TAB_GROUPS.filter(function (g) { return g.tabs.indexOf(tab) !== -1; })[0] || TAB_GROUPS.filter(function (g) { return g.id === "signaux"; })[0]; }
   function renderTabGroups() {
