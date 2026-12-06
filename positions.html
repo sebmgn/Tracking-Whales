@@ -3090,6 +3090,23 @@
   .gt-tbl .dim { color: var(--text-dim); font-size: 12px; }
   .gt-tbl .nw { white-space: nowrap; }
   .big-live-on { color: var(--red); font-weight: 800; }
+  #copiablesContent a { color: var(--text); text-decoration: none; }
+  #copiablesContent a:hover { color: var(--accent); text-decoration: underline; }
+  .cp-note { display: inline-block; min-width: 34px; text-align: center; color: #fff; font-weight: 800; font-size: 13px; padding: 3px 7px; border-radius: 8px; }
+  .cp-entries, .cp-against { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; font-size: 12.5px; }
+  .cp-against { color: var(--text-dim); }
+  .cp-entry { white-space: nowrap; }
+  .cp-entry .w-badge { font-size: 10.5px; padding: 0 4px; }
+  .cp-conv { font-weight: 800; font-size: 11.5px; padding: 0 5px; border-radius: 5px; border: 1px solid var(--panel-border); color: var(--text-dim); }
+  .cp-conv.hi { color: var(--green); border-color: color-mix(in srgb, var(--green) 50%, transparent); background: color-mix(in srgb, var(--green) 12%, transparent); }
+  .cp-conv.lo { opacity: .7; }
+  .cp-others { font-size: 12.5px; white-space: nowrap; }
+  .cp-trow { cursor: pointer; }
+  .cp-trow:hover { background: var(--row-hover); }
+  .cp-trow.on { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); box-shadow: inset 3px 0 0 var(--accent); }
+  .cp-grp td { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--text-dim); padding-top: 12px; }
+  .cp-plink { color: var(--text-dim) !important; font-size: 12px; }
+  .cp-mine-against { opacity: .75; }
   .snap-search { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
   .snap-search[hidden] { display: none; }
   .snap-search input { flex: 1; max-width: 560px; padding: 8px 12px; font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--panel-border); border-radius: 10px; }
@@ -3260,6 +3277,7 @@
     <button class="tab-btn tab-btn-primary tab-gold-2" data-tab="snapshots" type="button"><span class="tab-btn-icon">📌</span>Saison 26/27</button>
     <button class="tab-btn tab-btn-primary tab-gold-3" data-tab="by-match" type="button"><span class="tab-btn-icon">🏟️</span>Matchs</button>
     <button class="tab-btn tab-btn-primary" data-tab="auto-bigtrade" type="button"><span class="tab-btn-icon">🐋</span>Big trades</button>
+    <button class="tab-btn tab-btn-primary" data-tab="copiables" type="button"><span class="tab-btn-icon">🎯</span>Copiables</button>
     <button class="tab-btn tab-btn-primary" data-tab="analyse" type="button"><span class="tab-btn-icon">🔬</span>Analyse</button>
     <button class="tab-btn tab-btn-primary" data-tab="sandbox" type="button"><span class="tab-btn-icon">📝</span>Test</button>
     <button class="tab-btn tab-btn-primary tab-btn-seb" data-tab="ea" type="button"><span class="tab-btn-icon">💰</span>Épargne Avenir</button>
@@ -3790,6 +3808,11 @@
     </div>
   </div>
 
+  <div class="tab-panel" id="tab-copiables">
+    <h2 class="section-title">🎯 Copiables <span class="count-pill" id="copiablesCount">—</span></h2>
+    <div id="copiablesContent"><div class="loading-state">Chargement…</div></div>
+  </div>
+
   <div class="tab-panel" id="tab-by-match">
     <h2 class="section-title">Matchs <span class="count-pill" id="byMatchCount">—</span></h2>
     <div class="empty-note" style="padding:0 4px 14px;">Tous les marchés d'un même événement (moneyline, spread, O/U…) regroupés sous un seul match, classés par nombre total de trades trackés — top 60. Clique un match pour voir chaque trade en détail, triés par note décroissante.</div>
@@ -4138,6 +4161,56 @@ installPolyV2Compat(window);
   // untouched because <2 decided trades exist yet, or the formula landed
   // within rounding of the old value). Re-run this against a fresh All Time
   // export as more trades accumulate.
+  //
+  // 🎯 Copiables (on request, 2026-12-06): the profiles found by
+  // tracking-whales-bot/find-copyable-whales.mjs (profitable, linear real
+  // PnL curve, buy BEFORE kickoff and hold to the end) plus the traders
+  // already tracked that have the same profile (copyable-tracked.mjs). Their
+  // figures come from those scans and are rewritten by
+  // `node update-copy-profiles.mjs` (between the two markers) after a new
+  // scan. Fields: pnl / pnl30d / pnl7d = real Polymarket PnL (total, last 30
+  // and 7 days), r2 / dd = curve linearity and worst drop from a peak,
+  // pre = share of the $ bet before kickoff, liveSell / exit = share of
+  // matches resold during play / exited before the end, matches = European
+  // football matches over 90 days, lead = median minutes between his last
+  // buy and kickoff (the time left to copy), usual = his real average stake
+  // per market ($, before any stakeMultiplier), isNew = added with this
+  // batch (else already on the platform).
+  // COPY_PROFILES:BEGIN
+  var COPY_PROFILES = {
+    "VeryLucky888": { isNew: false, scanned: "2026-12-06", pnl: 1252420, pnl30d: 327496, pnl7d: 54803, r2: 0.922, dd: 0.187, pre: 1, liveSell: 0, exit: 0.183, matches: 31, matches30d: 223, lead: 11, usual: 228, lastBetDaysAgo: 0 },
+    "beautifulobsession": { isNew: true, scanned: "2026-12-06", pnl: 138113, pnl30d: 14289, pnl7d: 13269, r2: 0.881, dd: 0.364, pre: 0.919, liveSell: 0.061, exit: 0.098, matches: 112, matches30d: 30, lead: 16, usual: 6139, lastBetDaysAgo: 0.6 },
+    "ameisgoat11": { isNew: false, scanned: "2026-12-06", pnl: 122462, pnl30d: 20743, pnl7d: 3164, r2: 0.928, dd: 0.09, pre: 1, liveSell: 0, exit: 0.008, matches: 58, matches30d: 82, lead: 192, usual: 5, lastBetDaysAgo: 0 },
+    "thefakenick": { isNew: true, scanned: "2026-12-06", pnl: 87980, pnl30d: 8817, pnl7d: 2279, r2: 0.893, dd: 0.086, pre: 0.984, liveSell: 0, exit: 0, matches: 22, matches30d: 21, lead: 271, usual: 391, lastBetDaysAgo: 1.4 },
+    "LeLynxMalynx": { isNew: true, scanned: "2026-12-06", pnl: 58305, pnl30d: 6365, pnl7d: 7782, r2: 0.949, dd: 0.271, pre: 0.994, liveSell: 0, exit: 0, matches: 298, matches30d: 421, lead: 257, usual: 48, lastBetDaysAgo: 0 },
+    "ZetaKappaEpsilon": { isNew: true, scanned: "2026-12-06", pnl: 52661, pnl30d: 36575, pnl7d: 24523, r2: 0.811, dd: 0.116, pre: 1, liveSell: 0, exit: 0, matches: 262, matches30d: 274, lead: 18, usual: 144, lastBetDaysAgo: 0 },
+    "davbsm": { isNew: true, scanned: "2026-12-06", pnl: 24662, pnl30d: 4295, pnl7d: 1505, r2: 0.95, dd: 0.215, pre: 0.928, liveSell: 0.005, exit: 0.005, matches: 325, matches30d: 46, lead: 15, usual: 257, lastBetDaysAgo: 0.6 },
+    "njia": { isNew: true, scanned: "2026-12-06", pnl: 7775, pnl30d: 758, pnl7d: 159, r2: 0.875, dd: 0.187, pre: 1, liveSell: 0, exit: 0, matches: 38, matches30d: 23, lead: 229, usual: 516, lastBetDaysAgo: 0.9 },
+    "bbtb293md": { isNew: true, scanned: "2026-12-06", pnl: 4175, pnl30d: 2013, pnl7d: 492, r2: 0.916, dd: 0.166, pre: 1, liveSell: 0, exit: 0, matches: 437, matches30d: 107, lead: 366, usual: 48, lastBetDaysAgo: 0.4 },
+    "wapol": { isNew: false, scanned: "2026-12-06", pnl: 424197, pnl30d: -32387, pnl7d: -39118, r2: 0.89, dd: 0.17, pre: 1, liveSell: 0, exit: 0.022, matches: 202, matches30d: 221, lead: 53, usual: 92, lastBetDaysAgo: 0 },
+    "canadiansolar": { isNew: false, scanned: "2026-12-06", pnl: 36346, pnl30d: -1047, pnl7d: 1444, r2: 0.876, dd: 0.283, pre: 0.909, liveSell: 0, exit: 0, matches: 112, matches30d: 49, lead: 46, usual: 672, lastBetDaysAgo: 0.7 },
+    "anse-bundren": { isNew: false, scanned: "2026-12-06", pnl: 3825, pnl30d: -162, pnl7d: -145, r2: 0.824, dd: 0.136, pre: 1, liveSell: 0, exit: 0, matches: 82, matches30d: 24, lead: 113, usual: 27, lastBetDaysAgo: 1 }
+  };
+  // COPY_PROFILES:END
+  // The rating of a new copyable profile is set from these figures, not by
+  // hand (« autodétermine leur note »): 35 % the curve (R² × (1 − drawdown)),
+  // 20 % recent form (winning over 30 days 0.6, over 7 days 0.4), 20 % ease
+  // of copying (time before kickoff, log scale 5 min → 4 h, and share bet
+  // before kickoff), 15 % size of the total gain (log 1 k$ → 100 k$), 10 %
+  // sample (log 15 → 300 matches). Score 0–1 → 4 + 5.5 × score, rounded to
+  // the half point, kept within 5–9.
+  function copyAutoRating(p) {
+    if (!p) return 7;
+    function c01(v) { return Math.max(0, Math.min(1, v || 0)); }
+    var curve = c01(p.r2) * (1 - c01(p.dd));
+    var form = (p.pnl30d > 0 ? 0.6 : 0) + (p.pnl7d > 0 ? 0.4 : 0);
+    var lead = p.lead > 5 ? c01(Math.log(p.lead / 5) / Math.log(48)) : 0;
+    var ease = 0.6 * lead + 0.4 * c01((p.pre - 0.9) / 0.1);
+    var size = p.pnl > 1000 ? c01(Math.log10(p.pnl / 1000) / 2) : 0;
+    var sample = p.matches > 15 ? c01(Math.log(p.matches / 15) / Math.log(20)) : 0;
+    var s = 0.35 * curve + 0.2 * form + 0.2 * ease + 0.15 * size + 0.1 * sample;
+    return Math.max(5, Math.min(9, Math.round((4 + 5.5 * s) * 2) / 2));
+  }
   var TRADERS = [
     { name: "predict847", platform: "predict", address: "0x21f861D43B2E2E05F9974D1a27d0c8959e59a1F8", weight: 7.5 },
     { name: "JJJJ", platform: "predict", address: "0x8Ad2C531324567a4008D9e2BCcC59CC5C8fcFC25", weight: 8 },
@@ -4283,7 +4356,19 @@ installPolyV2Compat(window);
     // Added 2026-10-10 (profiles @mrkite and @sampo-one); same day, notes and
     // multipliers of mmaker1, zaeda, manuel9009, rushiya and 0x000… revised.
     { name: "MrKite", platform: "polymarket", address: "0x089c9e678f350d299e01d345ed50f872c28b4dc4", weight: 7, stakeMultiplier: 10 },
-    { name: "sampo-one", platform: "polymarket", address: "0xdc6d3e689396aba34aa21235e7a914a847b231ce", weight: 7, stakeMultiplier: 20 }
+    { name: "sampo-one", platform: "polymarket", address: "0xdc6d3e689396aba34aa21235e7a914a847b231ce", weight: 7, stakeMultiplier: 20 },
+    // Added 2026-12-06 (🎯 Copiables, see COPY_PROFILES above): rating set
+    // by copyAutoRating from the scan figures. stakeMultiplier brings each
+    // one's usual bet to about 1 000–1 500 $ (same « what if he bet N×
+    // bigger » as the others), so they reach Value Trades' 300 $ floor and
+    // the Analyse tab's 1 000 $ bets; the 🎯 window shows their real stakes.
+    { name: "thefakenick", platform: "polymarket", address: "0x85b9e9226c56d4f2a3ff92c56b745f42498f906d", weight: copyAutoRating(COPY_PROFILES.thefakenick), stakeMultiplier: 4 },
+    { name: "LeLynxMalynx", platform: "polymarket", address: "0x200ffb575b936d297fcf39076ddf2b476ae07a96", weight: copyAutoRating(COPY_PROFILES.LeLynxMalynx), stakeMultiplier: 30 },
+    { name: "ZetaKappaEpsilon", platform: "polymarket", address: "0xf9dcbb0a9b740625738cdd7cf83db99c7deaaba7", weight: copyAutoRating(COPY_PROFILES.ZetaKappaEpsilon), stakeMultiplier: 10 },
+    { name: "beautifulobsession", platform: "polymarket", address: "0x0b0e1eb890038cc0f98d26d34842bbe4d1434826", weight: copyAutoRating(COPY_PROFILES.beautifulobsession) },
+    { name: "davbsm", platform: "polymarket", address: "0x9c4fe54fac3952bbced1da8b3c5301fe6fc20b9e", weight: copyAutoRating(COPY_PROFILES.davbsm), stakeMultiplier: 5 },
+    { name: "bbtb293md", platform: "polymarket", address: "0x383ff37bbebdb7cd92a8837f430e3320bf693b23", weight: copyAutoRating(COPY_PROFILES.bbtb293md), stakeMultiplier: 30 },
+    { name: "njia", platform: "polymarket", address: "0x9b205e7282770e4f35e471ae55b67166ff83de61", weight: copyAutoRating(COPY_PROFILES.njia), stakeMultiplier: 3 }
   ];
   // Reconstructed 2026-09-14 from git history (this file's own commit log),
   // not tracked live anywhere — TRADERS has never recorded when a profile
@@ -4370,7 +4455,14 @@ installPolyV2Compat(window);
     { name: "sainttroplay", platform: "polymarket", address: "0x9319a045cdd0c2180e5eb7ad44374383db9a6410", added: "2026-09-09", removed: null },
     { name: "stable-winner", platform: "polymarket", address: "0xdfae74e98792d986aa36484de45b99441fa7155e", added: "2026-09-09", removed: null },
     { name: "vito3corleone", platform: "polymarket", address: "0x34dd4a4b70eaf79a17878f7938263c801d4dfd83", added: "2026-09-09", removed: null },
-    { name: "aHjCz", platform: "polymarket", address: "0x2b5920274740ca61745eeb077587bf5bb4ff9db6", added: "2026-09-10", removed: null }
+    { name: "aHjCz", platform: "polymarket", address: "0x2b5920274740ca61745eeb077587bf5bb4ff9db6", added: "2026-09-10", removed: null },
+    { name: "thefakenick", platform: "polymarket", address: "0x85b9e9226c56d4f2a3ff92c56b745f42498f906d", added: "2026-12-06", removed: null },
+    { name: "LeLynxMalynx", platform: "polymarket", address: "0x200ffb575b936d297fcf39076ddf2b476ae07a96", added: "2026-12-06", removed: null },
+    { name: "ZetaKappaEpsilon", platform: "polymarket", address: "0xf9dcbb0a9b740625738cdd7cf83db99c7deaaba7", added: "2026-12-06", removed: null },
+    { name: "beautifulobsession", platform: "polymarket", address: "0x0b0e1eb890038cc0f98d26d34842bbe4d1434826", added: "2026-12-06", removed: null },
+    { name: "davbsm", platform: "polymarket", address: "0x9c4fe54fac3952bbced1da8b3c5301fe6fc20b9e", added: "2026-12-06", removed: null },
+    { name: "bbtb293md", platform: "polymarket", address: "0x383ff37bbebdb7cd92a8837f430e3320bf693b23", added: "2026-12-06", removed: null },
+    { name: "njia", platform: "polymarket", address: "0x9b205e7282770e4f35e471ae55b67166ff83de61", added: "2026-12-06", removed: null }
   ];
   var WEIGHT_BY_NAME = {};
   var PLATFORM_BY_NAME = {};
@@ -5453,6 +5545,7 @@ installPolyV2Compat(window);
         matchTimingCache[matchKey] = { kickoff: (kickoff && !isNaN(kickoff.getTime())) ? kickoff : null, fetchedAt: Date.now() };
         renderValueTrades(); // upgrade from the day-level fallback now that a precise kickoff is known
         renderBigLive();
+        scheduleCopiablesRender();
       })
       .catch(function () {
         matchTimingCache[matchKey] = { kickoff: null, fetchedAt: Date.now() }; // give up gracefully — day heuristic keeps handling this one
@@ -8733,6 +8826,7 @@ installPolyV2Compat(window);
         var d = raw ? new Date(String(raw).replace(" ", "T").replace(/\+00(:00)?$/, "Z")) : null;
         autoPreCidKickoffCache[cid] = { kickoff: d && !isNaN(d.getTime()) ? d : null, at: Date.now() };
         renderBigLive();
+        scheduleCopiablesRender();
       })
       .catch(function () { autoPreCidKickoffCache[cid] = { kickoff: null, at: Date.now() - 3000000 }; });
     return undefined;
@@ -8849,6 +8943,203 @@ installPolyV2Compat(window);
     if (!b) return;
     bigLive.trader = b.getAttribute("data-big-live");
     renderBigLive();
+  });
+
+  // ---------- 🎯 Copiables (on request, 2026-12-06) ----------
+  // The copyable profiles (COPY_PROFILES: the new ones and the tracked ones
+  // with the same profile) and their bets running now, read from the same
+  // live positions as every other tab (tradersData, refreshed every cycle).
+  // Bets are grouped by market; each side gets a « corrélation » note where
+  // the SIZE of each position weighs heavily: a trader's vote = his rating
+  // factor × his stake against his own usual stake (×0,2 to ×5) — three
+  // times his usual bet counts three times as much. Opposite camps cancel
+  // out. Real stakes are shown (the stakeMultiplier is taken back out).
+  // Other tracked whales on the same market are shown next to it, not
+  // counted in the note. LOCAL VIEW ONLY: no order is ever placed.
+  var COPY_MIN_REAL_STAKE = 20;   // dust under this is ignored (half his usual stake for a trader who bets less)
+  var COPY_CONV_RANGE = [0.2, 5]; // stake ÷ usual stake, clamped
+  var copyView = { trader: "", sport: "football", when: "all", sort: "note" };
+  function copyTraderNames() {
+    return TRADERS_BY_WEIGHT.filter(function (t) { return COPY_PROFILES[t.name] && t.platform === "polymarket"; }).map(function (t) { return t.name; });
+  }
+  function copyConviction(realPaid, usual) {
+    if (!(usual > 0)) return 1;
+    return Math.max(COPY_CONV_RANGE[0], Math.min(COPY_CONV_RANGE[1], realPaid / usual));
+  }
+  // Rating 8 → ×1, 9 → ×1,25, 6 → ×0,5 (never under ×0,25).
+  function copyVoteWeight(rating, conviction) { return Math.max(0.25, ((rating || 7) - 4) / 4) * conviction; }
+  // sides: [{ w: summed votes, n: traders }], any order. Note of the
+  // strongest side: 1 + 9 × (1 − e^(−net / 2)), net = its votes minus every
+  // other side's — one 8-rated trader at his usual stake ≈ 4,2, two ≈ 6,7,
+  // one at ×3 his usual ≈ 7,3 (a lone trader is held to 90 % of the curve).
+  function copyCorrelationNote(sides) {
+    if (!sides || !sides.length) return { note: 1, lead: -1 };
+    var lead = 0, total = 0;
+    sides.forEach(function (s, i) { total += s.w; if (s.w > sides[lead].w) lead = i; });
+    var net = sides[lead].w - (total - sides[lead].w);
+    if (net <= 0) return { note: 1, lead: lead };
+    var note = 1 + 9 * (1 - Math.exp(-net / 2)) * (sides[lead].n >= 2 ? 1 : 0.9);
+    return { note: Math.round(note * 10) / 10, lead: lead };
+  }
+  function copyMarkets() {
+    var names = copyTraderNames(), byKey = {};
+    names.forEach(function (name) {
+      var prof = COPY_PROFILES[name], mult = STAKE_MULTIPLIER_BY_NAME[name] || 1;
+      (tradersData[name] || []).forEach(function (p) {
+        if (p.platform !== "polymarket" || isPriceDecided(p.curPrice)) return;
+        var real = p.shares * p.avgPrice / mult;
+        if (!(real >= Math.min(COPY_MIN_REAL_STAKE, (prof.usual || 0) / 2))) return; // tiny-stake traders keep their usual bets
+        var when = bigLiveTiming(p);
+        if (when.st === "over") return;
+        var m = byKey[p.marketKey];
+        if (!m) m = byKey[p.marketKey] = { key: p.marketKey, question: p.question, slug: p.slug, url: p.marketUrl, when: when, sides: {} };
+        var sd = m.sides[p.outcomeKey];
+        if (!sd) sd = m.sides[p.outcomeKey] = { outcomeKey: p.outcomeKey, name: p.outcomeName, cur: p.curPrice, entries: [], w: 0, n: 0, paid: 0 };
+        var conv = copyConviction(real, prof.usual), rating = WEIGHT_BY_NAME[name];
+        sd.entries.push({ trader: name, real: real, avg: p.avgPrice, conv: conv, rating: rating, w: copyVoteWeight(rating, conv), lastAt: p.lastAt });
+        sd.cur = p.curPrice;
+      });
+    });
+    // Other tracked whales on these markets, by side (same 300 $ floor as
+    // Value Trades) — one pass over everyone's positions.
+    var copySet = {};
+    names.forEach(function (n) { copySet[n] = true; });
+    TRADERS.forEach(function (t) {
+      if (copySet[t.name]) return;
+      (tradersData[t.name] || []).forEach(function (p) {
+        var m = byKey[p.marketKey];
+        if (!m || !(p.shares * p.avgPrice >= MIN_TRADER_STAKE)) return;
+        if (!m.others) m.others = {};
+        var l = m.others[p.outcomeKey] || (m.others[p.outcomeKey] = []);
+        if (l.indexOf(t.name) === -1) l.push(t.name);
+      });
+    });
+    return Object.keys(byKey).map(function (k) {
+      var m = byKey[k];
+      m.others = m.others || {};
+      m.sides = Object.keys(m.sides).map(function (ok) {
+        var sd = m.sides[ok];
+        sd.entries.sort(function (a, b) { return b.w - a.w; });
+        sd.entries.forEach(function (e) { sd.w += e.w; sd.paid += e.real; });
+        sd.n = sd.entries.length;
+        return sd;
+      });
+      var cn = copyCorrelationNote(m.sides);
+      m.note = cn.note;
+      m.sides.sort(function (a, b) { return b.w - a.w; });
+      m.football = isFootball(m.question, m.slug);
+      return m;
+    });
+  }
+  function copyNoteBadge(note) {
+    var bg = "hsl(" + noteHue(note).toFixed(0) + ",62%,36%)";
+    return '<span class="cp-note" style="background:' + bg + '" title="Note de corrélation des copiables sur ce camp (taille des mises fortement pondérée)">' + note.toFixed(1).replace(".", ",") + '</span>';
+  }
+  function copyFmtK(v) { return v == null ? "—" : Math.abs(v) >= 1000 ? (v / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1).replace(".", ",") + " k$" : Math.round(v) + " $"; }
+  function copyLeadLabel(min) {
+    if (min == null) return "—";
+    if (min < 60) return "~" + Math.round(min) + " min";
+    return "~" + (min / 60).toFixed(min < 600 ? 1 : 0).replace(".", ",").replace(",0", "") + " h";
+  }
+  function copyEntryHtml(e) {
+    var link = traderProfileUrl(e.trader);
+    return '<span class="cp-entry" title="' + esc(e.trader + " : " + fmtUSD(Math.round(e.real)) + " misés à " + fmtCents(e.avg) + " — " + e.conv.toFixed(1).replace(".", ",") + "× sa mise habituelle (" + fmtUSD(Math.round(COPY_PROFILES[e.trader].usual || 0)) + ")") + '">' +
+      (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(e.trader) + '</a>' : esc(e.trader)) + ' ' + weightBadge(e.rating) +
+      ' <b>' + esc(fmtUSD(Math.round(e.real))) + '</b> <span class="dim">à ' + esc(fmtCents(e.avg)) + '</span>' +
+      ' <span class="cp-conv' + (e.conv >= 2 ? ' hi' : e.conv < 0.6 ? ' lo' : '') + '">×' + e.conv.toFixed(1).replace(".", ",") + '</span></span>';
+  }
+  var copyRenderTimer = null;
+  function scheduleCopiablesRender() {
+    if (copyRenderTimer) return;
+    copyRenderTimer = setTimeout(function () { copyRenderTimer = null; renderCopiables(); }, 400);
+  }
+  function renderCopiables() {
+    var box = document.getElementById("copiablesContent"), tab = document.getElementById("tab-copiables");
+    if (!box || !tab || !tab.classList.contains("active")) return;
+    var names = copyTraderNames();
+    var all = hasLoadedOnce ? copyMarkets() : [];
+    var countByTrader = {};
+    all.forEach(function (m) { m.sides.forEach(function (sd) { sd.entries.forEach(function (e) { countByTrader[e.trader] = (countByTrader[e.trader] || 0) + 1; }); }); });
+    // Traders: the new ones first, then the tracked ones with the same profile.
+    function traderRows(list) {
+      return list.map(function (n) {
+        var p = COPY_PROFILES[n], on = copyView.trader === n, link = traderProfileUrl(n);
+        function signed(v) { return '<span class="' + (v >= 0 ? 'pnl-pos' : 'pnl-neg') + '">' + (v >= 0 ? '+' : '−') + esc(copyFmtK(Math.abs(v))) + '</span>'; }
+        return '<tr class="cp-trow' + (on ? ' on' : '') + '" data-cp-trader="' + esc(n) + '" title="Cliquer : voir seulement ses paris">' +
+          '<td class="nw"><b>' + esc(n) + '</b>' + (link ? ' <a class="cp-plink" href="' + esc(link) + '" target="_blank" rel="noopener" title="Profil Polymarket">↗</a>' : '') + '</td>' +
+          '<td class="num">' + weightBadge(WEIGHT_BY_NAME[n]) + '</td>' +
+          '<td class="num">' + signed(p.pnl) + '</td><td class="num">' + signed(p.pnl30d) + '</td><td class="num">' + signed(p.pnl7d) + '</td>' +
+          '<td class="num">' + (p.r2 != null ? p.r2.toFixed(2).replace(".", ",") : "—") + ' <span class="dim">· ' + (p.dd != null ? Math.round(p.dd * 100) + ' %' : '—') + '</span></td>' +
+          '<td class="num">' + esc(copyLeadLabel(p.lead)) + '</td>' +
+          '<td class="num">' + (p.pre != null ? Math.round(p.pre * 100) + ' %' : '—') + '</td>' +
+          '<td class="num">' + esc(copyFmtK(p.usual)) + (STAKE_MULTIPLIER_BY_NAME[n] ? ' <span class="dim">×' + STAKE_MULTIPLIER_BY_NAME[n] + '</span>' : '') + '</td>' +
+          '<td class="num">' + (p.matches30d != null ? p.matches30d : '—') + '</td>' +
+          '<td class="num"><b>' + (countByTrader[n] || 0) + '</b></td></tr>';
+      }).join("");
+    }
+    var newOnes = names.filter(function (n) { return COPY_PROFILES[n].isNew; }), known = names.filter(function (n) { return !COPY_PROFILES[n].isNew; });
+    var head = '<thead><tr><th>Trader</th><th class="num" title="Note sur la plateforme ; pour les nouveaux, calculée automatiquement depuis leurs chiffres">Note</th><th class="num">PnL total</th><th class="num">30 j</th><th class="num">7 j</th><th class="num" title="Linéarité de la courbe (R²) · pire creux depuis un sommet">Courbe · creux</th><th class="num" title="Délai médian entre sa dernière mise et le coup d\'envoi">Temps pour copier</th><th class="num" title="Part des mises placées avant le coup d\'envoi">Avant-match</th><th class="num" title="Sa vraie mise moyenne par marché (×N = multiplicateur de mise sur la plateforme)">Mise habituelle</th><th class="num">Matchs 30 j</th><th class="num">En cours</th></tr></thead>';
+    var scanned = names.length ? COPY_PROFILES[names[0]].scanned : null;
+    var tradersBox = '<div class="gt-box"><div class="gt-h">Les traders <small>rentables, courbe linéaire, misent avant le match et gardent jusqu\'au bout · chiffres du ' + esc(scanned ? scanned.slice(8, 10) + "/" + scanned.slice(5, 7) : "—") + ' · clique une ligne pour ne voir que ses paris</small></div>' +
+      '<div class="seb-scroll"><table class="gt-tbl cp-ttbl">' + head + '<tbody>' +
+      (newOnes.length ? '<tr class="cp-grp"><td colspan="11">🆕 Ajoutés le 06/12 · note calculée automatiquement</td></tr>' + traderRows(newOnes) : '') +
+      (known.length ? '<tr class="cp-grp"><td colspan="11">Déjà sur la plateforme, même profil</td></tr>' + traderRows(known) : '') +
+      '</tbody></table></div></div>';
+
+    var shown = all.filter(function (m) {
+      if (copyView.sport === "football" && !m.football) return false;
+      if (copyView.when === "live" && m.when.st !== "live") return false;
+      if (copyView.when === "up" && m.when.st === "live") return false;
+      if (copyView.trader && !m.sides.some(function (sd) { return sd.entries.some(function (e) { return e.trader === copyView.trader; }); })) return false;
+      return true;
+    });
+    shown.sort(copyView.sort === "time"
+      ? function (a, b) { return a.when.rank - b.when.rank || (a.when.at || 0) - (b.when.at || 0) || b.note - a.note; }
+      : function (a, b) { return b.note - a.note || a.when.rank - b.when.rank || (a.when.at || 0) - (b.when.at || 0); });
+    function chip(attr, val, cur, label) { return '<button type="button" class="al-chip' + (cur === val ? ' on' : '') + '" ' + attr + '="' + esc(val) + '">' + esc(label) + '</button>'; }
+    var filters = '<div class="gt-filters">' +
+      '<div class="grp"><span class="lbl">Tri</span>' + chip("data-cp-sort", "note", copyView.sort, "Par note") + chip("data-cp-sort", "time", copyView.sort, "Par heure du match") + '</div>' +
+      '<div class="grp"><span class="lbl">Match</span>' + chip("data-cp-when", "all", copyView.when, "Tous") + chip("data-cp-when", "live", copyView.when, "● En cours") + chip("data-cp-when", "up", copyView.when, "À venir") + '</div>' +
+      '<div class="grp"><span class="lbl">Sport</span>' + chip("data-cp-sport", "football", copyView.sport, "⚽ Foot") + chip("data-cp-sport", "all", copyView.sport, "Tous") + '</div>' +
+      (copyView.trader ? '<div class="grp">' + chip("data-cp-trader", "", "x", "✕ " + copyView.trader) + '</div>' : '') +
+      '</div>';
+    var missing = names.filter(function (n) { return !tradersData[n]; });
+    var rows = shown.map(function (m) {
+      var lead = m.sides[0], against = m.sides.slice(1).filter(function (sd) { return sd.entries.length; });
+      var roi = lead.cur > 0 ? (1 / lead.cur - 1) * 100 : null;
+      var same = m.others[lead.outcomeKey] || [], opp = [];
+      Object.keys(m.others).forEach(function (ok) { if (ok !== lead.outcomeKey) m.others[ok].forEach(function (n) { if (opp.indexOf(n) === -1 && same.indexOf(n) === -1) opp.push(n); }); });
+      return '<tr' + (copyView.trader && lead.entries.every(function (e) { return e.trader !== copyView.trader; }) ? ' class="cp-mine-against"' : '') + '>' +
+        '<td class="num">' + copyNoteBadge(m.note) + '</td>' +
+        '<td>' + esc(sportEmojiFor(m.question, m.slug)) + ' <a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.question) + '</a> <span class="dim">→</span> <b>' + esc(lead.name) + '</b>' +
+          '<div class="cp-entries">' + lead.entries.map(copyEntryHtml).join("") + '</div>' +
+          (against.length ? '<div class="cp-against">En face : ' + against.map(function (sd) { return '<b>' + esc(sd.name) + '</b> ' + sd.entries.map(copyEntryHtml).join(""); }).join(" · ") + '</div>' : '') +
+        '</td>' +
+        '<td class="nw">' + bigLiveWhenHtml(m.when) + '</td>' +
+        '<td class="num"><b>' + esc(fmtUSD(Math.round(lead.paid))) + '</b><div class="dim">' + lead.n + ' trader' + (lead.n > 1 ? 's' : '') + '</div></td>' +
+        '<td class="num">' + esc(fmtCents(lead.cur)) + (roi != null ? '<div class="dim">+' + Math.round(roi) + ' % si gagné</div>' : '') + '</td>' +
+        '<td class="cp-others">' + (same.length ? '<span class="pnl-pos" title="' + esc(same.join(", ")) + '">✓ ' + same.length + ' du même côté</span>' : '<span class="dim">—</span>') +
+          (opp.length ? '<div class="pnl-neg" title="' + esc(opp.join(", ")) + '">✗ ' + opp.length + ' en face</div>' : '') +
+        '</td></tr>';
+    }).join("");
+    var betsBox = '<div class="gt-box"><div class="gt-h">🔴 Leurs paris en cours <small>' + (hasLoadedOnce ? shown.length + ' marché' + (shown.length > 1 ? 's' : '') : 'lecture des positions…') + ' · note = corrélation entre eux, chaque mise pesée par sa note × sa taille par rapport à sa mise habituelle (×0,2 à ×5) ; les camps opposés s\'annulent</small></div>' + filters +
+      (missing.length && hasLoadedOnce ? '<div class="empty-note" style="padding:0 0 8px;">⚠️ Positions non lues pour ' + esc(missing.join(", ")) + ' : Polymarket ne répond pas depuis ta connexion.</div>' : '') +
+      (shown.length ? '<div class="seb-scroll"><table class="gt-tbl cp-btbl"><thead><tr><th class="num">Note</th><th>Pari · qui · combien (×N = taille vs sa mise habituelle)</th><th>Match</th><th class="num">Misé</th><th class="num">Prix actuel</th><th>Autres whales</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<div class="empty-note">' + (hasLoadedOnce ? 'Aucun pari en cours avec ces filtres.' : 'Lecture des positions…') + '</div>') +
+      '</div>';
+    box.innerHTML = betsBox + tradersBox;
+    var countEl = document.getElementById("copiablesCount");
+    if (countEl) countEl.textContent = names.length + " traders · " + all.length + " paris";
+  }
+  document.getElementById("copiablesContent").addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("a")) return;
+    var el = e.target.closest ? e.target.closest("[data-cp-trader], [data-cp-sort], [data-cp-when], [data-cp-sport]") : null;
+    if (!el) return;
+    if (el.hasAttribute("data-cp-trader")) { var n = el.getAttribute("data-cp-trader"); copyView.trader = copyView.trader === n ? "" : n; }
+    if (el.hasAttribute("data-cp-sort")) copyView.sort = el.getAttribute("data-cp-sort");
+    if (el.hasAttribute("data-cp-when")) copyView.when = el.getAttribute("data-cp-when");
+    if (el.hasAttribute("data-cp-sport")) copyView.sport = el.getAttribute("data-cp-sport");
+    renderCopiables();
   });
   function checkAutoBigTradeResolutions() { fillAutoPreTradeTimes(); return checkAutoStoreResolutions(AUTO_BIGTRADE_STORE, "tab-auto-bigtrade", renderAutoBigTrade); }
   // ---------- 🧪 Test comparatif / ✋ Choix comparateur (on request, 2026-10-18) ----------
@@ -11754,9 +12045,21 @@ installPolyV2Compat(window);
   function sportSelSame(x, y) { return JSON.stringify(Object.keys(x).sort().map(function (k) { return [k, x[k]]; })) === JSON.stringify(Object.keys(y).sort().map(function (k) { return [k, y[k]]; })); }
   // noSport: every other filter but this one (the Sports view lists them all).
   // { sport: 1, tier: 1 } also leaves the Confiance filter out (the letters shown under each sport).
+  // Seb tabs (on request, 2026-12-06): out of the chart, the stats and the
+  // lists by default — a 💸 cashout (one button on the chart brings them
+  // back, state.showCashouts) and a prop, won or lost: props belong to the
+  // Props category only (Type filter on ⏳ Props, or the Props row clicked).
+  // propsOnly: the props rule alone (to count what the cashout button hides).
+  function sebDefaultHidden(store, s, propsOnly) {
+    var st = store.state;
+    if (!store.openFirst || !st) return false;
+    if (s.cashout && !st.showCashouts && !propsOnly) return true;
+    return snapOrigin(s) === "props" && [].concat(st.pnlChartOriginFilter || []).indexOf("props") === -1 && st.manualVsAutoFilter !== "props";
+  }
   function pnlChartFilterList(list, store, noSport) {
     var st = store.state, skip = noSport === true ? { sport: 1 } : (noSport || {});
     if (!st) return list;
+    if (store.openFirst) list = list.filter(function (s) { return !sebDefaultHidden(store, s); });
     if (!st.showSmallStakes) list = list.filter(function (s) { return !isSmallStake(s); });
     if (!skip.sport && sportFilterOn(st)) list = list.filter(function (s) { return sportFilterPasses(st, s); });
     if (st.pnlChartConsoleOpen) {
@@ -11812,7 +12115,12 @@ installPolyV2Compat(window);
     var st = store.state;
     // Seb tabs (on request, 2026-12-01): props stay out of the curve — they
     // have their own ⏳ panel — unless the Type filter asks for them.
-    if (store.openFirst && [].concat(st.pnlChartOriginFilter || []).indexOf("props") === -1) cardsList = cardsList.filter(function (s) { return snapOrigin(s) !== "props"; });
+    // Cashouts too (2026-12-06), unless « 💸 Cashouts » is switched on.
+    var cashoutN = 0;
+    if (store.openFirst) {
+      cashoutN = cardsList.filter(function (s) { return !!s.cashout && !smallStakeHidden(st, s) && !sebDefaultHidden(store, s, true); }).length;
+      cardsList = cardsList.filter(function (s) { return !sebDefaultHidden(store, s); });
+    }
     var smallN = cardsList.filter(isSmallStake).length;
     if (!st.showSmallStakes) cardsList = cardsList.filter(function (s) { return !isSmallStake(s); });
     // Counted only when the Sports list is open or a sport is picked — never
@@ -11955,7 +12263,7 @@ installPolyV2Compat(window);
       // (hypotheticalFlatPnl is only ever positive on a leader win, always
       // -stake on a loss).
       var won = pnl >= 0;
-      series.push({ date: new Date(snapSortTime(snap)), value: cum, delta: pnl, id: snap.id, win: won, note: snap.noteAtSnapshot, pointColor: snap.cashout ? "#9e9e9e" : won ? "#00e676" : "#ff1744", cashout: !!snap.cashout, isManual: !!snap.isManual, origin: snapOrigin(snap), finMin: snapFinMin(snap), confidence: snap.confidence });
+      series.push({ date: new Date(snapSortTime(snap)), value: cum, delta: pnl, id: snap.id, win: won, note: snap.noteAtSnapshot, pointColor: snap.cashout ? "#9e9e9e" : won ? "#00e676" : "#ff1744", cashout: !!snap.cashout, isManual: !!snap.isManual, origin: snapOrigin(snap), finMin: snapFinMin(snap), confidence: snap.confidence, price: snapLeaderPrice(snap) });
       chartSnaps[snap.id] = snap;
       comparePts.push({ i: series.length - 1, t: snapSortTime(snap), pnl: pnl, stake: stake, snap: snap });
       weeklySeries.push({ id: snap.id, cashout: !!snap.cashout, date: new Date(snapSortTime(snap)), pnl: pnl, stake: stake, note: snap.noteAtSnapshot, isManual: !!snap.isManual, origin: snapOrigin(snap), confidence: snap.confidence });
@@ -12077,6 +12385,7 @@ installPolyV2Compat(window);
       '<button type="button" id="' + idp + 'pnlChartSmoothBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn' + (st.pnlChartSmooth ? ' active' : '') + '" title="' + (st.pnlChartSmooth ? 'Revenir à la courbe avec un point par pari' : 'Lisser la courbe (moyenne glissante, sans les points)') + '">' + (st.pnlChartSmooth ? '• Afficher les points' : '〰 Courbe lissée') + '</button>' +
       sportFilterHtml +
       '<button type="button" id="' + idp + 'pnlChartSmallBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.showSmallStakes ? '' : ' active') + '" aria-pressed="' + !st.showSmallStakes + '" title="' + (st.showSmallStakes ? 'Les paris de moins de ' + SMALL_STAKE_USD + ' $ de mise réelle sont comptés. Clique pour les ignorer dans le graphique, les stats et les listes.' : 'Les paris de moins de ' + SMALL_STAKE_USD + ' $ de mise réelle sont ignorés dans le graphique, les stats et les listes' + (smallN ? ' (' + smallN + ' ici)' : '') + '. Clique pour les compter.') + '">' + (st.showSmallStakes ? 'Mises < ' + SMALL_STAKE_USD + ' $ comptées' : '✓ Sans les mises < ' + SMALL_STAKE_USD + ' $' + (smallN ? ' · ' + smallN + ' ignorée' + (smallN > 1 ? 's' : '') : '')) + '</button>' +
+      (store.openFirst && (cashoutN || st.showCashouts) ? '<button type="button" id="' + idp + 'pnlChartCashoutBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.showCashouts ? '' : ' active') + '" aria-pressed="' + !st.showCashouts + '" title="' + (st.showCashouts ? 'Les paris revendus avant la fin (cashouts) sont comptés. Clique pour les retirer du graphique, des stats et des listes.' : 'Les paris revendus avant la fin (cashouts) sont retirés du graphique, des stats et des listes. Clique pour les compter.') + '">' + (st.showCashouts ? '💸 Cashouts comptés' : '✓ Sans les cashouts · ' + cashoutN + ' masqué' + (cashoutN > 1 ? 's' : '')) + '</button>' : '') +
       (store.allowSimStakeSlider ? '<label class="pnl-chart-sim-slider" title="Recalcule la courbe et le tableau hebdo ci-dessous avec cette mise à plat au lieu de ' + fmtUSD(HYPOTHETICAL_FLAT_STAKE) + '">Et si je misais <input type="range" id="' + idp + 'pnlChartSimStakeRange" min="100" max="5000" step="100" value="' + simStake + '" /> <span class="pnl-chart-sim-stake-value mono" id="' + idp + 'pnlChartSimStakeValue">' + fmtUSD(simStake) + '</span> / pari ?</label>' : '') +
     '</div>';
     // Console avancée (on request): big button above everything else —
@@ -12124,6 +12433,10 @@ installPolyV2Compat(window);
     var statsHasWin = statsCount > 0 && kS.every(function (p) { return p.win != null; });
     var statsWins = statsHasWin ? kS.filter(function (p) { return p.win; }).length : 0;
     var statsDd = statsCount ? computeDrawdown(kS) : null;
+    // Cote moyenne (on request, 2026-12-06): plain average of the entry
+    // prices of the bets counted, one bet = one voice whatever its stake.
+    var statsPrices = kS.map(function (p) { return p.price; }).filter(function (v) { return v > 0; });
+    var statsAvgPrice = statsPrices.length ? statsPrices.reduce(function (a, b) { return a + b; }, 0) / statsPrices.length : null;
     var statsStreak = 0, statsStreakWin = null;
     if (statsHasWin) {
       for (var ski = kS.length - 1; ski >= 0; ski--) {
@@ -12155,6 +12468,7 @@ installPolyV2Compat(window);
       // deux "+9%", ce qui a l'air d'un bug de calcul alors que ça n'en
       // est pas un — le PnL au centime près, lui, bouge bien.
       '<div class="pnl-chart-stat"><span class="pnl-chart-stat-label">ROI/paris</span><span class="pnl-chart-stat-value ' + (statsAvgRoi == null ? "" : (statsAvgRoi >= 0 ? "pnl-pos" : "pnl-neg")) + '">' + (statsAvgRoi == null ? "—" : (statsAvgRoi >= 0 ? "+" : "") + statsAvgRoi.toFixed(1).replace(".", ",") + " %") + '</span></div>' +
+      (statsAvgPrice != null ? '<div class="pnl-chart-stat" title="Moyenne simple des prix d\'entrée des ' + statsPrices.length + ' paris comptés (chaque pari pèse pareil, quelle que soit sa mise)"><span class="pnl-chart-stat-label">Cote moyenne</span><span class="pnl-chart-stat-value">' + esc(fmtCents(statsAvgPrice)) + '</span></div>' : '') +
       (statsHasWin ? '<div class="pnl-chart-stat" title="' + statsWins + ' gagnés sur ' + statsCount + ' paris décidés"><span class="pnl-chart-stat-label">Réussite</span><span class="pnl-chart-stat-value">' + (statsWins / statsCount * 100).toFixed(0) + ' %</span></div>' : '') +
       (statsDd ? '<div class="pnl-chart-stat" title="Écart au plus haut atteint : maintenant, et au pire de la période"><span class="pnl-chart-stat-label">Drawdown</span><span class="pnl-chart-stat-value ' + (statsDd.current < 0 ? "pnl-neg" : "") + '">' + esc(fmtUSDSigned(statsDd.current)) + '</span><span class="pnl-chart-stat-sub">pire ' + esc(fmtUSDSigned(statsDd.maxDD)) + '</span></div>' : '') +
       (statsHasWin ? '<div class="pnl-chart-stat" title="Série en cours : ' + statsStreak + (statsStreakWin ? ' gagné' : ' perdu') + (statsStreak > 1 ? 's' : '') + ' d\'affilée"><span class="pnl-chart-stat-label">Série</span><span class="pnl-chart-stat-value ' + (statsStreakWin ? "pnl-pos" : "pnl-neg") + '">' + statsStreak + (statsStreakWin ? ' ✓' : ' ✗') + '</span></div>' : '') +
@@ -12347,6 +12661,11 @@ installPolyV2Compat(window);
     var smallBtn = document.getElementById(idp + "pnlChartSmallBtn");
     if (smallBtn) smallBtn.addEventListener("click", function () {
       store.state.showSmallStakes = !store.state.showSmallStakes;
+      renderSnapPnlChart(cardsList, store);
+    });
+    var cashoutBtn = document.getElementById(idp + "pnlChartCashoutBtn");
+    if (cashoutBtn) cashoutBtn.addEventListener("click", function () {
+      store.state.showCashouts = !store.state.showCashouts;
       renderSnapPnlChart(cardsList, store);
     });
     if (tierChipsBox) tierChipsBox.querySelectorAll("[data-month-key]").forEach(function (btn) {
@@ -13348,8 +13667,12 @@ installPolyV2Compat(window);
     // its trader/period choices from the whole pool.
     var chartCardsList = cardsList;
     var smallHiddenN = st.showSmallStakes ? 0 : cardsList.filter(isSmallStake).length;
+    var sebHidden = store.openFirst ? cardsList.filter(function (s) { return !s.sebOpen && !smallStakeHidden(st, s) && sebDefaultHidden(store, s); }) : [];
+    var cashHiddenN = sebHidden.filter(function (s) { return !!s.cashout && !sebDefaultHidden(store, s, true); }).length, propsHiddenN = sebHidden.length - cashHiddenN;
     cardsList = pnlChartFilterList(cardsList, store);
     activeFilterLabels = activeFilterLabels.concat(pnlChartFilterLabels(store));
+    if (cashHiddenN) activeFilterLabels.push("sans " + cashHiddenN + " cashout" + (cashHiddenN > 1 ? "s" : ""));
+    if (propsHiddenN) activeFilterLabels.push("sans " + propsHiddenN + " prop" + (propsHiddenN > 1 ? "s" : "") + " terminé" + (propsHiddenN > 1 ? "s" : ""));
     if (smallHiddenN) activeFilterLabels.push("sans " + smallHiddenN + " mise" + (smallHiddenN > 1 ? "s" : "") + " < " + SMALL_STAKE_USD + " $");
     if (store.viewFilterLabels) activeFilterLabels = activeFilterLabels.concat(store.viewFilterLabels());
     store.els.count.textContent = activeFilterLabels.length
@@ -15135,6 +15458,7 @@ installPolyV2Compat(window);
       if (btn.getAttribute("data-tab") === "archives") renderArchives();
       if (btn.getAttribute("data-tab") === "test") renderTest();
       if (btn.getAttribute("data-tab") === "auto-bigtrade") renderAutoBigTrade();
+      if (btn.getAttribute("data-tab") === "copiables") renderCopiables();
       if (btn.getAttribute("data-tab") === "comparateur") cmpOpen();
       if (btn.getAttribute("data-tab") === "cmp-auto") renderStoreView(CMP_AUTO_STORE);
       if (btn.getAttribute("data-tab") === "cmp-pick") renderStoreView(CMP_PICK_STORE);
@@ -15486,6 +15810,8 @@ installPolyV2Compat(window);
         if (posTab && posTab.classList.contains("active")) whenRatingIdle("store:positions", renderPositions);
         var autoBigTradeTab = document.getElementById("tab-auto-bigtrade");
         if (autoBigTradeTab && autoBigTradeTab.classList.contains("active")) renderAutoBigTrade();
+        var copiablesTab = document.getElementById("tab-copiables");
+        if (copiablesTab && copiablesTab.classList.contains("active")) renderCopiables();
         var homeTab = document.getElementById("tab-home");
         if (homeTab && homeTab.classList.contains("active")) renderHome();
         lastUpdateEl.textContent = new Date().toLocaleTimeString("fr-FR");
@@ -17814,12 +18140,15 @@ installPolyV2Compat(window);
       if (!p.hiddenV3) analysisTraders().forEach(function (t) {
         if (!AN_ALWAYS[t.name] && !((t.weight || 0) > 7)) anState.hidden[t.name] = true;
       });
+      // 🎯 Copiables (2026-12-06): the new copyable profiles and the tracked
+      // ones with the same profile are switched on once, together.
+      if (!p.hiddenV4) Object.keys(COPY_PROFILES).forEach(function (n) { delete anState.hidden[n]; });
       if (AN_MY_STAKES.indexOf(p.stake) !== -1) anState.stake = p.stake;
     } catch (e) { /* defaults */ }
   })();
   function anSavePrefs() {
     try {
-      localStorage.setItem(AN_PREFS_KEY, JSON.stringify({ period: anState.period, minStake: anState.minStake, sport: anState.sport, mode: anState.mode, pre: anState.pre, stake: anState.stake, hidden: anState.hidden, hiddenV2: true, hiddenV3: true }));
+      localStorage.setItem(AN_PREFS_KEY, JSON.stringify({ period: anState.period, minStake: anState.minStake, sport: anState.sport, mode: anState.mode, pre: anState.pre, stake: anState.stake, hidden: anState.hidden, hiddenV2: true, hiddenV3: true, hiddenV4: true }));
     } catch (e) { /* convenience only */ }
   }
 
@@ -18816,12 +19145,12 @@ installPolyV2Compat(window);
     var chips = analysisTraders().map(function (t) {
       var on = !anState.hidden[t.name];
       return '<button type="button" data-an-trader="' + esc(t.name) + '"' + (on ? ' class="active" aria-pressed="true"' : ' aria-pressed="false"') + '>' +
-        '<span class="an-dot" style="background:' + anTraderColor(t.name) + '"></span>' + esc(t.name) +
+        '<span class="an-dot" style="background:' + anTraderColor(t.name) + '"></span>' + (COPY_PROFILES[t.name] ? '<span title="Profil copiable (onglet 🎯 Copiables)">🎯</span>' : '') + esc(t.name) +
         ' <small>' + esc(String(t.weight).replace(".", ",")) + (t.stakeMultiplier > 1 ? ' · ×' + t.stakeMultiplier : '') + '</small></button>';
     }).join("");
     return '<section class="an-section an-console"><h3 class="an-stitle">Simulateur</h3>' +
       '<div class="an-crow"><span class="an-clabel">Traders<small>tous ceux suivis sur Polymarket, par note · seuls ceux cochés sont chargés</small></span><div class="an-seg an-seg-traders" role="group" aria-label="Traders">' + chips +
-        '<button type="button" class="an-seg-mini" data-an-allt="1">Tous</button><button type="button" class="an-seg-mini" data-an-allt="0">Aucun</button></div></div>' +
+        '<button type="button" class="an-seg-mini" data-an-allt="1">Tous</button><button type="button" class="an-seg-mini" data-an-allt="0">Aucun</button><button type="button" class="an-seg-mini" data-an-allt="copy" title="Seulement les profils copiables : les nouveaux du 06/12 et ceux déjà suivis qui ont le même profil (achètent avant le match, gardent jusqu\'au bout)">🎯 Copiables</button></div></div>' +
       anSegHtml("Stratégie", "data-an-mode", [["hold", "Garder jusqu'à la fin"], ["trader", "Faire comme le trader"]], anState.mode) +
       anSegHtml("Ta mise par pari", "data-an-mystake", AN_MY_STAKES.map(function (v) { return [v, anK(v)]; }), anState.stake) +
       anSegHtml("Paris du trader", "data-an-stake", AN_STAKE_LEVELS.map(function (v) { return [v, v === AN_MIN_BET ? "Tous (1 k$ et +)" : anK(v) + " et +"]; }), anState.minStake, "on copie quand sa mise atteint ce montant") +
@@ -19280,9 +19609,9 @@ installPolyV2Compat(window);
     if (el.hasAttribute("data-an-mystake")) anState.stake = Number(el.getAttribute("data-an-mystake")) || 1000;
     if (el.hasAttribute("data-an-pre")) anState.pre = el.getAttribute("data-an-pre") === "1";
     if (el.hasAttribute("data-an-allt")) {
-      var showAll = el.getAttribute("data-an-allt") === "1";
+      var showAll = el.getAttribute("data-an-allt") === "1", copyOnly = el.getAttribute("data-an-allt") === "copy";
       anState.hidden = {};
-      if (!showAll) analysisTraders().forEach(function (t) { anState.hidden[t.name] = true; });
+      if (!showAll) analysisTraders().forEach(function (t) { if (!(copyOnly && COPY_PROFILES[t.name])) anState.hidden[t.name] = true; });
     }
     if (el.hasAttribute("data-an-trader")) {
       var n = el.getAttribute("data-an-trader");
@@ -21079,7 +21408,7 @@ installPolyV2Compat(window);
     { id: "archives", label: "🗄️ Archives", tabs: ["seb2", "seb", "snapshots", "test", "archives"] },
     { id: "cmp", label: "⚖️ Comparateur", tabs: ["comparateur", "cmp-auto", "cmp-pick"] },
     { id: "alertes", label: "🔔 Alertes", tabs: ["alertes"] },
-    { id: "signaux", label: "📡 Signaux", tabs: ["value-trades", "auto-bigtrade", "by-match", "recent-trades", "trades-profiles"] },
+    { id: "signaux", label: "📡 Signaux", tabs: ["value-trades", "copiables", "auto-bigtrade", "by-match", "recent-trades", "trades-profiles"] },
     { id: "labo", label: "🔬 Labo", tabs: ["analyse", "goaltrack", "gt-pick", "sandbox"] }
   ];
   function tabGroupOf(tab) { return TAB_GROUPS.filter(function (g) { return g.tabs.indexOf(tab) !== -1; })[0] || TAB_GROUPS.filter(function (g) { return g.id === "signaux"; })[0]; }

@@ -296,3 +296,68 @@ test("Épargne Avenir : les paris en S, ceux à 92 ¢ et plus, et les props", ()
   const arch = T.TAB_GROUPS.filter((g) => g.id === "archives")[0];
   for (const t of ["seb", "seb2", "snapshots", "test"]) assert.ok(Array.from(arch.tabs).includes(t), t);
 });
+
+test("onglets Seb : cashouts et props masqués par défaut, les props seulement dans leur catégorie", () => {
+  const rec = (o) => Object.assign({ id: "x", isManual: true, eventSlug: "epl-ars-che-2026-12-05", leaderPriceAtSnapshot: 0.95, winningSide: "A", leaderName: "A" }, o);
+  const store = (st, seb = true) => ({ openFirst: seb, state: Object.assign({ pnlChartOriginFilter: [], manualVsAutoFilter: null, showSmallStakes: true, pnlChartTierFilter: [], pnlChartTraderFilter: [] }, st) });
+  const cash = rec({ cashout: { price: 0.9 } }), prop = rec({ eventSlug: "will-nice-be-relegated" });
+  assert.equal(T.sebDefaultHidden(store({}), rec({})), false);
+  assert.equal(T.sebDefaultHidden(store({}), cash), true);
+  assert.equal(T.sebDefaultHidden(store({ showCashouts: true }), cash), false);
+  assert.equal(T.sebDefaultHidden(store({}), prop), true);
+  assert.equal(T.sebDefaultHidden(store({ pnlChartOriginFilter: ["props"] }), prop), false);
+  assert.equal(T.sebDefaultHidden(store({ pnlChartOriginFilter: ["manual"] }), prop), true);
+  assert.equal(T.sebDefaultHidden(store({ manualVsAutoFilter: "props" }), prop), false);
+  // les autres onglets (Saison, All Time) ne masquent rien
+  assert.equal(T.sebDefaultHidden(store({}, false), cash), false);
+  assert.equal(T.sebDefaultHidden(store({}, false), prop), false);
+  // la liste filtrée (cartes, stats, panneaux) suit
+  const ids = (st) => Array.from(T.pnlChartFilterList([rec({ id: "n" }), Object.assign({}, cash, { id: "c" }), Object.assign({}, prop, { id: "p" })], store(st)), (s) => s.id).join("");
+  assert.equal(ids({}), "n");
+  assert.equal(ids({ showCashouts: true }), "nc");
+  assert.equal(ids({ pnlChartOriginFilter: ["props"] }), "p");
+});
+
+// ---------- 🎯 Copiables (2026-12-06) ----------
+test("copyAutoRating : note automatique des profils copiables", () => {
+  // courbe 0,9×0,9 = 0,81 ; forme 1 ; facilité 1 (4 h, 100 % avant-match) ; taille 1 (100 k$) ; échantillon 1 (300 matchs)
+  // 0,35×0,81 + 0,2 + 0,2 + 0,15 + 0,1 = 0,9335 → 4 + 5,5×0,9335 = 9,13 → 9 (plafond 9)
+  assert.equal(T.copyAutoRating({ r2: 0.9, dd: 0.1, pnl30d: 1, pnl7d: 1, lead: 240, pre: 1, pnl: 100000, matches: 300 }), 9);
+  // courbe 0,6 → 0,21 ; forme 0,4 (perd sur 30 j) → 0,08 ; facilité 0,4×0,5 = 0,2 → 0,04 ; taille 0,5 → 0,075 ; échantillon 0
+  // 0,405 → 6,23 → 6
+  assert.equal(T.copyAutoRating({ r2: 0.8, dd: 0.25, pnl30d: -1, pnl7d: 5, lead: 5, pre: 0.95, pnl: 10000, matches: 15 }), 6);
+  assert.equal(T.copyAutoRating({ r2: 0, dd: 1, pnl30d: 0, pnl7d: 0, lead: 0, pre: 0, pnl: 0, matches: 0 }), 5); // plancher
+  assert.equal(T.copyAutoRating(null), 7);
+  // chaque nouveau profil a une note calculée, entre 5 et 9
+  const news = Object.keys(T.COPY_PROFILES).filter((n) => T.COPY_PROFILES[n].isNew);
+  assert.equal(news.length, 7);
+  for (const n of news) {
+    const t = Array.from(T.TRADERS).filter((x) => x.name === n)[0];
+    assert.ok(t, n + " dans TRADERS");
+    assert.equal(t.weight, T.copyAutoRating(T.COPY_PROFILES[n]), n);
+    assert.ok(t.weight >= 5 && t.weight <= 9, n);
+  }
+  // les profils déjà suivis sont bien des traders de la plateforme
+  for (const n of Object.keys(T.COPY_PROFILES)) assert.ok(Array.from(T.TRADERS).some((x) => x.name === n), n);
+});
+test("copiables : la taille de la mise pèse fortement dans la note de corrélation", () => {
+  assert.equal(T.copyConviction(3000, 1000), 3);
+  assert.equal(T.copyConviction(10, 1000), 0.2);   // plancher ×0,2
+  assert.equal(T.copyConviction(1e6, 1000), 5);    // plafond ×5
+  assert.equal(T.copyConviction(500, 0), 1);       // mise habituelle inconnue
+  assert.equal(T.copyVoteWeight(8, 2), 2);
+  assert.equal(T.copyVoteWeight(9, 1), 1.25);
+  assert.equal(T.copyVoteWeight(4, 1), 0.25);      // jamais sous ×0,25
+  // un seul trader, mise habituelle : 1 + 9×(1 − e^−0,5)×0,9 = 4,19 → 4,2
+  assert.equal(T.copyCorrelationNote([{ w: 1, n: 1 }]).note, 4.2);
+  // même trader à ×3 : 1 + 9×(1 − e^−1,5)×0,9 = 7,29 → 7,3
+  assert.equal(T.copyCorrelationNote([{ w: 3, n: 1 }]).note, 7.3);
+  // deux d'accord à leur mise habituelle : 1 + 9×(1 − e^−1) = 6,69 → 6,7
+  assert.equal(T.copyCorrelationNote([{ w: 2, n: 2 }]).note, 6.7);
+  // camps opposés de même poids : s'annulent
+  assert.equal(T.copyCorrelationNote([{ w: 1, n: 1 }, { w: 1, n: 1 }]).note, 1);
+  // le camp le plus lourd mène, le camp d'en face se retranche : net 1,5 → 1 + 9×(1 − e^−0,75) = 5,75 → 5,7
+  const r = T.copyCorrelationNote([{ w: 0.5, n: 1 }, { w: 2, n: 2 }]);
+  assert.equal(r.lead, 1);
+  assert.equal(r.note, 5.7);
+});
