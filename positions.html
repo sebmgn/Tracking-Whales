@@ -20646,7 +20646,10 @@ installPolyV2Compat(window);
       ids: { distToggle: P + "DistToggleBtn", tierToggle: P + "TierWinrateToggleBtn", noteToggle: P + "NoteWinrateToggleBtn",
         manualVsAutoToggle: P + "ManualVsAutoToggleBtn", weeklyPnlToggle: P + "WeeklyPnlToggleBtn",
         otherStatsToggle: P + "OtherStatsToggleBtn", traderTableToggle: P + "TraderTableToggleBtn" },
-      state: freshStoreState()
+      // cfg.showCashouts: cashouts counted from the start (Épargne Avenir,
+      // 2026-12-06: « je veux qu'il y ait tous les S et les paris ≥ 92 » — the
+      // S on Bayern 13/10, sold at a loss before the end, was hidden)
+      state: Object.assign(freshStoreState(), cfg.showCashouts ? { showCashouts: true } : {})
     };
     wireTrashToggle(SEB_STORE, P + "TrashToggleBtn", function () { renderSeb(); });
     function renderSeb() {
@@ -21073,7 +21076,7 @@ installPolyV2Compat(window);
     return snapOrigin(rec) === "props" || rec.confidence === "S" || (bet ? bet.avg : rec.leaderPriceAtSnapshot) >= EA_MIN_PRICE;
   }
   var EA_TAB = makeSeb({
-    p: "ea", metaPrefix: "sebmeta-", inherit: true, keep: eaKeep,
+    p: "ea", metaPrefix: "sebmeta-", inherit: true, keep: eaKeep, showCashouts: true,
     accounts: [SEB_MAIN_ACCOUNT, Object.assign({ tag: "2.0", metaPrefix: "seb2meta-" }, SEB_PREDICT_ACCOUNT)],
     intro: "Seulement trois sortes de paris, sur tes deux comptes : ceux notés S, ceux pris à 92 ¢ et plus, et les props (sous le bouton ⏳ Props). Les notes sont celles de l'onglet Seb, rangé dans 🗄️ Archives avec tous tes autres paris : une lettre mise ici ou là-bas est la même. Un pari sous 92 ¢ n'apparaît ici qu'une fois noté S."
   });
