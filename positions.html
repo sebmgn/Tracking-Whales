@@ -3106,7 +3106,30 @@
   .cp-trow.on { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); box-shadow: inset 3px 0 0 var(--accent); }
   .cp-grp td { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--text-dim); padding-top: 12px; }
   .cp-plink { color: var(--text-dim) !important; font-size: 12px; }
-  .cp-mine-against { opacity: .75; }
+  .cp-unsure { color: var(--text-dim); }
+  .cp-cards { display: grid; gap: 8px; }
+  .cp-more { margin-top: 10px; }
+  .cp-card { background-image: linear-gradient(180deg, var(--cream-grad-1), var(--cream-grad-2)); border: 1px solid var(--panel-border); border-radius: var(--radius-md); box-shadow: 0 1px 4px rgba(51,43,30,.08); }
+  .cp-card.has-opp { box-shadow: inset 3px 0 0 var(--red), 0 1px 4px rgba(51,43,30,.08); }
+  .cp-sum { list-style: none; cursor: pointer; display: grid; grid-template-columns: 52px minmax(0, 1fr) 92px 112px minmax(0, 190px) 140px; gap: 6px 16px; align-items: center; padding: 10px 14px; }
+  .cp-sum::-webkit-details-marker { display: none; }
+  .cp-sum:hover { background: var(--row-hover); border-radius: var(--radius-md); }
+  .cp-sum-main { display: grid; gap: 2px; min-width: 0; }
+  .cp-sum-ev { font-weight: 800; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-sum-bet { font-size: 12.5px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-sum-bet b { color: var(--text); }
+  .cp-sum-fig, .cp-sum-who { display: grid; gap: 1px; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+  .cp-sum-who { text-align: left; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-sum-fig small, .cp-sum-who small { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-dim); }
+  .cp-sum-fig small.pnl-pos { color: var(--green); text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+  .cp-opp { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .cp-opp.bad { color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); border: 1px solid color-mix(in srgb, var(--red) 40%, transparent); }
+  .cp-opp.ok { color: var(--text-dim); border: 1px solid var(--panel-border); }
+  .cp-detail { padding: 4px 14px 12px 82px; display: grid; gap: 8px; font-size: 13px; }
+  .cp-drow { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+  .cp-drow .cp-entries { margin-top: 0; }
+  .cp-drow.bad .cp-dl { color: var(--red); }
+  .cp-dl { font-size: 12px; color: var(--text-dim); }
   .snap-search { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
   .snap-search[hidden] { display: none; }
   .snap-search input { flex: 1; max-width: 560px; padding: 8px 12px; font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--panel-border); border-radius: 10px; }
@@ -4178,38 +4201,39 @@ installPolyV2Compat(window);
   // batch (else already on the platform).
   // COPY_PROFILES:BEGIN
   var COPY_PROFILES = {
-    "VeryLucky888": { isNew: false, scanned: "2026-12-06", pnl: 1252420, pnl30d: 327496, pnl7d: 54803, r2: 0.922, dd: 0.187, pre: 1, liveSell: 0, exit: 0.183, matches: 31, matches30d: 223, lead: 11, usual: 228, lastBetDaysAgo: 0 },
-    "beautifulobsession": { isNew: true, scanned: "2026-12-06", pnl: 138113, pnl30d: 14289, pnl7d: 13269, r2: 0.881, dd: 0.364, pre: 0.919, liveSell: 0.061, exit: 0.098, matches: 112, matches30d: 30, lead: 16, usual: 6139, lastBetDaysAgo: 0.6 },
-    "ameisgoat11": { isNew: false, scanned: "2026-12-06", pnl: 122462, pnl30d: 20743, pnl7d: 3164, r2: 0.928, dd: 0.09, pre: 1, liveSell: 0, exit: 0.008, matches: 58, matches30d: 82, lead: 192, usual: 5, lastBetDaysAgo: 0 },
-    "thefakenick": { isNew: true, scanned: "2026-12-06", pnl: 87980, pnl30d: 8817, pnl7d: 2279, r2: 0.893, dd: 0.086, pre: 0.984, liveSell: 0, exit: 0, matches: 22, matches30d: 21, lead: 271, usual: 391, lastBetDaysAgo: 1.4 },
-    "LeLynxMalynx": { isNew: true, scanned: "2026-12-06", pnl: 58305, pnl30d: 6365, pnl7d: 7782, r2: 0.949, dd: 0.271, pre: 0.994, liveSell: 0, exit: 0, matches: 298, matches30d: 421, lead: 257, usual: 48, lastBetDaysAgo: 0 },
-    "ZetaKappaEpsilon": { isNew: true, scanned: "2026-12-06", pnl: 52661, pnl30d: 36575, pnl7d: 24523, r2: 0.811, dd: 0.116, pre: 1, liveSell: 0, exit: 0, matches: 262, matches30d: 274, lead: 18, usual: 144, lastBetDaysAgo: 0 },
-    "davbsm": { isNew: true, scanned: "2026-12-06", pnl: 24662, pnl30d: 4295, pnl7d: 1505, r2: 0.95, dd: 0.215, pre: 0.928, liveSell: 0.005, exit: 0.005, matches: 325, matches30d: 46, lead: 15, usual: 257, lastBetDaysAgo: 0.6 },
-    "njia": { isNew: true, scanned: "2026-12-06", pnl: 7775, pnl30d: 758, pnl7d: 159, r2: 0.875, dd: 0.187, pre: 1, liveSell: 0, exit: 0, matches: 38, matches30d: 23, lead: 229, usual: 516, lastBetDaysAgo: 0.9 },
-    "bbtb293md": { isNew: true, scanned: "2026-12-06", pnl: 4175, pnl30d: 2013, pnl7d: 492, r2: 0.916, dd: 0.166, pre: 1, liveSell: 0, exit: 0, matches: 437, matches30d: 107, lead: 366, usual: 48, lastBetDaysAgo: 0.4 },
-    "wapol": { isNew: false, scanned: "2026-12-06", pnl: 424197, pnl30d: -32387, pnl7d: -39118, r2: 0.89, dd: 0.17, pre: 1, liveSell: 0, exit: 0.022, matches: 202, matches30d: 221, lead: 53, usual: 92, lastBetDaysAgo: 0 },
-    "canadiansolar": { isNew: false, scanned: "2026-12-06", pnl: 36346, pnl30d: -1047, pnl7d: 1444, r2: 0.876, dd: 0.283, pre: 0.909, liveSell: 0, exit: 0, matches: 112, matches30d: 49, lead: 46, usual: 672, lastBetDaysAgo: 0.7 },
-    "anse-bundren": { isNew: false, scanned: "2026-12-06", pnl: 3825, pnl30d: -162, pnl7d: -145, r2: 0.824, dd: 0.136, pre: 1, liveSell: 0, exit: 0, matches: 82, matches30d: 24, lead: 113, usual: 27, lastBetDaysAgo: 1 }
+    "VeryLucky888": { isNew: false, scanned: "2026-12-06", pnl: 1252420, pnl30d: 327496, pnl7d: 54803, r2: 0.922, dd: 0.187, pre: 1, liveSell: 0, exit: 0.183, matches: 31, matches30d: 223, lead: 11, usual: 228, lastBetDaysAgo: 0, roi: -0.0706, roiMargin: 0.0126, roiN: 25627, roiW: -0.0103, roi30: 0.0042, roi30Margin: 0.0233, roi30N: 6458, hi90Pre: -0.014, hi90PreMargin: 0.0093, hi90PreN: 4057, hi90Live: 0.0582, hi90LiveMargin: 0.0348, hi90LiveN: 5, hi90PerDay: 45.1, roiScanned: "90 j au 2026-12-06" },
+    "beautifulobsession": { isNew: true, scanned: "2026-12-06", pnl: 138113, pnl30d: 14289, pnl7d: 13269, r2: 0.881, dd: 0.364, pre: 0.919, liveSell: 0.061, exit: 0.098, matches: 112, matches30d: 30, lead: 16, usual: 6139, lastBetDaysAgo: 0.6, roi: 0.0632, roiMargin: 0.1204, roiN: 161, roiW: 0.1789, roi30: 0.0744, roi30Margin: 0.2266, roi30N: 40, hi90Pre: null, hi90PreMargin: null, hi90PreN: 0, hi90Live: null, hi90LiveMargin: null, hi90LiveN: 0, hi90PerDay: 0, roiScanned: "90 j au 2026-12-06" },
+    "ameisgoat11": { isNew: false, scanned: "2026-12-06", pnl: 122462, pnl30d: 20743, pnl7d: 3164, r2: 0.928, dd: 0.09, pre: 1, liveSell: 0, exit: 0.008, matches: 58, matches30d: 82, lead: 192, usual: 5, lastBetDaysAgo: 0, roi: -0.0142, roiMargin: 0.0464, roiN: 2817, roiW: -0.0263, roi30: -0.0135, roi30Margin: 0.0729, roi30N: 938, hi90Pre: -0.1644, hi90PreMargin: 0.3165, hi90PreN: 9, hi90Live: null, hi90LiveMargin: null, hi90LiveN: 0, hi90PerDay: 0.1, roiScanned: "90 j au 2026-12-06" },
+    "thefakenick": { isNew: true, scanned: "2026-12-06", pnl: 87980, pnl30d: 8817, pnl7d: 2279, r2: 0.893, dd: 0.086, pre: 0.984, liveSell: 0, exit: 0, matches: 22, matches30d: 21, lead: 271, usual: 391, lastBetDaysAgo: 1.4, roi: 0.0298, roiMargin: 0.1185, roiN: 104, roiW: -0.0169, roi30: -0.1199, roi30Margin: 0.1525, roi30N: 46, hi90Pre: null, hi90PreMargin: null, hi90PreN: 0, hi90Live: null, hi90LiveMargin: null, hi90LiveN: 0, hi90PerDay: 0.2, roiScanned: "90 j au 2026-12-06" },
+    "LeLynxMalynx": { isNew: true, scanned: "2026-12-06", pnl: 58305, pnl30d: 6365, pnl7d: 7782, r2: 0.949, dd: 0.271, pre: 0.994, liveSell: 0, exit: 0, matches: 298, matches30d: 421, lead: 257, usual: 48, lastBetDaysAgo: 0, roi: 0.0119, roiMargin: 0.0125, roiN: 15951, roiW: 0.01, roi30: -0.0092, roi30Margin: 0.0266, roi30N: 4268, hi90Pre: 0.0012, hi90PreMargin: 0.0085, hi90PreN: 3404, hi90Live: null, hi90LiveMargin: null, hi90LiveN: 0, hi90PerDay: 37.8, roiScanned: "90 j au 2026-12-06" },
+    "ZetaKappaEpsilon": { isNew: true, scanned: "2026-12-06", pnl: 52661, pnl30d: 36575, pnl7d: 24523, r2: 0.811, dd: 0.116, pre: 1, liveSell: 0, exit: 0, matches: 262, matches30d: 274, lead: 18, usual: 144, lastBetDaysAgo: 0, roi: 0.0191, roiMargin: 0.0443, roiN: 2199, roiW: 0.0448, roi30: 0.0253, roi30Margin: 0.0704, roi30N: 848, hi90Pre: 0.0536, hi90PreMargin: 0.1092, hi90PreN: 9, hi90Live: null, hi90LiveMargin: null, hi90LiveN: 0, hi90PerDay: 0.1, roiScanned: "90 j au 2026-12-06" },
+    "davbsm": { isNew: true, scanned: "2026-12-06", pnl: 24662, pnl30d: 4295, pnl7d: 1505, r2: 0.95, dd: 0.215, pre: 0.928, liveSell: 0.005, exit: 0.005, matches: 325, matches30d: 46, lead: 15, usual: 257, lastBetDaysAgo: 0.6, roi: -0.0317, roiMargin: 0.1039, roiN: 360, roiW: 0.0626, roi30: -0.1087, roi30Margin: 0.3652, roi30N: 49, hi90Pre: 0.0771, hi90PreMargin: 0.0111, hi90PreN: 2, hi90Live: null, hi90LiveMargin: null, hi90LiveN: 0, hi90PerDay: 0, roiScanned: "90 j au 2026-12-06" },
+    "njia": { isNew: true, scanned: "2026-12-06", pnl: 7775, pnl30d: 758, pnl7d: 159, r2: 0.875, dd: 0.187, pre: 1, liveSell: 0, exit: 0, matches: 38, matches30d: 23, lead: 229, usual: 516, lastBetDaysAgo: 0.9, roi: 0.035, roiMargin: 0.076, roiN: 30, roiW: 0.0443, roi30: 0.0241, roi30Margin: 0.1354, roi30N: 17, hi90Pre: 0.0462, hi90PreMargin: 0.0068, hi90PreN: 25, hi90Live: null, hi90LiveMargin: null, hi90LiveN: 0, hi90PerDay: 0.3, roiScanned: "90 j au 2026-12-06" },
+    "bbtb293md": { isNew: true, scanned: "2026-12-06", pnl: 4175, pnl30d: 2013, pnl7d: 492, r2: 0.916, dd: 0.166, pre: 1, liveSell: 0, exit: 0, matches: 437, matches30d: 107, lead: 366, usual: 48, lastBetDaysAgo: 0.4, roi: -0.2054, roiMargin: 0.2051, roiN: 444, roiW: 0.0123, roi30: -0.5797, roi30Margin: 0.203, roi30N: 134, hi90Pre: 0.0217, hi90PreMargin: 0.0248, hi90PreN: 170, hi90Live: null, hi90LiveMargin: null, hi90LiveN: 0, hi90PerDay: 1.9, roiScanned: "90 j au 2026-12-06" },
+    "wapol": { isNew: false, scanned: "2026-12-06", pnl: 424197, pnl30d: -32387, pnl7d: -39118, r2: 0.89, dd: 0.17, pre: 1, liveSell: 0, exit: 0.022, matches: 202, matches30d: 221, lead: 53, usual: 92, lastBetDaysAgo: 0, roi: -0.0084, roiMargin: 0.0204, roiN: 5985, roiW: -0.0117, roi30: 0.0006, roi30Margin: 0.0317, roi30N: 1673, hi90Pre: 0.0072, hi90PreMargin: 0.0122, hi90PreN: 2591, hi90Live: 0.0101, hi90LiveMargin: null, hi90LiveN: 1, hi90PerDay: 28.8, roiScanned: "90 j au 2026-12-06" },
+    "canadiansolar": { isNew: false, scanned: "2026-12-06", pnl: 36346, pnl30d: -1047, pnl7d: 1444, r2: 0.876, dd: 0.283, pre: 0.909, liveSell: 0, exit: 0, matches: 112, matches30d: 49, lead: 46, usual: 672, lastBetDaysAgo: 0.7, roi: -0.0618, roiMargin: 0.1624, roiN: 124, roiW: -0.0095, roi30: -0.0406, roi30Margin: 0.2534, roi30N: 54, hi90Pre: 0.0872, hi90PreMargin: 0.0081, hi90PreN: 9, hi90Live: 0.0577, hi90LiveMargin: 0.0329, hi90LiveN: 3, hi90PerDay: 0.1, roiScanned: "90 j au 2026-12-06" },
+    "anse-bundren": { isNew: false, scanned: "2026-12-06", pnl: 3825, pnl30d: -162, pnl7d: -145, r2: 0.824, dd: 0.136, pre: 1, liveSell: 0, exit: 0, matches: 82, matches30d: 24, lead: 113, usual: 27, lastBetDaysAgo: 1, roi: 0.027, roiMargin: 0.2275, roiN: 83, roiW: 0.0097, roi30: 0.0016, roi30Margin: 0.3487, roi30N: 28, hi90Pre: null, hi90PreMargin: null, hi90PreN: 0, hi90Live: null, hi90LiveMargin: null, hi90LiveN: 0, hi90PerDay: 0, roiScanned: "90 j au 2026-12-06" }
   };
   // COPY_PROFILES:END
   // The rating of a new copyable profile is set from these figures, not by
-  // hand (« autodétermine leur note »): 35 % the curve (R² × (1 − drawdown)),
-  // 20 % recent form (winning over 30 days 0.6, over 7 days 0.4), 20 % ease
-  // of copying (time before kickoff, log scale 5 min → 4 h, and share bet
-  // before kickoff), 15 % size of the total gain (log 1 k$ → 100 k$), 10 %
-  // sample (log 15 → 300 matches). Score 0–1 → 4 + 5.5 × score, rounded to
-  // the half point, kept within 5–9.
+  // hand (« autodétermine leur note »). Since 2026-12-06 (user: « ce qui
+  // m'intéresse c'est le ROI/paris moyen » — LeLynxMalynx had 9 for 43 k$
+  // won on 12,5 M$ bet) it rests on his average ROI per bet only: roi =
+  // mean of PnL ÷ stake over his European football bets settled in the last
+  // 90 days (each bet weighs the same, as when copying with a flat stake),
+  // roiMargin = 2 standard errors. Prudent ROI = roi pulled towards 0 by
+  // half its margin; rating = 5 + 4 × prudent ROI ÷ 10 %, within 1–9.5 —
+  // 5 = nothing proven, 9 = +10 % per bet for sure, under 5 = he loses.
+  // No ROI measured yet → 5.
+  function copyPrudentRoi(p) {
+    if (!p || p.roi == null) return null;
+    var cut = (p.roiMargin || 0) / 2;
+    return p.roi > 0 ? Math.max(0, p.roi - cut) : Math.min(0, p.roi + cut);
+  }
   function copyAutoRating(p) {
-    if (!p) return 7;
-    function c01(v) { return Math.max(0, Math.min(1, v || 0)); }
-    var curve = c01(p.r2) * (1 - c01(p.dd));
-    var form = (p.pnl30d > 0 ? 0.6 : 0) + (p.pnl7d > 0 ? 0.4 : 0);
-    var lead = p.lead > 5 ? c01(Math.log(p.lead / 5) / Math.log(48)) : 0;
-    var ease = 0.6 * lead + 0.4 * c01((p.pre - 0.9) / 0.1);
-    var size = p.pnl > 1000 ? c01(Math.log10(p.pnl / 1000) / 2) : 0;
-    var sample = p.matches > 15 ? c01(Math.log(p.matches / 15) / Math.log(20)) : 0;
-    var s = 0.35 * curve + 0.2 * form + 0.2 * ease + 0.15 * size + 0.1 * sample;
-    return Math.max(5, Math.min(9, Math.round((4 + 5.5 * s) * 2) / 2));
+    var r = copyPrudentRoi(p);
+    if (r == null) return 5;
+    return Math.max(1, Math.min(9.5, Math.round((5 + 4 * r / 0.10) * 2) / 2));
   }
   var TRADERS = [
     { name: "predict847", platform: "predict", address: "0x21f861D43B2E2E05F9974D1a27d0c8959e59a1F8", weight: 7.5 },
@@ -5000,6 +5024,7 @@ installPolyV2Compat(window);
       marketKey: "polymarket|" + p.conditionId,
       question: p.title || "—",
       subtitle: "",
+      eventTitle: p.eventTitle || "", // v2 field (see installPolyV2Compat) — the match, for 🎯 Copiables
       // p.slug is the market-SPECIFIC slug (e.g. "...-spread-home-1pt5");
       // p.eventSlug is the generic event-level bucket shared by many distinct
       // markets ("...-more-markets") — using eventSlug here caused a real bug
@@ -8959,7 +8984,8 @@ installPolyV2Compat(window);
   // counted in the note. LOCAL VIEW ONLY: no order is ever placed.
   var COPY_MIN_REAL_STAKE = 20;   // dust under this is ignored (half his usual stake for a trader who bets less)
   var COPY_CONV_RANGE = [0.2, 5]; // stake ÷ usual stake, clamped
-  var copyView = { trader: "", sport: "football", when: "all", sort: "note" };
+  var copyView = { trader: "", sport: "football", when: "all", sort: "note", price: "all", limit: 60 };
+  var copyOpen = {}; // market key -> card open, kept across the 10 s redraws
   function copyTraderNames() {
     return TRADERS_BY_WEIGHT.filter(function (t) { return COPY_PROFILES[t.name] && t.platform === "polymarket"; }).map(function (t) { return t.name; });
   }
@@ -9010,7 +9036,7 @@ installPolyV2Compat(window);
       kept[name].forEach(function (k) {
         var p = k.p, real = k.real, when = k.when;
         var m = byKey[p.marketKey];
-        if (!m) m = byKey[p.marketKey] = { key: p.marketKey, question: p.question, slug: p.slug, url: p.marketUrl, when: when, sides: {} };
+        if (!m) m = byKey[p.marketKey] = { key: p.marketKey, question: p.question, eventTitle: p.eventTitle || "", slug: p.slug, url: p.marketUrl, when: when, sides: {} };
         var sd = m.sides[p.outcomeKey];
         if (!sd) sd = m.sides[p.outcomeKey] = { outcomeKey: p.outcomeKey, name: p.outcomeName, cur: p.curPrice, entries: [], w: 0, n: 0, paid: 0 };
         var conv = copyConviction(real, copyUsualStake(name)), rating = WEIGHT_BY_NAME[name];
@@ -9079,28 +9105,49 @@ installPolyV2Compat(window);
     var countByTrader = {};
     all.forEach(function (m) { m.sides.forEach(function (sd) { sd.entries.forEach(function (e) { countByTrader[e.trader] = (countByTrader[e.trader] || 0) + 1; }); }); });
     // Traders: the new ones first, then the tracked ones with the same profile.
+    // ROI per bet with its margin and sample: « +2,1 % ±3,4 · 412 ».
+    function roiCell(v, margin, n) {
+      if (v == null || !n) return '<td class="num dim">—</td>';
+      var sure = margin != null && Math.abs(v) > margin;
+      return '<td class="num" title="' + esc(n + ' paris · ROI moyen par pari ' + (v >= 0 ? '+' : '') + (v * 100).toFixed(1).replace('.', ',') + ' % ± ' + (margin != null ? (margin * 100).toFixed(1).replace('.', ',') : '—') + ' (2 erreurs-types)' + (sure ? '' : ' — pas distinguable de zéro')) + '">' +
+        '<span class="' + (sure ? (v >= 0 ? 'pnl-pos' : 'pnl-neg') : 'cp-unsure') + '">' + (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1).replace('.', ',') + ' %</span>' +
+        '<div class="dim">± ' + (margin != null ? (margin * 100).toFixed(1).replace('.', ',') : '—') + ' · ' + n + '</div></td>';
+    }
     function traderRows(list) {
       return list.map(function (n) {
-        var p = COPY_PROFILES[n], on = copyView.trader === n, link = traderProfileUrl(n);
-        function signed(v) { return '<span class="' + (v >= 0 ? 'pnl-pos' : 'pnl-neg') + '">' + (v >= 0 ? '+' : '−') + esc(copyFmtK(Math.abs(v))) + '</span>'; }
+        var p = COPY_PROFILES[n], on = copyView.trader === n, link = traderProfileUrl(n), auto = copyAutoRating(p);
+        var tip = (p.pnl != null ? 'PnL total ' + copyFmtK(p.pnl) + ' · 30 j ' + copyFmtK(p.pnl30d) + ' · 7 j ' + copyFmtK(p.pnl7d) : '') +
+          (p.roiW != null ? ' · ROI sur l\'ensemble des mises (ΣPnL ÷ Σmises) ' + (p.roiW * 100).toFixed(1).replace('.', ',') + ' %' : '') +
+          (p.matches30d != null ? ' · ' + p.matches30d + ' matchs foot sur 30 jours' : '') + (p.hi90PerDay != null ? ' · ' + String(p.hi90PerDay).replace('.', ',') + ' paris ≥ 90 ¢ par jour' : '');
         return '<tr class="cp-trow' + (on ? ' on' : '') + '" data-cp-trader="' + esc(n) + '" title="Cliquer : voir seulement ses paris">' +
-          '<td class="nw" title="' + esc((p.matches30d != null ? p.matches30d + ' matchs foot sur 30 jours' : '') + (p.lastBetDaysAgo != null ? ' · dernier pari il y a ' + String(p.lastBetDaysAgo).replace('.', ',') + ' j (au scan)' : '')) + '"><b>' + esc(n) + '</b>' + (link ? ' <a class="cp-plink" href="' + esc(link) + '" target="_blank" rel="noopener" title="Profil Polymarket">↗</a>' : '') + '</td>' +
+          '<td class="nw" title="' + esc(tip) + '"><b>' + esc(n) + '</b>' + (link ? ' <a class="cp-plink" href="' + esc(link) + '" target="_blank" rel="noopener" title="Profil Polymarket">↗</a>' : '') + '</td>' +
           '<td class="num">' + weightBadge(WEIGHT_BY_NAME[n]) + '</td>' +
-          '<td class="num">' + signed(p.pnl) + '</td><td class="num">' + signed(p.pnl30d) + '</td><td class="num">' + signed(p.pnl7d) + '</td>' +
+          '<td class="num">' + (p.isNew ? '<span class="dim">=</span>' : weightBadge(auto)) + '</td>' +
+          roiCell(p.roi, p.roiMargin, p.roiN) + roiCell(p.roi30, p.roi30Margin, p.roi30N) +
+          roiCell(p.hi90Pre, p.hi90PreMargin, p.hi90PreN) + roiCell(p.hi90Live, p.hi90LiveMargin, p.hi90LiveN) +
           '<td class="num">' + (p.r2 != null ? p.r2.toFixed(2).replace(".", ",") : "—") + ' <span class="dim">· ' + (p.dd != null ? Math.round(p.dd * 100) + ' %' : '—') + '</span></td>' +
           '<td class="num">' + esc(copyLeadLabel(p.lead)) + '</td>' +
-          '<td class="num">' + (p.pre != null ? Math.round(p.pre * 100) + ' %' : '—') + '</td>' +
           '<td class="num" title="Médiane de ses mises en cours' + (copyUsualLive[n] ? '' : ' (moins de 5 paris en cours : moyenne par marché du scan)') + ' · moyenne par marché sur 90 jours : ' + esc(copyFmtK(p.usual)) + (STAKE_MULTIPLIER_BY_NAME[n] ? ' · multiplicateur de mise sur la plateforme ×' + STAKE_MULTIPLIER_BY_NAME[n] : '') + '">' + esc(copyFmtK(copyUsualStake(n))) + '</td>' +
           '<td class="num"><b>' + (countByTrader[n] || 0) + '</b></td></tr>';
       }).join("");
     }
     var newOnes = names.filter(function (n) { return COPY_PROFILES[n].isNew; }), known = names.filter(function (n) { return !COPY_PROFILES[n].isNew; });
-    var head = '<thead><tr><th>Trader</th><th class="num" title="Note sur la plateforme ; pour les nouveaux, calculée automatiquement depuis leurs chiffres">Note</th><th class="num">PnL total</th><th class="num">30 j</th><th class="num">7 j</th><th class="num" title="Linéarité de la courbe (R²) · pire creux depuis un sommet">R² · creux</th><th class="num" title="Temps pour copier : délai médian entre sa dernière mise et le coup d\'envoi">Délai</th><th class="num" title="Part des mises placées avant le coup d\'envoi">Avant-match</th><th class="num" title="Sa vraie mise médiane sur ses paris en cours (sert à mesurer la taille de chaque mise : ×2 = deux fois sa mise habituelle)">Mise habituelle</th><th class="num">En cours</th></tr></thead>';
+    var head = '<thead><tr><th>Trader</th>' +
+      '<th class="num" title="Sa note sur la plateforme (pour les nouveaux : la note ROI)">Note</th>' +
+      '<th class="num" title="Note calculée sur son ROI par pari : 5 + 4 × ROI prudent ÷ 10 % (ROI prudent = ROI rapproché de 0 de la moitié de sa marge)">Note ROI</th>' +
+      '<th class="num" title="ROI moyen par pari, foot européen, paris terminés ces 90 derniers jours (chaque pari pèse pareil) · ± marge · nombre de paris. Gris = pas distinguable de zéro">ROI/pari 90 j</th>' +
+      '<th class="num">ROI/pari 30 j</th>' +
+      '<th class="num" title="Paris où il est entré à 90 ¢ ou plus, avant le coup d\'envoi">≥ 90 ¢ avant</th>' +
+      '<th class="num" title="Paris où il est entré à 90 ¢ ou plus, après le coup d\'envoi (live)">≥ 90 ¢ live</th>' +
+      '<th class="num" title="Linéarité de la courbe (R²) · pire creux depuis un sommet">R² · creux</th>' +
+      '<th class="num" title="Temps pour copier : délai médian entre sa dernière mise et le coup d\'envoi">Délai</th>' +
+      '<th class="num" title="Sa vraie mise médiane sur ses paris en cours (sert à mesurer la taille de chaque mise : ×2 = deux fois sa mise habituelle)">Mise hab.</th>' +
+      '<th class="num">En cours</th></tr></thead>';
     var scanned = names.length ? COPY_PROFILES[names[0]].scanned : null;
-    var tradersBox = '<div class="gt-box"><div class="gt-h">Les traders <small>rentables, courbe linéaire, misent avant le match et gardent jusqu\'au bout · chiffres du ' + esc(scanned ? scanned.slice(8, 10) + "/" + scanned.slice(5, 7) : "—") + ' · clique une ligne pour ne voir que ses paris</small></div>' +
+    var tradersBox = '<div class="gt-box"><div class="gt-h">Les traders <small>achètent avant le match et gardent jusqu\'au bout · ROI par pari sur leurs paris de foot terminés (90 jours), ± 2 erreurs-types, gris = pas distinguable de zéro · chiffres du ' + esc(scanned ? scanned.slice(8, 10) + "/" + scanned.slice(5, 7) : "—") + ' · clique une ligne pour ne voir que ses paris</small></div>' +
       '<div class="seb-scroll"><table class="gt-tbl cp-ttbl">' + head + '<tbody>' +
-      (newOnes.length ? '<tr class="cp-grp"><td colspan="10">🆕 Ajoutés le 06/12 · note calculée automatiquement</td></tr>' + traderRows(newOnes) : '') +
-      (known.length ? '<tr class="cp-grp"><td colspan="10">Déjà sur la plateforme, même profil</td></tr>' + traderRows(known) : '') +
+      (newOnes.length ? '<tr class="cp-grp"><td colspan="12">🆕 Ajoutés le 06/12 · note = note ROI, calculée automatiquement</td></tr>' + traderRows(newOnes) : '') +
+      (known.length ? '<tr class="cp-grp"><td colspan="12">Déjà sur la plateforme, même profil · note de la plateforme gardée, note ROI à côté</td></tr>' + traderRows(known) : '') +
       '</tbody></table></div></div>';
 
     var shown = all.filter(function (m) {
@@ -9109,6 +9156,7 @@ installPolyV2Compat(window);
       if (copyView.when === "live" && m.when.st !== "live") return false;
       if (copyView.when === "up" && m.when.st === "live") return false;
       if (copyView.trader && !m.sides.some(function (sd) { return sd.entries.some(function (e) { return e.trader === copyView.trader; }); })) return false;
+      if (copyView.price === "90" && !(m.sides[0].cur >= 0.9)) return false;
       return true;
     });
     shown.sort(copyView.sort === "time"
@@ -9118,31 +9166,51 @@ installPolyV2Compat(window);
     var filters = '<div class="gt-filters">' +
       '<div class="grp"><span class="lbl">Tri</span>' + chip("data-cp-sort", "note", copyView.sort, "Par note") + chip("data-cp-sort", "time", copyView.sort, "Par heure du match") + '</div>' +
       '<div class="grp"><span class="lbl">Match</span>' + chip("data-cp-when", "all", copyView.when, "Tous les matchs") + chip("data-cp-when", "live", copyView.when, "● En cours") + chip("data-cp-when", "up", copyView.when, "À venir") + chip("data-cp-when", "long", copyView.when, "Long terme (saison, coupe…)") + '</div>' +
+      '<div class="grp"><span class="lbl">Cote</span>' + chip("data-cp-price", "all", copyView.price, "Toutes") + chip("data-cp-price", "90", copyView.price, "≥ 90 ¢") + '</div>' +
       '<div class="grp"><span class="lbl">Sport</span>' + chip("data-cp-sport", "football", copyView.sport, "⚽ Foot") + chip("data-cp-sport", "all", copyView.sport, "Tous") + '</div>' +
       (copyView.trader ? '<div class="grp">' + chip("data-cp-trader", "", "x", "✕ " + copyView.trader) + '</div>' : '') +
       '</div>';
     var missing = names.filter(function (n) { return !tradersData[n]; });
-    var rows = shown.map(function (m) {
+    // One card per market, closed by default (like the Value Trades cards):
+    // the summary carries what decides — match, bet, price, ROI if it wins,
+    // the note, the total stake, who is on it, and anyone of our list on
+    // the other side; a click opens the detail.
+    var cards = shown.slice(0, copyView.limit).map(function (m) {
       var lead = m.sides[0], against = m.sides.slice(1).filter(function (sd) { return sd.entries.length; });
       var roi = lead.cur > 0 ? (1 / lead.cur - 1) * 100 : null;
       var same = m.others[lead.outcomeKey] || [], opp = [];
       Object.keys(m.others).forEach(function (ok) { if (ok !== lead.outcomeKey) m.others[ok].forEach(function (n) { if (opp.indexOf(n) === -1 && same.indexOf(n) === -1) opp.push(n); }); });
-      return '<tr' + (copyView.trader && lead.entries.every(function (e) { return e.trader !== copyView.trader; }) ? ' class="cp-mine-against"' : '') + '>' +
-        '<td class="num">' + copyNoteBadge(m.note) + '</td>' +
-        '<td>' + esc(sportEmojiFor(m.question, m.slug)) + ' <a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.question) + '</a> <span class="dim">→</span> <b>' + esc(lead.name) + '</b>' +
-          '<div class="cp-entries">' + lead.entries.map(copyEntryHtml).join("") + '</div>' +
-          (against.length ? '<div class="cp-against">En face : ' + against.map(function (sd) { return '<b>' + esc(sd.name) + '</b> ' + sd.entries.map(copyEntryHtml).join(""); }).join(" · ") + '</div>' : '') +
-        '</td>' +
-        '<td class="nw">' + bigLiveWhenHtml(m.when) + '</td>' +
-        '<td class="num"><b>' + esc(fmtUSD(Math.round(lead.paid))) + '</b><div class="dim">' + lead.n + ' trader' + (lead.n > 1 ? 's' : '') + '</div></td>' +
-        '<td class="num">' + esc(fmtCents(lead.cur)) + (roi != null ? '<div class="dim">+' + Math.round(roi) + ' % si gagné</div>' : '') + '</td>' +
-        '<td class="cp-others">' + (same.length ? '<span class="pnl-pos" title="' + esc(same.join(", ")) + '">✓ ' + same.length + ' du même côté</span>' : '<span class="dim">—</span>') +
-          (opp.length ? '<div class="pnl-neg" title="' + esc(opp.join(", ")) + '">✗ ' + opp.length + ' en face</div>' : '') +
-        '</td></tr>';
+      var copyOpp = [];
+      against.forEach(function (sd) { sd.entries.forEach(function (e) { if (copyOpp.indexOf(e.trader) === -1) copyOpp.push(e.trader); }); });
+      var allOpp = copyOpp.concat(opp.filter(function (n) { return copyOpp.indexOf(n) === -1; }));
+      var who = lead.entries.map(function (e) { return e.trader; }).concat(same);
+      var event = m.eventTitle && m.eventTitle !== m.question ? m.eventTitle : "";
+      var oppHtml = allOpp.length
+        ? '<span class="cp-opp bad" title="De notre liste, sur un autre camp de ce marché : ' + esc(allOpp.join(", ")) + '">⚠ ' + allOpp.length + ' en face</span>'
+        : '<span class="cp-opp ok">✓ personne en face</span>';
+      var detail = '<div class="cp-detail">' +
+        '<div class="cp-drow"><span class="cp-dl">Copiables sur <b>' + esc(lead.name) + '</b></span><div class="cp-entries">' + lead.entries.map(copyEntryHtml).join("") + '</div></div>' +
+        (same.length ? '<div class="cp-drow"><span class="cp-dl">Autres whales de la liste, même camp</span><div>' + esc(same.join(", ")) + '</div></div>' : '') +
+        against.map(function (sd) { return '<div class="cp-drow bad"><span class="cp-dl">Copiables en face, sur <b>' + esc(sd.name) + '</b></span><div class="cp-entries">' + sd.entries.map(copyEntryHtml).join("") + '</div></div>'; }).join("") +
+        (opp.length ? '<div class="cp-drow bad"><span class="cp-dl">Autres whales de la liste en face</span><div>' + esc(opp.join(", ")) + '</div></div>' : '') +
+        '<div class="cp-drow"><span class="cp-dl">Match</span><div>' + bigLiveWhenHtml(m.when) + ' · <a href="' + esc(m.url) + '" target="_blank" rel="noopener">voir sur Polymarket ↗</a></div></div>' +
+        '</div>';
+      return '<details class="cp-card' + (allOpp.length ? ' has-opp' : '') + '" data-cp-key="' + esc(m.key) + '"' + (copyOpen[m.key] ? ' open' : '') + '>' +
+        '<summary class="cp-sum">' +
+          '<span class="cp-sum-note">' + copyNoteBadge(m.note) + '</span>' +
+          '<span class="cp-sum-main">' +
+            '<span class="cp-sum-ev">' + esc(sportEmojiFor(m.question, m.slug)) + ' ' + esc(event || m.question) + '</span>' +
+            '<span class="cp-sum-bet">' + (event ? esc(m.question) + ' → ' : '→ ') + '<b>' + esc(lead.name) + '</b> <span class="dim">· ' + bigLiveWhenHtml(m.when) + '</span></span>' +
+          '</span>' +
+          '<span class="cp-sum-fig"><small>Cote</small><b>' + esc(fmtCents(lead.cur)) + '</b>' + (roi != null ? '<small class="pnl-pos">ROI +' + (roi < 10 ? roi.toFixed(1).replace(".", ",") : Math.round(roi)) + ' %</small>' : '') + '</span>' +
+          '<span class="cp-sum-fig"><small>Mise totale</small><b>' + esc(fmtUSD(Math.round(lead.paid))) + '</b><small>' + lead.n + ' copiable' + (lead.n > 1 ? 's' : '') + '</small></span>' +
+          '<span class="cp-sum-who" title="' + esc(who.join(", ")) + '"><small>Qui</small>' + esc(who.slice(0, 4).join(", ") + (who.length > 4 ? " +" + (who.length - 4) : "")) + '</span>' +
+          '<span class="cp-sum-opp">' + oppHtml + '</span>' +
+        '</summary>' + detail + '</details>';
     }).join("");
-    var betsBox = '<div class="gt-box"><div class="gt-h">🔴 Leurs paris en cours <small>' + (hasLoadedOnce ? shown.length + ' marché' + (shown.length > 1 ? 's' : '') : 'lecture des positions…') + ' · note = corrélation entre eux, chaque mise pesée par sa note × sa taille par rapport à sa mise habituelle (×0,2 à ×5) ; les camps opposés s\'annulent</small></div>' + filters +
+    var betsBox = '<div class="gt-box"><div class="gt-h">🔴 Leurs paris en cours <small>' + (hasLoadedOnce ? shown.length + ' marché' + (shown.length > 1 ? 's' : '') : 'lecture des positions…') + ' · clique un pari pour le détail · note = corrélation entre eux, chaque mise pesée par sa note × sa taille par rapport à sa mise habituelle (×0,2 à ×5) ; les camps opposés s\'annulent · ROI = gain si le camp gagne, au prix actuel</small></div>' + filters +
       (missing.length && hasLoadedOnce ? '<div class="empty-note" style="padding:0 0 8px;">⚠️ Positions non lues pour ' + esc(missing.join(", ")) + ' : Polymarket ne répond pas depuis ta connexion.</div>' : '') +
-      (shown.length ? '<div class="seb-scroll"><table class="gt-tbl cp-btbl"><thead><tr><th class="num">Note</th><th>Pari · qui · combien (×N = taille vs sa mise habituelle)</th><th>Match</th><th class="num">Misé</th><th class="num">Prix actuel</th><th>Autres whales</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      (shown.length ? '<div class="cp-cards">' + cards + '</div>' + (shown.length > copyView.limit ? '<button type="button" class="al-chip cp-more" data-cp-more="1">Afficher ' + Math.min(60, shown.length - copyView.limit) + ' de plus (' + (shown.length - copyView.limit) + ' restants)</button>' : '')
         : '<div class="empty-note">' + (hasLoadedOnce ? 'Aucun pari en cours avec ces filtres.' : 'Lecture des positions…') + '</div>') +
       '</div>';
     box.innerHTML = betsBox + tradersBox;
@@ -9151,14 +9219,21 @@ installPolyV2Compat(window);
   }
   document.getElementById("copiablesContent").addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest("a")) return;
-    var el = e.target.closest ? e.target.closest("[data-cp-trader], [data-cp-sort], [data-cp-when], [data-cp-sport]") : null;
+    var el = e.target.closest ? e.target.closest("[data-cp-trader], [data-cp-sort], [data-cp-when], [data-cp-sport], [data-cp-price], [data-cp-more]") : null;
     if (!el) return;
+    if (el.hasAttribute("data-cp-more")) { copyView.limit += 60; renderCopiables(); return; }
+    copyView.limit = 60;
     if (el.hasAttribute("data-cp-trader")) { var n = el.getAttribute("data-cp-trader"); copyView.trader = copyView.trader === n ? "" : n; }
     if (el.hasAttribute("data-cp-sort")) copyView.sort = el.getAttribute("data-cp-sort");
     if (el.hasAttribute("data-cp-when")) copyView.when = el.getAttribute("data-cp-when");
     if (el.hasAttribute("data-cp-sport")) copyView.sport = el.getAttribute("data-cp-sport");
+    if (el.hasAttribute("data-cp-price")) copyView.price = el.getAttribute("data-cp-price");
     renderCopiables();
   });
+  document.getElementById("copiablesContent").addEventListener("toggle", function (e) {
+    var k = e.target && e.target.getAttribute && e.target.getAttribute("data-cp-key");
+    if (k) { if (e.target.open) copyOpen[k] = true; else delete copyOpen[k]; }
+  }, true);
   function checkAutoBigTradeResolutions() { fillAutoPreTradeTimes(); return checkAutoStoreResolutions(AUTO_BIGTRADE_STORE, "tab-auto-bigtrade", renderAutoBigTrade); }
   // ---------- 🧪 Test comparatif / ✋ Choix comparateur (on request, 2026-10-18) ----------
   // Two more filtered views over the shared snapshots list, same pattern as

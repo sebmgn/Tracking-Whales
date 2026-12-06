@@ -319,23 +319,24 @@ test("onglets Seb : cashouts et props masqués par défaut, les props seulement 
 });
 
 // ---------- 🎯 Copiables (2026-12-06) ----------
-test("copyAutoRating : note automatique des profils copiables", () => {
-  // courbe 0,9×0,9 = 0,81 ; forme 1 ; facilité 1 (4 h, 100 % avant-match) ; taille 1 (100 k$) ; échantillon 1 (300 matchs)
-  // 0,35×0,81 + 0,2 + 0,2 + 0,15 + 0,1 = 0,9335 → 4 + 5,5×0,9335 = 9,13 → 9 (plafond 9)
-  assert.equal(T.copyAutoRating({ r2: 0.9, dd: 0.1, pnl30d: 1, pnl7d: 1, lead: 240, pre: 1, pnl: 100000, matches: 300 }), 9);
-  // courbe 0,6 → 0,21 ; forme 0,4 (perd sur 30 j) → 0,08 ; facilité 0,4×0,5 = 0,2 → 0,04 ; taille 0,5 → 0,075 ; échantillon 0
-  // 0,405 → 6,23 → 6
-  assert.equal(T.copyAutoRating({ r2: 0.8, dd: 0.25, pnl30d: -1, pnl7d: 5, lead: 5, pre: 0.95, pnl: 10000, matches: 15 }), 6);
-  assert.equal(T.copyAutoRating({ r2: 0, dd: 1, pnl30d: 0, pnl7d: 0, lead: 0, pre: 0, pnl: 0, matches: 0 }), 5); // plancher
-  assert.equal(T.copyAutoRating(null), 7);
-  // chaque nouveau profil a une note calculée, entre 5 et 9
+test("copyAutoRating : note automatique = ROI par pari prudent", () => {
+  // ROI prudent = ROI rapproché de 0 de la moitié de la marge ; note = 5 + 4 × prudent ÷ 10 %, demi-points, 1 à 9,5
+  assert.equal(T.copyAutoRating({ roi: 0.12, roiMargin: 0.04 }), 9);        // prudent +10 % → 9
+  assert.equal(T.copyAutoRating({ roi: 0.012, roiMargin: 0.012 }), 5);      // LeLynxMalynx : +0,6 % → 5,24 → 5
+  assert.equal(T.copyAutoRating({ roi: -0.071, roiMargin: 0.013 }), 2.5);   // −6,45 % → 2,42 → 2,5
+  assert.equal(T.copyAutoRating({ roi: 0.03, roiMargin: 0.119 }), 5);       // marge plus large que le ROI → rien de prouvé
+  assert.equal(T.copyAutoRating({ roi: 0.5, roiMargin: 0 }), 9.5);          // plafond
+  assert.equal(T.copyAutoRating({ roi: -0.5, roiMargin: 0 }), 1);           // plancher
+  assert.equal(T.copyAutoRating({}), 5);                                    // pas encore mesuré
+  assert.equal(T.copyAutoRating(null), 5);
+  // chaque nouveau profil a une note calculée, entre 1 et 9,5
   const news = Object.keys(T.COPY_PROFILES).filter((n) => T.COPY_PROFILES[n].isNew);
   assert.equal(news.length, 7);
   for (const n of news) {
     const t = Array.from(T.TRADERS).filter((x) => x.name === n)[0];
     assert.ok(t, n + " dans TRADERS");
     assert.equal(t.weight, T.copyAutoRating(T.COPY_PROFILES[n]), n);
-    assert.ok(t.weight >= 5 && t.weight <= 9, n);
+    assert.ok(t.weight >= 1 && t.weight <= 9.5, n);
   }
   // les profils déjà suivis sont bien des traders de la plateforme
   for (const n of Object.keys(T.COPY_PROFILES)) assert.ok(Array.from(T.TRADERS).some((x) => x.name === n), n);
