@@ -3109,6 +3109,7 @@
   .cp-unsure { color: var(--text-dim); }
   .cp-cards { display: grid; gap: 8px; }
   .fz-box { border-left: 3px solid var(--gold); }
+  .vt-copy-mark { font-size: 11px; margin-left: 2px; }
   .fz-tbl td { vertical-align: top; }
   .fz-tbl tr.fz-opp td:first-child { box-shadow: inset 3px 0 0 var(--red, #dc2626); }
   .fz-ev { font-weight: 700; }
@@ -3389,6 +3390,7 @@
           <span class="vt-sort-label">Trader</span>
           <select id="vtTraderFilterSelect" class="vt-trader-select">
             <option value="">Tous les traders</option>
+            <option value="__copy">🎯 Les copiables (au moins un)</option>
           </select>
         </div>
         </div>
@@ -6054,7 +6056,7 @@ installPolyV2Compat(window);
       var multHtml = mult ? ' <span class="vt-stake-mult" title="Mise simulée ×' + mult + ' pour ' + esc(e.trader) + ' — pas son montant réel misé, voir sa fiche trader">×' + mult + '</span>' : '';
       return '<div class="vt-trader-row' + (isHighlighted ? ' vt-trader-row-highlighted' : '') + '">' +
         '<span class="vt-row-marker" style="background:' + e.color + '">' + esc(e.initial) + '</span>' +
-        '<span class="vt-trader-row-name' + (isMarginal ? ' vt-trader-row-name-marginal' : '') + '">' + nameTag + weightBadge(WEIGHT_BY_NAME[e.trader]) + '</span>' +
+        '<span class="vt-trader-row-name' + (isMarginal ? ' vt-trader-row-name-marginal' : '') + '">' + nameTag + (COPY_PROFILES[e.trader] ? ' <span class="vt-copy-mark" title="Copiable (onglet 🎯 Copiables)">🎯</span>' : '') + weightBadge(WEIGHT_BY_NAME[e.trader]) + '</span>' +
         '<div class="vt-trader-row-track">' +
           '<div class="vt-trader-row-fill" style="width:' + barPct.toFixed(1) + '%;background:' + e.color + '"></div>' +
         '</div>' +
@@ -14034,7 +14036,13 @@ installPolyV2Compat(window);
       var league = leagueInfoForUnit(u);
       if (!league || league.key !== vtLeagueFilter) return false;
     }
-    if (vtTraderFilter && !unitTraderNameSet(u)[vtTraderFilter]) return false;
+    // « 🎯 Les copiables » (2026-12-06, on request: see the copiables'
+    // correlations with the rest of the list): markets where at least one
+    // COPY_PROFILES trader holds a position above the dust floor.
+    if (vtTraderFilter === "__copy") {
+      var nm = unitTraderNameSet(u);
+      if (!Object.keys(nm).some(function (n) { return COPY_PROFILES[n]; })) return false;
+    } else if (vtTraderFilter && !unitTraderNameSet(u)[vtTraderFilter]) return false;
     return true;
   }
   // Live count riding each sport/timing chip — "how many would show if you
