@@ -22155,7 +22155,8 @@ installPolyV2Compat(window);
     var dim = CS_DIMS.filter(function (d) { return d[0] === CS.dim; })[0] || CS_DIMS[0];
     var groups = {};
     pick.rows.forEach(function (r) { var k = dim[2](r, f); (groups[k] = groups[k] || []).push(r); });
-    var gKeys = Object.keys(groups).sort(function (a, b) { return CS.dim === "month" || CS.dim === "band" ? (a < b ? -1 : 1) : groups[b].length - groups[a].length; });
+    var bandOrder = ["< 30 ¢", "30–50 ¢", "50–65 ¢", "65–80 ¢", "80–92 ¢", "≥ 92 ¢"];
+    var gKeys = Object.keys(groups).sort(function (a, b) { return CS.dim === "band" ? bandOrder.indexOf(a) - bandOrder.indexOf(b) : CS.dim === "month" ? (a < b ? -1 : 1) : groups[b].length - groups[a].length; });
     var breakdown = '<div class="cs-dims"><span class="lbl">Découper par</span>' + CS_DIMS.map(function (d) { return '<button type="button" class="al-chip' + (d[0] === CS.dim ? ' on' : '') + '" data-cs-dim="' + d[0] + '">' + esc(d[1]) + '</button>'; }).join("") + '</div>' +
       '<div class="gt-scroll cs-scroll"><table class="gt-tbl cs-tbl"><thead><tr><th>' + esc(dim[1]) + '</th><th class="num">Paris</th><th class="num">ROI ± marge</th><th class="num">Par jour</th><th class="num">Gagnés</th><th class="num">Prix moyen</th><th class="num">1<sup>re</sup> moitié</th><th class="num">2<sup>de</sup> moitié</th></tr></thead><tbody>' +
       gKeys.map(function (k) {
