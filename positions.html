@@ -3108,6 +3108,17 @@
   .cp-plink { color: var(--text-dim) !important; font-size: 12px; }
   .cp-unsure { color: var(--text-dim); }
   .cp-cards { display: grid; gap: 8px; }
+  .fz-box { border-left: 3px solid var(--gold); }
+  .fz-tbl td { vertical-align: top; }
+  .fz-tbl tr.fz-opp td:first-child { box-shadow: inset 3px 0 0 var(--red, #dc2626); }
+  .fz-ev { font-weight: 700; }
+  .fz-best { font-size: 11px; color: var(--gold); font-weight: 700; white-space: nowrap; }
+  .fz-stats-h { font-size: 12px; color: var(--text-dim, #8c7a5c); margin: 12px 0 6px; }
+  .fz-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .fz-stat { border: 1px solid var(--panel-border); border-radius: 8px; padding: 6px 9px; display: flex; flex-direction: column; gap: 1px; }
+  .fz-stat small { font-size: 11px; color: var(--text-dim, #8c7a5c); }
+  .fz-stat b { font-size: 16px; }
+  .fz-stat span { font-size: 11px; }
   .cp-more { margin-top: 10px; }
   .cp-card { background-image: linear-gradient(180deg, var(--cream-grad-1), var(--cream-grad-2)); border: 1px solid var(--panel-border); border-radius: var(--radius-md); box-shadow: 0 1px 4px rgba(51,43,30,.08); }
   .cp-card.has-opp { box-shadow: inset 3px 0 0 var(--red), 0 1px 4px rgba(51,43,30,.08); }
@@ -4215,6 +4226,15 @@ installPolyV2Compat(window);
     "anse-bundren": { isNew: false, scanned: "2026-12-06", pnl: 3825, pnl30d: -162, pnl7d: -145, r2: 0.824, dd: 0.136, pre: 1, liveSell: 0, exit: 0, matches: 82, matches30d: 24, lead: 113, usual: 27, lastBetDaysAgo: 1, roi: 0.027, roiMargin: 0.2275, roiN: 83, roiW: 0.0097, roi30: 0.0016, roi30Margin: 0.3487, roi30N: 28, hi90Pre: null, hi90PreMargin: null, hi90PreN: 0, hi90Live: null, hi90LiveMargin: null, hi90LiveN: 0, hi90PerDay: 0, roiScanned: "90 j au 2026-12-06" }
   };
   // COPY_PROFILES:END
+  // ⭐ flaznorp (tracked since 09-01; joined to the copiables 2026-12-06 on
+  // request — « c'est l'ancien swisstony », swisstony has no position since
+  // 10-27): in the copiables' correlation and
+  // in his own box at the top of the 🎯 tab. Outside the generated block so
+  // update-copy-profiles.mjs keeps him. ROI fields: node copy-roi.mjs
+  // <address>:Flaznorp (same measure as the others); FLAZNORP_HOLD: node
+  // hold-to-end.mjs <address> Flaznorp (every bet, held to the end vs real).
+  COPY_PROFILES.flaznorp = /*FLAZ_PROFILE*/{"isNew": false, "star": true, "scanned": "2026-12-06", "pnl": 2732880.753100315, "pnl30d": 1073105, "pnl7d": 5607, "r2": null, "dd": null, "lead": null, "usual": 231, "roi": -0.0376, "roiMargin": 0.0082, "roiN": 65385, "roiW": 0.009, "roi30": -0.0371, "roi30Margin": 0.0159, "roi30N": 21281, "hi90Pre": -0.0333, "hi90PreMargin": 0.0037, "hi90PreN": 11159, "hi90Live": -0.0166, "hi90LiveMargin": 0.0051, "hi90LiveN": 7199, "hi90PerDay": 204, "roiScanned": "90 j au 2026-12-06"}/*END*/;
+  var FLAZNORP_HOLD = /*FLAZ_HOLD*/{"firstBet": "2026-08-26", "markets": 234517, "exitedShare": 0.02, "medianStake": 119, "days": 103, "all": {"held": {"n": 234517, "roi": -0.030735455602869645, "margin": 0.004002004551362489, "weighted": 0.005596415732453492, "pnl": 2124518.258179403, "cost": 379621236.11713976, "winRate": 0.5445276888242644}, "real": {"n": 234517, "roi": -0.03098944056407533, "margin": 0.003997749149063974, "weighted": 0.007198967004725283, "pnl": 2732880.753100315, "cost": 379621236.11713976, "winRate": 0.5448688154803276}}, "byWhen": {"avant": {"held": {"n": 87210, "roi": -0.028374246702285187, "margin": 0.006361117850499002, "weighted": 0.009579369769944404, "pnl": 1912928.2748168893, "cost": 199692497.6023753, "winRate": 0.5396858158468065}, "real": {"n": 87210, "roi": -0.028897159055057353, "margin": 0.006354315561423683, "weighted": 0.011802396131538249, "pnl": 2356849.961199485, "cost": 199692497.6023753, "winRate": 0.5401215456943012}}, "live": {"held": {"n": 43730, "roi": -0.02432494097475145, "margin": 0.01072350232115182, "weighted": 0.003909711637618758, "pnl": 176531.2460241572, "cost": 45151986.22977602, "winRate": 0.5939400868968672}, "real": {"n": 43730, "roi": -0.02480077591821921, "margin": 0.010716519959593784, "weighted": 0.004735426340094282, "pnl": 213813.90490005564, "cost": 45151986.22977602, "winRate": 0.5939400868968672}}}, "preFoot": {"held": {"n": 48508, "roi": -0.041321666055064446, "margin": 0.008359346644282622, "weighted": 0.011680556212724805, "pnl": 1641670.7413448133, "cost": 140547308.8307538, "winRate": 0.5167188917291993}, "real": {"n": 48508, "roi": -0.04203759792672146, "margin": 0.008345830001631806, "weighted": 0.01267873807207408, "pnl": 1781962.5154000318, "cost": 140547308.8307538, "winRate": 0.5171930403232456}}, "pre90": {"held": {"n": 21266, "roi": -0.0256, "margin": 0.0032, "weighted": -0.0665, "pnl": -3790659, "cost": 56966706, "winRate": 0.692}, "real": {"n": 21266, "roi": -0.0237, "margin": 0.0032, "weighted": -0.0452, "pnl": -2576513, "cost": 56966706, "winRate": 0.6948}}, "live90": {"held": {"n": 13857, "roi": -0.0143, "margin": 0.0035, "weighted": -0.0063, "pnl": -133926, "cost": 21299748, "winRate": 0.7694}, "real": {"n": 13857, "roi": -0.0143, "margin": 0.0035, "weighted": -0.0047, "pnl": -100806, "cost": 21299748, "winRate": 0.7696}}, "preBig": {"held": {"n": 7776, "roi": 0.024, "margin": 0.01, "weighted": 0.0152, "pnl": 2264797, "cost": 149040722, "winRate": 0.5558}, "real": {"n": 7776, "roi": 0.0215, "margin": 0.0096, "weighted": 0.0186, "pnl": 2764775, "cost": 149040722, "winRate": 0.5617}}, "preBigMid": {"held": {"n": 2135, "roi": 0.1205, "margin": 0.0205, "weighted": 0.151, "pnl": 5450044, "cost": 36092338, "winRate": 0.6567}, "real": {"n": 2135, "roi": 0.1019, "margin": 0.0198, "weighted": 0.128, "pnl": 4618155, "cost": 36092338, "winRate": 0.6548}}, "preBig90": {"held": {"n": 1899, "roi": -0.074, "margin": 0.0093, "weighted": -0.075, "pnl": -3463902, "cost": 46182838, "winRate": 0.4244}, "real": {"n": 1899, "roi": -0.0519, "margin": 0.0089, "weighted": -0.0487, "pnl": -2248799, "cost": 46182838, "winRate": 0.4576}}}/*END*/;
   // The rating of a new copyable profile is set from these figures, not by
   // hand (« autodétermine leur note »). Since 2026-12-06 (user: « ce qui
   // m'intéresse c'est le ROI/paris moyen » — LeLynxMalynx had 9 for 43 k$
@@ -9131,7 +9151,8 @@ installPolyV2Compat(window);
           '<td class="num"><b>' + (countByTrader[n] || 0) + '</b></td></tr>';
       }).join("");
     }
-    var newOnes = names.filter(function (n) { return COPY_PROFILES[n].isNew; }), known = names.filter(function (n) { return !COPY_PROFILES[n].isNew; });
+    var stars = names.filter(function (n) { return COPY_PROFILES[n].star; });
+    var newOnes = names.filter(function (n) { return COPY_PROFILES[n].isNew && !COPY_PROFILES[n].star; }), known = names.filter(function (n) { return !COPY_PROFILES[n].isNew && !COPY_PROFILES[n].star; });
     var head = '<thead><tr><th>Trader</th>' +
       '<th class="num" title="Sa note sur la plateforme (pour les nouveaux : la note ROI)">Note</th>' +
       '<th class="num" title="Note calculée sur son ROI par pari : 5 + 4 × ROI prudent ÷ 10 % (ROI prudent = ROI rapproché de 0 de la moitié de sa marge)">Note ROI</th>' +
@@ -9146,6 +9167,7 @@ installPolyV2Compat(window);
     var scanned = names.length ? COPY_PROFILES[names[0]].scanned : null;
     var tradersBox = '<div class="gt-box"><div class="gt-h">Les traders <small>achètent avant le match et gardent jusqu\'au bout · ROI par pari sur leurs paris de foot terminés (90 jours), ± 2 erreurs-types, gris = pas distinguable de zéro · chiffres du ' + esc(scanned ? scanned.slice(8, 10) + "/" + scanned.slice(5, 7) : "—") + ' · clique une ligne pour ne voir que ses paris</small></div>' +
       '<div class="seb-scroll"><table class="gt-tbl cp-ttbl">' + head + '<tbody>' +
+      (stars.length ? '<tr class="cp-grp"><td colspan="12">⭐ flaznorp, l\'ancien swisstony · ajouté aux copiables le 06/12 · note de la plateforme, note ROI à côté</td></tr>' + traderRows(stars) : '') +
       (newOnes.length ? '<tr class="cp-grp"><td colspan="12">🆕 Ajoutés le 06/12 · note = note ROI, calculée automatiquement</td></tr>' + traderRows(newOnes) : '') +
       (known.length ? '<tr class="cp-grp"><td colspan="12">Déjà sur la plateforme, même profil · note de la plateforme gardée, note ROI à côté</td></tr>' + traderRows(known) : '') +
       '</tbody></table></div></div>';
@@ -9213,11 +9235,89 @@ installPolyV2Compat(window);
       (shown.length ? '<div class="cp-cards">' + cards + '</div>' + (shown.length > copyView.limit ? '<button type="button" class="al-chip cp-more" data-cp-more="1">Afficher ' + Math.min(60, shown.length - copyView.limit) + ' de plus (' + (shown.length - copyView.limit) + ' restants)</button>' : '')
         : '<div class="empty-note">' + (hasLoadedOnce ? 'Aucun pari en cours avec ces filtres.' : 'Lecture des positions…') + '</div>') +
       '</div>';
-    box.innerHTML = betsBox + tradersBox;
+    box.innerHTML = flazBoxHtml() + betsBox + tradersBox;
     var countEl = document.getElementById("copiablesCount");
     if (countEl) countEl.textContent = names.length + " traders · " + all.length + " paris";
   }
+  // ⭐ Flaznorp's own box (on request, 2026-12-06): « une case juste pour
+  // Flaznorp » — his running bets, biggest first, with who of our list is
+  // with him or against him; then his record, every finished bet counted
+  // twice: as he really played it, and as if held to the end (FLAZNORP_HOLD,
+  // from hold-to-end.mjs). LOCAL VIEW ONLY: no order is ever placed.
+  var FLAZ = "flaznorp"; // tracked since 2026-09-01
+  var flazView = { all: false };
+  function flazPct(v) { return v == null ? "—" : (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1).replace(".", ",") + " %"; }
+  function flazStatHtml(label, s, tip) {
+    if (!s || !s.n) return '<div class="fz-stat"><small>' + esc(label) + '</small><b class="dim">—</b></div>';
+    var sure = s.margin != null && Math.abs(s.roi) > s.margin;
+    return '<div class="fz-stat" title="' + esc((tip ? tip + " — " : "") + s.n + " paris · ROI moyen par pari " + flazPct(s.roi) + " ± " + (s.margin != null ? (s.margin * 100).toFixed(1).replace(".", ",") : "—") + " (2 erreurs-types) · sur l'ensemble des mises " + flazPct(s.weighted) + " · " + copyFmtK(s.pnl) + " sur " + copyFmtK(s.cost) + " misés · " + Math.round(s.winRate * 100) + " % gagnés") + '">' +
+      '<small>' + esc(label) + '</small><b class="' + (sure ? (s.roi >= 0 ? 'pnl-pos' : 'pnl-neg') : 'cp-unsure') + '">' + flazPct(s.roi) + '</b>' +
+      '<span class="dim">± ' + (s.margin != null ? (s.margin * 100).toFixed(1).replace(".", ",") : "—") + ' · ' + s.n + ' paris · ' + copyFmtK(s.pnl) + '</span></div>';
+  }
+  function flazBoxHtml() {
+    if (!TRADERS.some(function (t) { return t.name === FLAZ; })) return "";
+    var link = traderProfileUrl(FLAZ), rows = [];
+    (tradersData[FLAZ] || []).forEach(function (p) {
+      if (p.platform !== "polymarket" || isPriceDecided(p.curPrice)) return;
+      var paid = p.shares * p.avgPrice;
+      if (!(paid >= COPY_MIN_REAL_STAKE)) return;
+      var when = bigLiveTiming(p);
+      if (when.st === "over") return;
+      rows.push({ p: p, paid: paid, when: when });
+    });
+    // who of our list is on the same market: same side / another side
+    var idx = {};
+    rows.forEach(function (r) { idx[r.p.marketKey] = { with: [], against: [] }; });
+    TRADERS.forEach(function (t) {
+      if (t.name === FLAZ) return;
+      (tradersData[t.name] || []).forEach(function (q) {
+        var w = idx[q.marketKey];
+        if (!w || !(q.shares * q.avgPrice / (STAKE_MULTIPLIER_BY_NAME[t.name] || 1) >= COPY_MIN_REAL_STAKE)) return;
+        var mine = rows.filter(function (r) { return r.p.marketKey === q.marketKey; });
+        var same = mine.some(function (r) { return r.p.outcomeKey === q.outcomeKey; });
+        var l = same ? w.with : w.against;
+        if (l.indexOf(t.name) === -1) l.push(t.name);
+      });
+    });
+    rows.sort(function (a, b) { return a.when.rank - b.when.rank || b.paid - a.paid; });
+    var total = rows.reduce(function (s, r) { return s + r.paid; }, 0);
+    var shown = flazView.all ? rows : rows.slice(0, 15);
+    var body = shown.map(function (r) {
+      var p = r.p, w = idx[p.marketKey], roi = p.curPrice > 0 ? (1 / p.curPrice - 1) * 100 : null;
+      var ev = p.eventTitle && p.eventTitle !== p.question ? p.eventTitle : "";
+      var nameTag = function (n) { return esc(n) + (COPY_PROFILES[n] ? ' 🎯' : ''); };
+      return '<tr' + (w.against.length ? ' class="fz-opp"' : '') + '>' +
+        '<td><div class="fz-ev">' + esc(sportEmojiFor(p.question, p.slug)) + ' ' + esc(ev || p.question) + '</div><div class="dim">' + (ev ? esc(p.question) + ' → ' : '→ ') + '<b style="color:var(--text)">' + esc(p.outcomeName) + '</b> · ' + bigLiveWhenHtml(r.when) + '</div></td>' +
+        '<td class="num"><b>' + esc(copyFmtK(r.paid)) + '</b>' + (r.when.st !== "live" && r.paid >= 5000 && p.avgPrice >= 0.5 && p.avgPrice < 0.7 ? '<div class="fz-best" title="Son meilleur profil : 5 000 $ ou plus, avant le match, entré entre 50 et 70 ¢ (+12 % par pari gardé jusqu\'au bout)">⭐ son profil gagnant</div>' : '') + '</td>' +
+        '<td class="num">' + esc(fmtCents(p.avgPrice)) + '</td>' +
+        '<td class="num">' + esc(fmtCents(p.curPrice)) + (roi != null ? '<div class="pnl-pos">ROI +' + (roi < 10 ? roi.toFixed(1).replace(".", ",") : Math.round(roi)) + ' %</div>' : '') + '</td>' +
+        '<td>' + (w.with.length ? w.with.map(nameTag).join(", ") : '<span class="dim">—</span>') + '</td>' +
+        '<td>' + (w.against.length ? '<span class="cp-opp bad">⚠ ' + w.against.map(nameTag).join(", ") + '</span>' : '<span class="cp-opp ok">✓ personne</span>') + '</td>' +
+        '<td><a href="' + esc(p.marketUrl) + '" target="_blank" rel="noopener">↗</a></td></tr>';
+    }).join("");
+    var H = FLAZNORP_HOLD, stats = "";
+    if (H) {
+      stats = '<div class="fz-stats-h">Ses paris terminés depuis le ' + esc(H.firstBet.slice(8, 10) + "/" + H.firstBet.slice(5, 7) + "/" + H.firstBet.slice(0, 4)) + ' (' + H.markets.toLocaleString("fr-FR") + ' paris tous sports, ~' + Math.round(H.markets / Math.max(1, H.days)) + ' par jour, mise médiane ' + H.medianStake + ' $) · ROI moyen par pari ± marge · <b>tel qu\'il a joué</b> contre <b>s\'il avait tout gardé jusqu\'au bout</b> · il est sorti avant la fin sur ' + Math.round(H.exitedShare * 100) + ' % des paris · un pari = un marché (s\'il couvre l\'autre camp, les deux comptent)</div>' +
+        '<div class="fz-stats">' +
+          flazStatHtml("Tous · réel", H.all.real, "Ce qu'il a vraiment gagné, ventes comprises") +
+          flazStatHtml("Tous · gardé jusqu'au bout", H.all.held, "Mise × (1 $ si le camp gagne, 0 sinon) − mise, comme si rien n'avait été revendu") +
+          flazStatHtml("Avant le match · gardé", H.byWhen.avant && H.byWhen.avant.held, "Premier achat avant le coup d'envoi, gardé jusqu'au bout") +
+          flazStatHtml("Live · gardé", H.byWhen.live && H.byWhen.live.held, "Premier achat après le coup d'envoi, gardé jusqu'au bout") +
+          flazStatHtml("Avant · sa mise ≥ 5 k$", H.preBig && H.preBig.held, "Ses gros paris (5 000 $ ou plus), pris avant le match, gardés jusqu'au bout") +
+          flazStatHtml("⭐ Avant · ≥ 5 k$ · 50-70 ¢", H.preBigMid && H.preBigMid.held, "Son meilleur profil : gros pari (5 000 $ ou plus), avant le match, entré entre 50 et 70 ¢, gardé jusqu'au bout") +
+          flazStatHtml("≥ 90 ¢ avant · gardé", H.pre90 && H.pre90.held, "Entré à 90 ¢ ou plus avant le match, gardé jusqu'au bout") +
+          flazStatHtml("≥ 90 ¢ live · gardé", H.live90 && H.live90.held, "Entré à 90 ¢ ou plus après le coup d'envoi, gardé jusqu'au bout") +
+        '</div>';
+    }
+    return '<div class="gt-box fz-box"><div class="gt-h">⭐ flaznorp ' + weightBadge(WEIGHT_BY_NAME[FLAZ]) + (link ? ' <a class="cp-plink" href="' + esc(link) + '" target="_blank" rel="noopener" title="Profil Polymarket">↗</a>' : '') +
+      ' <small>l\'ancien swisstony · ' + (tradersData[FLAZ] ? rows.length + ' pari' + (rows.length > 1 ? 's' : '') + ' en cours · ' + esc(copyFmtK(total)) + ' engagés' : 'lecture des positions…') + ' · 🎯 = copiable · ⚠ = quelqu\'un de la liste sur l\'autre camp</small></div>' +
+      (rows.length ? '<div class="seb-scroll"><table class="gt-tbl fz-tbl"><thead><tr><th>Pari</th><th class="num">Sa mise</th><th class="num">Son prix</th><th class="num">Cote actuelle</th><th>Avec lui</th><th>En face</th><th></th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+        (rows.length > 15 ? '<button type="button" class="al-chip cp-more" data-fz-all="1">' + (flazView.all ? 'Voir seulement les 15 premiers' : 'Voir ses ' + rows.length + ' paris') + '</button>' : '')
+        : '<div class="empty-note">' + (tradersData[FLAZ] ? 'Aucun pari en cours.' : 'Lecture des positions…') + '</div>') +
+      stats + '</div>';
+  }
   document.getElementById("copiablesContent").addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("[data-fz-all]")) { flazView.all = !flazView.all; renderCopiables(); return; }
     if (e.target.closest && e.target.closest("a")) return;
     var el = e.target.closest ? e.target.closest("[data-cp-trader], [data-cp-sort], [data-cp-when], [data-cp-sport], [data-cp-price], [data-cp-more]") : null;
     if (!el) return;
