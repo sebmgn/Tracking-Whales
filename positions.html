@@ -21950,6 +21950,8 @@ installPolyV2Compat(window);
   var CS_PREREG = { traders: ["flaznorp", "RN1", "VeryLucky888"], lv: 2, lo: 0.70, hi: 0.85, from: Date.UTC(2026, 11, 7) / 1000 };
   var CS_DEFAULT_F = { tr: "", sp: "", when: "pre", lv: "0", lo: "", hi: "", agr: "", hedge: "", src: "", px: "p" };
   var CS_BANDS = [["", "", "Tous"], ["", "30", "< 30 ¢"], ["30", "50", "30–50"], ["50", "65", "50–65"], ["65", "80", "65–80"], ["70", "85", "70–85"], ["80", "92", "80–92"], ["92", "", "≥ 92 ¢"]];
+  var CS_SPORTS = { "⚽": "Foot", "🏀": "Basket", "🏈": "Foot US", "🎾": "Tennis", "⚾": "Baseball", "🏒": "Hockey", "🎮": "E-sport", "🥊": "Combat", "🏏": "Cricket", "🏉": "Rugby", "⛳": "Golf", "🏎️": "F1", "🏁": "Nascar", "♟️": "Échecs", "🎲": "Autre" };
+  function csSport(e) { return e + " " + (CS_SPORTS[e] || ""); }
   function csDec(x, d) { return Number(x).toLocaleString("fr-FR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function csPct(x, d) { return x == null || !isFinite(x) ? "—" : (x >= 0 ? "+" : "−") + csDec(Math.abs(x * 100), d == null ? 1 : d) + " %"; }
   function csDate(sec, withTime) { var d = new Date(sec * 1000); return withTime ? d.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }); }
@@ -22040,8 +22042,9 @@ installPolyV2Compat(window);
   }
   function csRoiHtml(st, small) {
     if (!st || !st.n) return '<span class="dim">—</span>';
-    var sure = st.margin != null && Math.abs(st.roi) > st.margin;
-    return '<span class="' + (sure ? (st.roi >= 0 ? "pnl-pos" : "pnl-neg") : "cs-unsure") + '" title="' + (sure ? "" : "pas distinguable de zéro") + '">' + csPct(st.roi) + '</span>' +
+    // coloured only from 30 bets and when the margin doesn't reach zero
+    var sure = st.n >= 30 && st.margin != null && Math.abs(st.roi) > st.margin;
+    return '<span class="' + (sure ? (st.roi >= 0 ? "pnl-pos" : "pnl-neg") : "cs-unsure") + '" title="' + (sure ? "" : st.n < 30 ? "moins de 30 paris" : "pas distinguable de zéro") + '">' + csPct(st.roi) + '</span>' +
       (small ? ' <span class="dim">± ' + (st.margin == null ? "—" : csDec(st.margin * 100, 1)) + ' · ' + csDec(st.n) + '</span>' : '');
   }
   function csChip(key, val, label, title) {
@@ -22049,7 +22052,7 @@ installPolyV2Compat(window);
   }
   var CS_DIMS = [
     ["tr", "Trader", function (r) { return r.b.tr; }],
-    ["sp", "Sport", function (r) { return r.b.m.sp; }],
+    ["sp", "Sport", function (r) { return csSport(r.b.m.sp); }],
     ["when", "Avant / live", function (r, f) { return { pre: "avant", live: "live", noko: "sans coup d'envoi" }[csWhen(r.b, r.x, f.px)]; }],
     ["band", "Prix", function (r) { var p = r.p * 100; return p < 30 ? "< 30 ¢" : p < 50 ? "30–50 ¢" : p < 65 ? "50–65 ¢" : p < 80 ? "65–80 ¢" : p < 92 ? "80–92 ¢" : "≥ 92 ¢"; }],
     ["agr", "Accord", function (r) { return r.x.g.length ? (r.x.w.length ? "avec et contre" : "≥ 1 contre") : r.x.w.length ? "≥ 1 avec, personne contre" : "seul"; }],
@@ -22086,7 +22089,8 @@ installPolyV2Compat(window);
       });
       return { rows: out, pending: pend };
     }
-    var tA = preRows("live", "a"), tP = preRows("live", "p"), sA = csStats(tA.rows), sP = csStats(tP.rows), bfR = preRows("bf", "p"), sB = csStats(bfR.rows);
+    var agg = CS.agg && CS.agg.bets === bets ? CS.agg : (CS.agg = { bets: bets, tA: preRows("live", "a"), tP: preRows("live", "p"), bfR: preRows("bf", "p") });
+    var tA = agg.tA, tP = agg.tP, sA = csStats(tA.rows), sP = csStats(tP.rows), bfR = agg.bfR, sB = csStats(bfR.rows);
     var daysTest = Math.max(1, (now - CS_PREREG.from) / 86400);
     var prereg = '<div class="gt-box cs-prereg"><div class="gt-h">📌 Pré-enregistré <small>hypothèse fixée le 06/12/2026 avant de regarder ces données — le seul test honnête ici</small></div>' +
       '<p><b>Paris avant-match ≥ 10 k$ de flaznorp, RN1 et VeryLucky888, pris à 70–85 ¢ au moment où on les voit</b>, gardés jusqu\'au bout, frais compris. Trouvé sur les captures du site (04/10 → 06/12) : <b>+10,3 % ± 8,5</b> sur 114 paris, mais la tranche 70–85 ¢ a été choisie <i>après</i> avoir regardé. Seuls les paris <b>à partir du 07/12</b> le testent.</p>' +
@@ -22096,13 +22100,14 @@ installPolyV2Compat(window);
       '<tr class="dim"><td>Reconstitué sur les 90 jours d\'avant (même période que la découverte : <b>pas un test</b>)</td><td class="num">' + sB.n + '</td><td class="num">' + csRoiHtml(sB) + ' <span class="dim">± ' + (sB.margin == null ? "—" : csDec(sB.margin * 100, 1)) + '</span></td><td class="num">' + (sB.n ? csDec(sB.win * 100) + " %" : "—") + '</td><td class="num">' + (sB.n ? csDec(sB.price * 100, 1) + " ¢" : "—") + '</td><td class="num">' + (CS.bf ? csDec(sB.n / CS.bf.days, 1) : "") + '</td><td></td></tr>' +
       '</tbody></table><div class="dim cs-foot">Pour une marge de ± 5 points il faut environ <b>480 paris</b> terminés (un pari à ~77 ¢ gagne ou perd tout : écart-type ≈ 55 % de la mise) — à ~2 par jour, compter plusieurs mois. Tant que la marge dépasse l\'écart à zéro, ce n\'est pas démontré.</div></div>';
     // ---- counts per trader and per day ----
-    var span = csSpanDays({ src: "" }) || 1, byT = {};
+    var span = csSpanDays({ src: "" }) || 1, byT = agg.byT;
+    if (!byT) { byT = agg.byT = {};
     (meta.traders || []).forEach(function (n) { byT[n] = { n: 0, n5: 0, n10: 0, live: 0, pre: 0, ko: 0 }; });
     bets.forEach(function (b) {
       var t = byT[b.tr] || (byT[b.tr] = { n: 0, n5: 0, n10: 0, live: 0, pre: 0, ko: 0 });
       t.n++; if (b.x[1]) t.n5++; if (b.x[2]) t.n10++; if (b.src === "live") t.live++;
       if (b.m.ko) { t.ko++; if (csWhen(b, b.x[0], "p") === "pre") t.pre++; }
-    });
+    }); }
     var usual = Object.assign({}, (CS.bf && CS.bf.usual) || {}, meta.usual || {});
     var names = Object.keys(byT).sort(function (a, b) { return byT[b].n - byT[a].n || (a < b ? -1 : 1); });
     var perTrader = '<div class="gt-box"><div class="gt-h">Par trader <small>paris ayant franchi chaque seuil · clique un nom pour le filtrer</small></div><div class="gt-scroll cs-scroll"><table class="gt-tbl cs-tbl"><thead><tr><th>Trader</th><th class="num">≥ 1 k$</th><th class="num">≥ 5 k$</th><th class="num">≥ 10 k$</th><th class="num">Par jour</th><th class="num" title="Enregistrés en direct depuis le début du recensement">En direct</th><th class="num" title="Part des paris de match (coup d\'envoi connu) franchis 10 min avant le coup d\'envoi ou plus tôt">Avant-match</th><th class="num" title="Sa mise médiane par marché sur les 90 jours d\'avant (tous ses paris, petits compris)">Mise habituelle</th></tr></thead><tbody>' +
@@ -22110,8 +22115,8 @@ installPolyV2Compat(window);
         var t = byT[n];
         return '<tr' + (f.tr === n ? ' class="cs-on"' : '') + '><td><button type="button" class="cs-link" data-cs-k="tr" data-cs-v="' + esc(f.tr === n ? "" : n) + '">' + esc(n) + '</button></td><td class="num">' + csDec(t.n) + '</td><td class="num">' + csDec(t.n5) + '</td><td class="num">' + csDec(t.n10) + '</td><td class="num">' + csDec(t.n / span, 1) + '</td><td class="num">' + csDec(t.live) + '</td><td class="num">' + (t.ko ? csDec(t.pre / t.ko * 100) + " %" : "—") + '</td><td class="num">' + (usual[n] ? csDec(usual[n]) + " $" : "—") + '</td></tr>';
       }).join("") + '</tbody></table></div></div>';
-    var byD = {};
-    bets.forEach(function (b) { var d = new Date(b.x[0].t * 1000).toISOString().slice(0, 10), o = byD[d] || (byD[d] = { n: 0, n10: 0, live: 0, open: 0 }); o.n++; if (b.x[2]) o.n10++; if (b.src === "live") o.live++; if (b.res == null) o.open++; });
+    var byD = agg.byD;
+    if (!byD) byD = agg.byD = {}, bets.forEach(function (b) { var d = new Date(b.x[0].t * 1000).toISOString().slice(0, 10), o = byD[d] || (byD[d] = { n: 0, n10: 0, live: 0, open: 0 }); o.n++; if (b.x[2]) o.n10++; if (b.src === "live") o.live++; if (b.res == null) o.open++; });
     var dKeys = Object.keys(byD).sort(), maxD = dKeys.reduce(function (m, d) { return Math.max(m, byD[d].n); }, 1);
     var perDay = '<div class="gt-box"><div class="gt-h">Par jour <small>paris ayant franchi 1 k$ ce jour-là (UTC) · bleu = reconstitué, vert = en direct · survole une barre</small></div><div class="cs-bars">' +
       dKeys.map(function (d) {
@@ -22119,12 +22124,12 @@ installPolyV2Compat(window);
         return '<span class="cs-bar' + (o.live ? ' live' : '') + '" style="height:' + Math.max(2, Math.round(o.n / maxD * 90)) + 'px" title="' + esc(d.slice(8, 10) + "/" + d.slice(5, 7) + " : " + csDec(o.n) + " paris ≥ 1 k$, dont " + csDec(o.n10) + " ≥ 10 k$" + (o.open ? " · " + o.open + " sans résultat" : "") + (o.live ? " · en direct" : "")) + '"></span>';
       }).join("") + '</div><div class="dim cs-foot">' + (dKeys.length ? esc(dKeys[0].slice(8, 10) + "/" + dKeys[0].slice(5, 7)) + ' → ' + esc(dKeys[dKeys.length - 1].slice(8, 10) + "/" + dKeys[dKeys.length - 1].slice(5, 7)) + ' · en moyenne ' + csDec(bets.length / Math.max(1, dKeys.length)) + ' paris par jour' : '') + '</div></div>';
     // ---- explorer ----
-    var sports = {};
-    bets.forEach(function (b) { sports[b.m.sp] = (sports[b.m.sp] || 0) + 1; });
+    var sports = agg.sports;
+    if (!sports) sports = agg.sports = {}, bets.forEach(function (b) { sports[b.m.sp] = (sports[b.m.sp] || 0) + 1; });
     var spList = Object.keys(sports).sort(function (a, b) { return sports[b] - sports[a]; });
     var filters = '<div class="gt-filters cs-filters">' +
       '<span class="grp"><span class="lbl">Trader</span><select class="cs-sel" data-cs-sel="tr"><option value="">Tous</option>' + names.map(function (n) { return '<option value="' + esc(n) + '"' + (f.tr === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join("") + '</select></span>' +
-      '<span class="grp"><span class="lbl">Sport</span>' + csChip("sp", "", "Tous") + spList.map(function (s) { return csChip("sp", s, s, csDec(sports[s]) + " paris"); }).join("") + '</span>' +
+      '<span class="grp"><span class="lbl">Sport</span>' + csChip("sp", "", "Tous") + spList.map(function (s) { return csChip("sp", s, csSport(s), csDec(sports[s]) + " paris"); }).join("") + '</span>' +
       '<span class="grp"><span class="lbl">Seuil franchi</span>' + CS_LV.map(function (l, i) { return csChip("lv", String(i), l); }).join("") + '</span>' +
       '<span class="grp"><span class="lbl">Moment</span>' + csChip("when", "", "Tous") + csChip("when", "pre", "Avant-match", "Ton entrée (10 min après le franchissement) avant le coup d'envoi") + csChip("when", "live", "Live") + csChip("when", "noko", "Hors match", "Pas de coup d'envoi : politique, crypto, futures…") + '</span>' +
       '<span class="grp"><span class="lbl">Ton prix</span>' + CS_BANDS.map(function (b) { var on = String(f.lo) === b[0] && String(f.hi) === b[1]; return '<button type="button" class="al-chip' + (on ? ' on' : '') + '" data-cs-band="' + b[0] + '|' + b[1] + '">' + esc(b[2]) + '</button>'; }).join("") +
