@@ -2616,6 +2616,11 @@
   .seb-props-selbar b { color: #14b8a6; }
   .seb-props-selbar .seb-btn { margin-left: 8px; padding: 2px 9px; font-size: 11.5px; }
   .seb-pv-nav { margin: 10px 0 8px; }
+  .seb-props-mode { margin: 4px 0 10px; }
+  .seb-props-mode button { font-size: 13.5px; font-weight: 700; padding: 7px 14px; }
+  .seb-props-bilan { margin: 8px 0 4px; }
+  .seb-props-bilan .n { min-height: 0; font-weight: 700; }
+  .seb-props-bilan .r { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .seb-pv-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; margin: 2px 0 8px; align-items: center; }
   .seb-pv-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .seb-pv-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
@@ -20699,6 +20704,7 @@ installPolyV2Compat(window);
         sebSeg("Origine", "data-seb-origin", [["all", "Tous"], ["site", "📌 Snapshot du site"], ["other", "Hors site"]], sebState.origin)) +
         sebSeg("Mise", "data-seb-stake", [["real", "Réelle"], ["flat", "1 000 $ avec cashout"], ["hold", "1 000 $ sans cashout"]], sebState.stakeMode) +
         (propsList.length ? '<button type="button" class="seb-btn seb-props-btn' + (sebState.propsOpen ? ' active' : '') + '" data-seb-props="1" title="Tes paris long terme (saison, classement, relégation…)">⏳ Props · ' + propsOpenN + ' en cours' + (sebState.propsOpen ? ' ▴' : ' ▾') + '</button>' : '') +
+        (propsList.length > propsOpenN ? '<button type="button" class="seb-btn seb-props-btn' + (sebState.propsOpen && sebState.propsShowDone ? ' active' : '') + '" data-seb-props-fin="1" title="Tes props déjà réglés : la liste, le gain et le ROI">✅ Props terminés · ' + (propsList.length - propsOpenN) + '</button>' : '') +
         noLetterBtn +
       '</div>' +
       (sebState.noLetter ? '<div class="empty-note" style="padding:0 4px 8px;">Seulement les ' + noLetterAll + ' paris qui n\'avaient pas de lettre au clic (graphiques et cartes compris). Une carte notée reste affichée pour que tu puisses mettre l\'ampleur ; reclique sur le bouton pour tout revoir.</div>' : '');
@@ -20831,14 +20837,32 @@ installPolyV2Compat(window);
       var ifWinRoi = stake ? ifWin / stake * 100 : 0;
       var doneSt = sebStats(doneS);
       var sign = function (v) { return v >= 0 ? "pnl-pos" : "pnl-neg"; };
+      // Bilan (on request, 2026-12-06): what the finished props already
+      // made, next to what the running ones would add, and the two together.
+      // ROI = total gain ÷ total stake, each prop weighing its stake.
+      var bilanCard = function (label, tip, n, pnl, st, sub) {
+        return '<div title="' + esc(tip) + '"><span class="n">' + label + '</span>' +
+          (n ? '<b class="' + sign(pnl) + '">' + sebEur(pnl, true) + '</b><span class="r ' + sign(pnl) + '">ROI ' + sebPct(st ? pnl / st * 100 : 0) + '</span><span class="s">sur ' + sebEur(st) + ' misés · ' + n + ' prop' + (n > 1 ? 's' : '') + (sub ? ' · ' + sub : '') + '</span>'
+             : '<b>—</b><span class="s">aucun prop' + (selN ? ' dans ta sélection' : '') + '</span>') + '</div>';
+      };
+      var doneWins = doneS.filter(function (b) { return b.pnl > 0; }).length;
+      var bilan = '<div class="seb-pv-scen seb-props-bilan">' +
+        bilanCard('✅ Déjà fait · props terminés', 'Gain réel des props déjà réglés, et ROI = gain total ÷ mise totale', doneSt.n, doneSt.pnl, doneSt.stake, doneWins + ' gagné' + (doneWins > 1 ? 's' : '') + ' sur ' + doneSt.n) +
+        bilanCard('⏳ En cours · si tout gagne', 'Ce que les props en cours ajouteraient s\'ils étaient tous gagnés, au prix d\'entrée', openS.length, ifWin, stake, 'au prix actuel ' + sebEur(latent, true)) +
+        bilanCard('Σ Total · déjà fait + en cours si tout gagne', 'Les props terminés plus les props en cours s\'ils sont tous gagnés', doneSt.n + openS.length, doneSt.pnl + ifWin, doneSt.stake + stake, 'au prix actuel ' + sebEur(doneSt.pnl + latent, true)) +
+      '</div>';
+      var showDone = !!sebState.propsShowDone && done.length > 0;
+      var mode = '<div class="seb-seg seb-props-mode">' +
+        '<button type="button" data-seb-props-done="0"' + (showDone ? '' : ' class="active"') + '>⏳ En cours · ' + open.length + '</button>' +
+        '<button type="button" data-seb-props-done="1"' + (showDone ? ' class="active"' : '') + (done.length ? '' : ' disabled') + '>✅ Terminés · ' + done.length + '</button></div>';
       var tiles = '<div class="seb-props-tiles' + (selN ? ' seb-props-sel-on' : '') + '">' +
         '<div><span>En cours</span><b>' + openS.length + (selN ? ' <small>sur ' + open.length + '</small>' : '') + '</b></div>' +
         '<div><span>Misé</span><b>' + sebEur(stake) + '</b></div>' +
         '<div title="Gain net si tous ces props sont gagnés, au prix d\'entrée"><span>Si tout gagne · bénéfice</span><b class="pnl-pos">' + (stake ? sebPct(ifWinRoi) : '—') + ' <small>' + sebEur(ifWin, true) + '</small></b></div>' +
         '<div title="Ce que tu récupères en tout si tous ces props sont gagnés : la mise + le bénéfice"><span>Si tout gagne · retour total</span><b>' + sebEur(stake + ifWin) + '</b></div>' +
         '<div title="Gain ou perte si tu revendais tout au prix actuel"><span>Valeur latente</span><b class="' + sign(latent) + '">' + (stake ? sebPct(latent / stake * 100) : '—') + ' <small>' + sebEur(latent, true) + '</small></b></div>' +
-        (done.length ? '<div title="Props déjà réglés : ROI sur leur mise totale, puis le gain"><span>Props terminés · ' + doneS.length + (selN ? ' sur ' + done.length : '') + '</span><b class="' + (doneSt.n ? sign(doneSt.pnl) : '') + '">' + (doneSt.n ? sebPct(doneSt.roi) + ' <small>' + sebEur(doneSt.pnl, true) + ' sur ' + sebEur(doneSt.stake) + '</small>' : '—') + '</b></div>' : '') +
       '</div>' +
+      bilan +
       '<div class="seb-props-selbar">' + (selN
         ? '<b>' + selN + ' prop' + (selN > 1 ? 's' : '') + ' sélectionné' + (selN > 1 ? 's' : '') + '</b> — les chiffres ci-dessus ne comptent que ' + (selN > 1 ? 'ceux-là' : 'celui-là') + '. <button type="button" class="seb-btn" data-seb-prop-clear="1">✕ Tout désélectionner</button>'
         : 'Coche des props (clique une ligne ou une bulle) : les chiffres ci-dessus se recalculent sur ta sélection.') + '</div>';
@@ -20962,9 +20986,10 @@ installPolyV2Compat(window);
           : '<div class="empty-note">Aucun prop en cours dans ta sélection.</div>';
       } else body = tl + '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl"><thead>' + head + '</thead><tbody>' + open.map(row).join("") + '</tbody></table></div>';
       return '<div class="chart-box seb-box seb-props">' +
-        '<div class="tier-wr-title">⏳ Props — paris long terme</div>' + tiles + nav + body +
-        (done.length ? '<div class="seb-more-row"><button type="button" class="seb-btn seb-more" data-seb-props-done="1">' + (sebState.propsShowDone ? '▴ Masquer les props terminés' : '▸ Voir les ' + done.length + ' props terminés') + '</button></div>' +
-          (sebState.propsShowDone ? '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl"><tbody>' + done.map(row).join("") + '</tbody></table></div>' : '') : '') +
+        '<div class="tier-wr-title">⏳ Props — paris long terme</div>' + mode + tiles +
+        (showDone
+          ? '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl"><thead><tr><th></th><th>Réglé le</th><th>Pari</th><th>Misé</th><th>Prix d\'entrée</th><th colspan="2">Résultat</th></tr></thead><tbody>' + done.map(row).join("") + '</tbody></table></div>'
+          : nav + body) +
         '<div class="seb-dim" style="font-size:11px;margin-top:6px;">« Si gagné » = gain net si le pari est gagné à la résolution, au prix d\'entrée ; « valeur latente » = gain ou perte si tu revendais au prix actuel. Montants en euros, ' + esc(rateNote) + ' — le montant en $ au survol.</div>' +
       '</div>';
     }
@@ -21010,7 +21035,7 @@ installPolyV2Compat(window);
       }
       var betRow = e.target.closest(".seb-list tr[data-seb-key]");
       if (betRow && !e.target.closest("a")) { sebJumpToCard(betRow.getAttribute("data-seb-key")); return; }
-      var el = e.target.closest("[data-seb-reload], [data-seb-period], [data-seb-sport], [data-seb-origin], [data-seb-more], [data-seb-sort], [data-seb-stake], [data-seb-showdone], [data-seb-props], [data-seb-props-done], [data-seb-matrix], [data-seb-noletter]");
+      var el = e.target.closest("[data-seb-reload], [data-seb-period], [data-seb-sport], [data-seb-origin], [data-seb-more], [data-seb-sort], [data-seb-stake], [data-seb-showdone], [data-seb-props], [data-seb-props-fin], [data-seb-props-done], [data-seb-matrix], [data-seb-noletter]");
       if (!el) return;
       if (el.hasAttribute("data-seb-noletter")) {
         if (sebState.noLetter) { sebState.noLetter = null; sebState.showDone = !!sebState.prevShowDone; }
@@ -21023,8 +21048,9 @@ installPolyV2Compat(window);
         renderSeb();
         return;
       }
-      if (el.hasAttribute("data-seb-props")) { sebState.propsOpen = !sebState.propsOpen; renderSeb(); return; }
-      if (el.hasAttribute("data-seb-props-done")) { sebState.propsShowDone = !sebState.propsShowDone; renderSeb(); return; }
+      if (el.hasAttribute("data-seb-props")) { sebState.propsOpen = !sebState.propsOpen; if (sebState.propsOpen) sebState.propsShowDone = false; renderSeb(); return; }
+      if (el.hasAttribute("data-seb-props-fin")) { var finOn = sebState.propsOpen && sebState.propsShowDone; sebState.propsOpen = !finOn; sebState.propsShowDone = !finOn; renderSeb(); return; }
+      if (el.hasAttribute("data-seb-props-done")) { sebState.propsShowDone = el.getAttribute("data-seb-props-done") === "1"; renderSeb(); return; }
       if (el.hasAttribute("data-seb-matrix")) { sebState.matrixOpen = !sebState.matrixOpen; renderOtherStats(SEB_STORE.load(), SEB_STORE); return; }
       if (el.hasAttribute("data-seb-showdone")) { sebState.showDone = !sebState.showDone; sebState.limit = 40; renderSeb(); return; }
       if (el.hasAttribute("data-seb-stake")) { sebState.stakeMode = el.getAttribute("data-seb-stake"); renderSeb(); return; }
