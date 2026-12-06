@@ -8951,7 +8951,8 @@ installPolyV2Compat(window);
   // live positions as every other tab (tradersData, refreshed every cycle).
   // Bets are grouped by market; each side gets a « corrélation » note where
   // the SIZE of each position weighs heavily: a trader's vote = his rating
-  // factor × his stake against his own usual stake (×0,2 to ×5) — three
+  // factor × his stake against his own usual stake (×0,2 to ×5; usual =
+  // median of his running bets, see copyUsualStake) — three
   // times his usual bet counts three times as much. Opposite camps cancel
   // out. Real stakes are shown (the stakeMultiplier is taken back out).
   // Other tracked whales on the same market are shown next to it, not
@@ -8969,33 +8970,50 @@ installPolyV2Compat(window);
   // Rating 8 → ×1, 9 → ×1,25, 6 → ×0,5 (never under ×0,25).
   function copyVoteWeight(rating, conviction) { return Math.max(0.25, ((rating || 7) - 4) / 4) * conviction; }
   // sides: [{ w: summed votes, n: traders }], any order. Note of the
-  // strongest side: 1 + 9 × (1 − e^(−net / 2)), net = its votes minus every
-  // other side's — one 8-rated trader at his usual stake ≈ 4,2, two ≈ 6,7,
-  // one at ×3 his usual ≈ 7,3 (a lone trader is held to 90 % of the curve).
+  // strongest side: 1 + 9 × (1 − e^(−net / 4)), net = its votes minus every
+  // other side's — one 8-rated trader at his usual stake ≈ 2,8, two ≈ 4,5,
+  // one at ×3 his usual ≈ 5,3, two at ×5 ≈ 9,3 (a lone trader is held to
+  // 90 % of the curve).
   function copyCorrelationNote(sides) {
     if (!sides || !sides.length) return { note: 1, lead: -1 };
     var lead = 0, total = 0;
     sides.forEach(function (s, i) { total += s.w; if (s.w > sides[lead].w) lead = i; });
     var net = sides[lead].w - (total - sides[lead].w);
     if (net <= 0) return { note: 1, lead: lead };
-    var note = 1 + 9 * (1 - Math.exp(-net / 2)) * (sides[lead].n >= 2 ? 1 : 0.9);
+    var note = 1 + 9 * (1 - Math.exp(-net / 4)) * (sides[lead].n >= 2 ? 1 : 0.9);
     return { note: Math.round(note * 10) / 10, lead: lead };
   }
+  // His usual stake = the median real stake of his match bets running now
+  // (season-long bets — a cup winner, a top scorer — are left out of it and
+  // shown under their own « Long terme » filter)
+  // (recomputed each refresh, so it follows how he bets today); the scan's
+  // average per market only when he has fewer than 5 bets running.
+  var copyUsualLive = {};
+  function copyUsualStake(name) { return copyUsualLive[name] || (COPY_PROFILES[name] && COPY_PROFILES[name].usual) || 0; }
   function copyMarkets() {
-    var names = copyTraderNames(), byKey = {};
+    var names = copyTraderNames(), byKey = {}, kept = {};
     names.forEach(function (name) {
-      var prof = COPY_PROFILES[name], mult = STAKE_MULTIPLIER_BY_NAME[name] || 1;
+      var prof = COPY_PROFILES[name], mult = STAKE_MULTIPLIER_BY_NAME[name] || 1, stakes = [];
+      kept[name] = [];
       (tradersData[name] || []).forEach(function (p) {
         if (p.platform !== "polymarket" || isPriceDecided(p.curPrice)) return;
         var real = p.shares * p.avgPrice / mult;
         if (!(real >= Math.min(COPY_MIN_REAL_STAKE, (prof.usual || 0) / 2))) return; // tiny-stake traders keep their usual bets
         var when = bigLiveTiming(p);
         if (when.st === "over") return;
+        if (when.st !== "long") stakes.push(real); // his usual stake: match bets only
+        kept[name].push({ p: p, real: real, when: when });
+      });
+      copyUsualLive[name] = stakes.length >= 5 ? median(stakes) : null;
+    });
+    names.forEach(function (name) {
+      kept[name].forEach(function (k) {
+        var p = k.p, real = k.real, when = k.when;
         var m = byKey[p.marketKey];
         if (!m) m = byKey[p.marketKey] = { key: p.marketKey, question: p.question, slug: p.slug, url: p.marketUrl, when: when, sides: {} };
         var sd = m.sides[p.outcomeKey];
         if (!sd) sd = m.sides[p.outcomeKey] = { outcomeKey: p.outcomeKey, name: p.outcomeName, cur: p.curPrice, entries: [], w: 0, n: 0, paid: 0 };
-        var conv = copyConviction(real, prof.usual), rating = WEIGHT_BY_NAME[name];
+        var conv = copyConviction(real, copyUsualStake(name)), rating = WEIGHT_BY_NAME[name];
         sd.entries.push({ trader: name, real: real, avg: p.avgPrice, conv: conv, rating: rating, w: copyVoteWeight(rating, conv), lastAt: p.lastAt });
         sd.cur = p.curPrice;
       });
@@ -9043,7 +9061,7 @@ installPolyV2Compat(window);
   }
   function copyEntryHtml(e) {
     var link = traderProfileUrl(e.trader);
-    return '<span class="cp-entry" title="' + esc(e.trader + " : " + fmtUSD(Math.round(e.real)) + " misés à " + fmtCents(e.avg) + " — " + e.conv.toFixed(1).replace(".", ",") + "× sa mise habituelle (" + fmtUSD(Math.round(COPY_PROFILES[e.trader].usual || 0)) + ")") + '">' +
+    return '<span class="cp-entry" title="' + esc(e.trader + " : " + fmtUSD(Math.round(e.real)) + " misés à " + fmtCents(e.avg) + " — " + e.conv.toFixed(1).replace(".", ",") + "× sa mise habituelle (" + fmtUSD(Math.round(copyUsualStake(e.trader))) + ")") + '">' +
       (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(e.trader) + '</a>' : esc(e.trader)) + ' ' + weightBadge(e.rating) +
       ' <b>' + esc(fmtUSD(Math.round(e.real))) + '</b> <span class="dim">à ' + esc(fmtCents(e.avg)) + '</span>' +
       ' <span class="cp-conv' + (e.conv >= 2 ? ' hi' : e.conv < 0.6 ? ' lo' : '') + '">×' + e.conv.toFixed(1).replace(".", ",") + '</span></span>';
@@ -9066,28 +9084,28 @@ installPolyV2Compat(window);
         var p = COPY_PROFILES[n], on = copyView.trader === n, link = traderProfileUrl(n);
         function signed(v) { return '<span class="' + (v >= 0 ? 'pnl-pos' : 'pnl-neg') + '">' + (v >= 0 ? '+' : '−') + esc(copyFmtK(Math.abs(v))) + '</span>'; }
         return '<tr class="cp-trow' + (on ? ' on' : '') + '" data-cp-trader="' + esc(n) + '" title="Cliquer : voir seulement ses paris">' +
-          '<td class="nw"><b>' + esc(n) + '</b>' + (link ? ' <a class="cp-plink" href="' + esc(link) + '" target="_blank" rel="noopener" title="Profil Polymarket">↗</a>' : '') + '</td>' +
+          '<td class="nw" title="' + esc((p.matches30d != null ? p.matches30d + ' matchs foot sur 30 jours' : '') + (p.lastBetDaysAgo != null ? ' · dernier pari il y a ' + String(p.lastBetDaysAgo).replace('.', ',') + ' j (au scan)' : '')) + '"><b>' + esc(n) + '</b>' + (link ? ' <a class="cp-plink" href="' + esc(link) + '" target="_blank" rel="noopener" title="Profil Polymarket">↗</a>' : '') + '</td>' +
           '<td class="num">' + weightBadge(WEIGHT_BY_NAME[n]) + '</td>' +
           '<td class="num">' + signed(p.pnl) + '</td><td class="num">' + signed(p.pnl30d) + '</td><td class="num">' + signed(p.pnl7d) + '</td>' +
           '<td class="num">' + (p.r2 != null ? p.r2.toFixed(2).replace(".", ",") : "—") + ' <span class="dim">· ' + (p.dd != null ? Math.round(p.dd * 100) + ' %' : '—') + '</span></td>' +
           '<td class="num">' + esc(copyLeadLabel(p.lead)) + '</td>' +
           '<td class="num">' + (p.pre != null ? Math.round(p.pre * 100) + ' %' : '—') + '</td>' +
-          '<td class="num">' + esc(copyFmtK(p.usual)) + (STAKE_MULTIPLIER_BY_NAME[n] ? ' <span class="dim">×' + STAKE_MULTIPLIER_BY_NAME[n] + '</span>' : '') + '</td>' +
-          '<td class="num">' + (p.matches30d != null ? p.matches30d : '—') + '</td>' +
+          '<td class="num" title="Médiane de ses mises en cours' + (copyUsualLive[n] ? '' : ' (moins de 5 paris en cours : moyenne par marché du scan)') + ' · moyenne par marché sur 90 jours : ' + esc(copyFmtK(p.usual)) + (STAKE_MULTIPLIER_BY_NAME[n] ? ' · multiplicateur de mise sur la plateforme ×' + STAKE_MULTIPLIER_BY_NAME[n] : '') + '">' + esc(copyFmtK(copyUsualStake(n))) + '</td>' +
           '<td class="num"><b>' + (countByTrader[n] || 0) + '</b></td></tr>';
       }).join("");
     }
     var newOnes = names.filter(function (n) { return COPY_PROFILES[n].isNew; }), known = names.filter(function (n) { return !COPY_PROFILES[n].isNew; });
-    var head = '<thead><tr><th>Trader</th><th class="num" title="Note sur la plateforme ; pour les nouveaux, calculée automatiquement depuis leurs chiffres">Note</th><th class="num">PnL total</th><th class="num">30 j</th><th class="num">7 j</th><th class="num" title="Linéarité de la courbe (R²) · pire creux depuis un sommet">Courbe · creux</th><th class="num" title="Délai médian entre sa dernière mise et le coup d\'envoi">Temps pour copier</th><th class="num" title="Part des mises placées avant le coup d\'envoi">Avant-match</th><th class="num" title="Sa vraie mise moyenne par marché (×N = multiplicateur de mise sur la plateforme)">Mise habituelle</th><th class="num">Matchs 30 j</th><th class="num">En cours</th></tr></thead>';
+    var head = '<thead><tr><th>Trader</th><th class="num" title="Note sur la plateforme ; pour les nouveaux, calculée automatiquement depuis leurs chiffres">Note</th><th class="num">PnL total</th><th class="num">30 j</th><th class="num">7 j</th><th class="num" title="Linéarité de la courbe (R²) · pire creux depuis un sommet">R² · creux</th><th class="num" title="Temps pour copier : délai médian entre sa dernière mise et le coup d\'envoi">Délai</th><th class="num" title="Part des mises placées avant le coup d\'envoi">Avant-match</th><th class="num" title="Sa vraie mise médiane sur ses paris en cours (sert à mesurer la taille de chaque mise : ×2 = deux fois sa mise habituelle)">Mise habituelle</th><th class="num">En cours</th></tr></thead>';
     var scanned = names.length ? COPY_PROFILES[names[0]].scanned : null;
     var tradersBox = '<div class="gt-box"><div class="gt-h">Les traders <small>rentables, courbe linéaire, misent avant le match et gardent jusqu\'au bout · chiffres du ' + esc(scanned ? scanned.slice(8, 10) + "/" + scanned.slice(5, 7) : "—") + ' · clique une ligne pour ne voir que ses paris</small></div>' +
       '<div class="seb-scroll"><table class="gt-tbl cp-ttbl">' + head + '<tbody>' +
-      (newOnes.length ? '<tr class="cp-grp"><td colspan="11">🆕 Ajoutés le 06/12 · note calculée automatiquement</td></tr>' + traderRows(newOnes) : '') +
-      (known.length ? '<tr class="cp-grp"><td colspan="11">Déjà sur la plateforme, même profil</td></tr>' + traderRows(known) : '') +
+      (newOnes.length ? '<tr class="cp-grp"><td colspan="10">🆕 Ajoutés le 06/12 · note calculée automatiquement</td></tr>' + traderRows(newOnes) : '') +
+      (known.length ? '<tr class="cp-grp"><td colspan="10">Déjà sur la plateforme, même profil</td></tr>' + traderRows(known) : '') +
       '</tbody></table></div></div>';
 
     var shown = all.filter(function (m) {
       if (copyView.sport === "football" && !m.football) return false;
+      if (copyView.when === "long" ? m.when.st !== "long" : m.when.st === "long") return false;
       if (copyView.when === "live" && m.when.st !== "live") return false;
       if (copyView.when === "up" && m.when.st === "live") return false;
       if (copyView.trader && !m.sides.some(function (sd) { return sd.entries.some(function (e) { return e.trader === copyView.trader; }); })) return false;
@@ -9099,7 +9117,7 @@ installPolyV2Compat(window);
     function chip(attr, val, cur, label) { return '<button type="button" class="al-chip' + (cur === val ? ' on' : '') + '" ' + attr + '="' + esc(val) + '">' + esc(label) + '</button>'; }
     var filters = '<div class="gt-filters">' +
       '<div class="grp"><span class="lbl">Tri</span>' + chip("data-cp-sort", "note", copyView.sort, "Par note") + chip("data-cp-sort", "time", copyView.sort, "Par heure du match") + '</div>' +
-      '<div class="grp"><span class="lbl">Match</span>' + chip("data-cp-when", "all", copyView.when, "Tous") + chip("data-cp-when", "live", copyView.when, "● En cours") + chip("data-cp-when", "up", copyView.when, "À venir") + '</div>' +
+      '<div class="grp"><span class="lbl">Match</span>' + chip("data-cp-when", "all", copyView.when, "Tous les matchs") + chip("data-cp-when", "live", copyView.when, "● En cours") + chip("data-cp-when", "up", copyView.when, "À venir") + chip("data-cp-when", "long", copyView.when, "Long terme (saison, coupe…)") + '</div>' +
       '<div class="grp"><span class="lbl">Sport</span>' + chip("data-cp-sport", "football", copyView.sport, "⚽ Foot") + chip("data-cp-sport", "all", copyView.sport, "Tous") + '</div>' +
       (copyView.trader ? '<div class="grp">' + chip("data-cp-trader", "", "x", "✕ " + copyView.trader) + '</div>' : '') +
       '</div>';

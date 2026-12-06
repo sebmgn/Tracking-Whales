@@ -348,16 +348,18 @@ test("copiables : la taille de la mise pèse fortement dans la note de corrélat
   assert.equal(T.copyVoteWeight(8, 2), 2);
   assert.equal(T.copyVoteWeight(9, 1), 1.25);
   assert.equal(T.copyVoteWeight(4, 1), 0.25);      // jamais sous ×0,25
-  // un seul trader, mise habituelle : 1 + 9×(1 − e^−0,5)×0,9 = 4,19 → 4,2
-  assert.equal(T.copyCorrelationNote([{ w: 1, n: 1 }]).note, 4.2);
-  // même trader à ×3 : 1 + 9×(1 − e^−1,5)×0,9 = 7,29 → 7,3
-  assert.equal(T.copyCorrelationNote([{ w: 3, n: 1 }]).note, 7.3);
-  // deux d'accord à leur mise habituelle : 1 + 9×(1 − e^−1) = 6,69 → 6,7
-  assert.equal(T.copyCorrelationNote([{ w: 2, n: 2 }]).note, 6.7);
+  // un seul trader, mise habituelle : 1 + 9×(1 − e^−0,25)×0,9 = 2,79 → 2,8
+  assert.equal(T.copyCorrelationNote([{ w: 1, n: 1 }]).note, 2.8);
+  // même trader à ×3 : 1 + 9×(1 − e^−0,75)×0,9 = 5,27 → 5,3
+  assert.equal(T.copyCorrelationNote([{ w: 3, n: 1 }]).note, 5.3);
+  // deux d'accord à leur mise habituelle : 1 + 9×(1 − e^−0,5) = 4,54 → 4,5
+  assert.equal(T.copyCorrelationNote([{ w: 2, n: 2 }]).note, 4.5);
+  // deux à ×5 leur mise habituelle : net 10 → 1 + 9×(1 − e^−2,5) = 9,26 → 9,3
+  assert.equal(T.copyCorrelationNote([{ w: 10, n: 2 }]).note, 9.3);
   // camps opposés de même poids : s'annulent
   assert.equal(T.copyCorrelationNote([{ w: 1, n: 1 }, { w: 1, n: 1 }]).note, 1);
-  // le camp le plus lourd mène, le camp d'en face se retranche : net 1,5 → 1 + 9×(1 − e^−0,75) = 5,75 → 5,7
+  // le camp le plus lourd mène, le camp d'en face se retranche : net 1,5 → 1 + 9×(1 − e^−0,375) = 3,81 → 3,8
   const r = T.copyCorrelationNote([{ w: 0.5, n: 1 }, { w: 2, n: 2 }]);
   assert.equal(r.lead, 1);
-  assert.equal(r.note, 5.7);
+  assert.equal(r.note, 3.8);
 });
