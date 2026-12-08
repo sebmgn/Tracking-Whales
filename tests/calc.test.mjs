@@ -382,6 +382,16 @@ test("recensement : avant-match = l'entrée du suiveur (franchissement + 10 min)
   assert.equal(r.pending, 1);
 });
 
+test("💎 ≥ 90 ¢ : premier franchissement où son prix moyen atteint le minimum, championnat = préfixe de l'événement", () => {
+  const b = { m: { ev: "UCL-ast-psg-2026-12-08", sl: "x" }, x: [{ v: 0.89 }, { v: 0.925 }, { v: 0.95 }] };
+  assert.equal(T.q9Cross(b, 0.90), 1);
+  assert.equal(T.q9Cross(b, 0.95), 2);
+  assert.equal(T.q9Cross(b, 0.96), -1);
+  assert.equal(T.q9Cross({ x: [{ v: 0.9 }, null, null] }, 0.90), 0);
+  assert.equal(T.q9Lg(b), "ucl");
+  assert.equal(T.q9Lg({ m: { ev: null, sl: "conl-fio-ra-2026-12-11-fio" } }), "conl");
+});
+
 test("Test manuel : libellé du pari, prix d'achat et enregistrement", () => {
   const ml = { sportsMarketType: "moneyline", groupItemTitle: "Manchester United FC", outcomes: '["Yes", "No"]', outcomePrices: '["0.485", "0.515"]', bestBid: 0.48, bestAsk: 0.49, conditionId: "0xabc" };
   assert.equal(T.mbLabel(ml, 0), "Manchester United FC gagne");

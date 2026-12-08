@@ -11,7 +11,7 @@ const PAGE = process.env.TW_PAGE || new URL("../positions.html", import.meta.url
 const TAIL = "refresh(true);\n  setInterval(tick, 1000);";
 export const NAMES = [
   "fmtUSD", "fmtUSDSigned", "fmtCents", "fmtPct", "isPriceDecided",
-  "csStats", "csPick",
+  "csStats", "csPick", "q9Cross", "q9Lg",
   "consensusGate", "scoreFromSnapshotSides", "normalizeSnapshotNumbers",
   "hypotheticalFlatPnl", "aggregateFlatPnl", "crPnl",
   "snapCashoutTag", "snapCashoutFinalHtml", "snapOrigin", "isLongTermSlug",
