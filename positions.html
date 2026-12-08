@@ -5691,14 +5691,25 @@ installPolyV2Compat(window);
         var raw = (ev && ev.startTime) || (market0 && market0.gameStartTime);
         var kickoff = raw ? new Date(raw) : null;
         matchTimingCache[matchKey] = { kickoff: (kickoff && !isNaN(kickoff.getTime())) ? kickoff : null, fetchedAt: Date.now() };
-        renderValueTrades(); // upgrade from the day-level fallback now that a precise kickoff is known
-        renderBigLive();
-        scheduleCopiablesRender();
+        scheduleTimingRender(); // upgrade from the day-level fallback now that a precise kickoff is known
       })
       .catch(function () {
         matchTimingCache[matchKey] = { kickoff: null, fetchedAt: Date.now() }; // give up gracefully — day heuristic keeps handling this one
       })
       .finally(function () { matchTimingFetchInFlight[matchKey] = false; });
+  }
+  // One redraw once the kickoffs stop arriving (2026-12-08): each lookup used to
+  // redraw Value Trades, Big live and Copiables on its own — 0,5 to 1,4 s each,
+  // a dozen in a row at every refresh, so clicks went unanswered for ~10 s.
+  var timingRenderTimer = null;
+  function scheduleTimingRender() {
+    clearTimeout(timingRenderTimer);
+    timingRenderTimer = setTimeout(function () {
+      timingRenderTimer = null;
+      renderValueTrades();
+      renderBigLive();
+      scheduleCopiablesRender();
+    }, 600);
   }
   var MATCH_DATE_RE = /(\d{4})-(\d{2})-(\d{2})/;
   function extractMatchDate(question, matchKey) {
@@ -22043,7 +22054,7 @@ installPolyV2Compat(window);
   function csAdd(c, src, out) {
     var T = c.traders, M = c.m.map(function (m) { return { cid: m[0], ti: m[1], sl: m[2], ev: m[3], ko: m[4], sp: sportEmojiFor(m[1], m[2]) }; });
     c.b.forEach(function (b) {
-      out.push({ tr: T[b[0]], m: M[b[1]], oi: b[2], o: b[3], t0: b[4], res: b[5], src: src, x: [6, 7, 8].map(function (i) {
+      out.push({ tr: T[b[0]], m: M[b[1]], oi: b[2], o: b[3], t0: b[4], res: b[5], s: b[9] == null ? null : b[9], n: b[10] == null ? null : b[10], src: src, x: [6, 7, 8].map(function (i) {
         var y = b[i];
         return y ? { t: y[0], v: y[1], p: y[2], a: y[3], d: y[4], w: y[5].map(function (n) { return T[n]; }), g: y[6].map(function (n) { return T[n]; }), h: y[7] } : null;
       }) });
@@ -22271,7 +22282,7 @@ installPolyV2Compat(window);
   var Q9_NAMES = { conl: "🇪🇺 Conference League", unl: "🌍 Ligue des nations", elc: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Championship", el1: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 League One", efl: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Coupe de la Ligue", efa: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 FA Cup", es2: "🇪🇸 Liga 2", cdr: "🇪🇸 Coupe du Roi", dfb: "🇩🇪 Coupe d'Allemagne", itsb: "🇮🇹 Serie B", fr2: "🇫🇷 Ligue 2", cde: "🇫🇷 Coupe de France", uwcl: "🇪🇺 Champions League F", acle: "🌏 AFC Champions League", acl2: "🌏 AFC Champions League 2", afcq: "🌏 Qualif. Asie", col: "🇨🇴 Colombie", col1: "🇨🇴 Colombie", bra2: "🇧🇷 Série B", ja2: "🇯🇵 J-League 2", scop: "🏴󠁧󠁢󠁳󠁣󠁴󠁿 Premiership", pol: "🇵🇱 Ekstraklasa", ned2: "🇳🇱 Eerste Divisie", tur2: "🇹🇷 1. Lig", gre1: "🇬🇷 Super League", rou1: "🇷🇴 Liga I", idn1: "🇮🇩 Liga 1", aus: "🇦🇺 A-League", nba: "🏀 NBA", wnba: "🏀 WNBA", cbb: "🏀 NCAA basket", nfl: "🏈 NFL", cfb: "🏈 NCAA foot US", mlb: "⚾ MLB", nhl: "🏒 NHL", atp: "🎾 ATP", wta: "🎾 WTA", itf: "🎾 ITF", cs2: "🎮 CS2", dota2: "🎮 Dota 2", lol: "🎮 LoL" };
   var Q9 = { f: null, sort: "t", dir: -1, shown: 100, lgMemo: null };
   function q9LoadF() {
-    var d = { lg: Q9_DEFAULT_LG.slice(), min: "90", tr: "", when: "", st: "", per: "" };
+    var d = { lg: Q9_DEFAULT_LG.slice(), min: "90", tr: "", when: "", st: "", per: "", ms: "" };
     try { var s = JSON.parse(localStorage.getItem("q9Filters") || "null"); if (s) return Object.assign(d, s); } catch (e) { /* convenience only */ }
     return d;
   }
@@ -22296,6 +22307,7 @@ installPolyV2Compat(window);
       if (f.lg.length && !lg[k]) return;
       if (f.tr && b.tr !== f.tr) return;
       if (x.t < from) return;
+      if (f.ms && !((b.s || 0) >= Number(f.ms))) return;
       var when = !b.m.ko ? "noko" : x.t < b.m.ko ? "pre" : "live"; // his moment, not a follower's
       if (f.when && when !== f.when) return;
       if (f.st === "open" && b.res != null) return;
@@ -22333,7 +22345,13 @@ installPolyV2Compat(window);
     var others = leagues.filter(function (l) { return Q9_DEFAULT_LG.indexOf(l.k) === -1; });
     var foot = others.filter(function (l) { return l.foot; }), rest = others.filter(function (l) { return !l.foot; });
     var nOn = others.filter(function (l) { return on[l.k]; }).length;
-    var traders = (CS.meta && CS.meta.traders) || (CS.bf && CS.bf.traders) || [];
+    var traders = ((CS.meta && CS.meta.traders) || (CS.bf && CS.bf.traders) || []).slice().sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+    // one pass without the trader filter: counts per trader, then the chosen one
+    var nTr = {}, keepTr = f.tr;
+    f.tr = "";
+    var rowsAll = q9Rows();
+    f.tr = keepTr;
+    rowsAll.forEach(function (r) { nTr[r.b.tr] = (nTr[r.b.tr] || 0) + 1; });
     var filters = '<div class="gt-box"><div class="q9-row"><span class="lbl">Championnats</span><div class="q9-lg">' + main.map(chip).join("") +
       q9Chip("data-q9-lgset", "def", false, "Les 5 par défaut") + q9Chip("data-q9-lgset", "all", !f.lg.length, "Tous") + '</div></div>' +
       '<details class="q9-more-lg"' + (Q9.moreOpen || nOn ? ' open' : '') + '><summary>Autres championnats (' + others.length + (nOn ? ', ' + nOn + ' cochés' : '') + ')</summary>' +
@@ -22342,9 +22360,10 @@ installPolyV2Compat(window);
       '<span class="lbl" style="margin-left:10px">Moment</span>' + [["", "Tous"], ["pre", "Avant-match"], ["live", "Live"]].map(function (o) { return q9Chip("data-q9-when", o[0], f.when === o[0], o[1]); }).join("") +
       '<span class="lbl" style="margin-left:10px">Statut</span>' + [["", "Tous"], ["open", "En cours"], ["done", "Terminés"]].map(function (o) { return q9Chip("data-q9-st", o[0], f.st === o[0], o[1]); }).join("") + '</div>' +
       '<div class="q9-row"><span class="lbl">Période</span>' + [["", "90 j + direct"], ["30", "30 j"], ["7", "7 j"], ["1", "24 h"]].map(function (o) { return q9Chip("data-q9-per", o[0], f.per === o[0], o[1]); }).join("") +
-      '<span class="lbl" style="margin-left:10px">Trader</span><select class="cs-sel" data-q9-tr><option value="">Tous</option>' + traders.map(function (n) { return '<option' + (f.tr === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join("") + '</select>' +
+      '<span class="lbl" style="margin-left:10px">Trader</span><select class="cs-sel" data-q9-tr><option value="">Tous</option>' + traders.map(function (n) { return '<option value="' + esc(n) + '"' + (f.tr === n ? ' selected' : '') + '>' + esc(n) + ' (' + csDec(nTr[n] || 0) + ')</option>'; }).join("") + '</select>' +
+      '<span class="lbl" style="margin-left:10px">Mise ≥</span>' + [["", "Toutes"], ["5000", "5 k$"], ["10000", "10 k$"], ["50000", "50 k$"], ["100000", "100 k$"]].map(function (o) { return q9Chip("data-q9-ms", o[0], (f.ms || "") === o[0], o[1]); }).join("") +
       '<button type="button" class="al-chip" data-q9-reload="1" style="margin-left:auto" title="Relire les paris enregistrés">↻ Actualiser</button></div></div>';
-    var rows = q9Rows();
+    var rows = f.tr ? rowsAll.filter(function (r) { return r.b.tr === f.tr; }) : rowsAll;
     // summary: finished bets, copied 10 min later (p) / at his price (v), fee included
     var done = rows.filter(function (r) { return r.b.res != null; });
     var atP = csStats(done.filter(function (r) { return r.x.p > 0 && r.x.p < 1; }).map(function (r) { return { b: r.b, p: r.x.p }; }));
@@ -22356,20 +22375,20 @@ installPolyV2Compat(window);
       '<div class="cs-kv"><b>' + csRoiHtml(atP, true) + '</b><small>ROI en copiant 10 min après, frais compris</small></div>' +
       '<div class="cs-kv"><b>' + csRoiHtml(atV, true) + '</b><small>ROI à son prix, frais compris</small></div></div>' +
       '<div class="cs-foot">ROI = gain total ÷ mise totale, 100 $ par pari gardé jusqu\'au résultat, frais 5 % × (1 − prix). Couleur seulement à partir de 30 paris et si la marge (±) ne touche pas zéro.</div>';
-    var key = { t: function (r) { return r.t; }, lg: function (r) { return q9LgName(r.lg); }, tr: function (r) { return r.b.tr.toLowerCase(); }, v: function (r) { return r.x.v; }, p: function (r) { return r.x.p == null ? -1 : r.x.p; }, ko: function (r) { return r.b.m.ko || 0; }, res: function (r) { return r.b.res == null ? 2 : r.b.res; } }[Q9.sort] || function (r) { return r.t; };
+    var key = { t: function (r) { return r.t; }, lg: function (r) { return q9LgName(r.lg); }, tr: function (r) { return r.b.tr.toLowerCase(); }, v: function (r) { return r.x.v; }, s: function (r) { return r.b.s || 0; }, p: function (r) { return r.x.p == null ? -1 : r.x.p; }, ko: function (r) { return r.b.m.ko || 0; }, res: function (r) { return r.b.res == null ? 2 : r.b.res; } }[Q9.sort] || function (r) { return r.t; };
     rows.sort(function (a, b) { var A = key(a), B = key(b); return (A < B ? -1 : A > B ? 1 : b.t - a.t) * Q9.dir; });
     var th = function (k, label, cls, title) { return '<th' + (cls ? ' class="' + cls + '"' : '') + ' data-q9-sort="' + k + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + label + (Q9.sort === k ? (Q9.dir < 0 ? ' ▾' : ' ▴') : '') + '</th>'; };
     var LV = ["1 k$", "5 k$", "10 k$"];
     var shown = rows.slice(0, Q9.shown);
     var table = '<div class="gt-box"><div class="gt-scroll"><table class="gt-tbl q9-tbl"><thead><tr>' + th("t", "Pris le") + th("ko", "Match") + th("lg", "Championnat") + '<th>Marché</th><th>Camp</th>' + th("tr", "Trader") +
-      '<th class="num" title="Ses achats avaient passé ce montant ; entre parenthèses, jusqu\'où il est monté">Mise</th>' + th("v", "Lui", "num", "Son prix moyen à ce moment") + th("p", "10 min après", "num", "Prix du marché 10 min plus tard (ce qu\'un suiveur paie)") +
+      th("s", "Mise", "num", "Tout ce qu'il a acheté sur ce camp de ce marché (en direct : jusqu'à maintenant) ; en dessous, le seuil passé au moment du prix indiqué") + th("v", "Lui", "num", "Son prix moyen à ce moment") + th("p", "10 min après", "num", "Prix du marché 10 min plus tard (ce qu\'un suiveur paie)") +
       '<th>Moment</th><th>Avec / contre</th>' + th("res", "Résultat") + '<th title="Correspond à la règle du mail (≥ 92 ¢, 5 championnats)">📧</th></tr></thead><tbody>' +
       (shown.length ? shown.map(function (r) {
         var b = r.b, x = r.x, ev = b.m.ev || b.m.sl;
         var res = b.res == null ? '<span class="dim">en cours</span>' : b.res > 0.99 ? '<span class="pnl-pos">✓ gagné</span>' : b.res < 0.01 ? '<span class="pnl-neg">✗ perdu</span>' : 'remboursé ' + csDec(b.res * 100) + ' ¢';
         return '<tr><td class="nw">' + esc(csDate(x.t, true)) + '</td><td class="nw dim">' + (b.m.ko ? esc(csDate(b.m.ko, true)) : '—') + '</td><td class="nw">' + esc(q9LgName(r.lg)) + '</td>' +
           '<td>' + (ev ? '<a href="https://polymarket.com/event/' + esc(ev) + '" target="_blank" rel="noopener">' + esc(b.m.ti) + '</a>' : esc(b.m.ti)) + '</td><td>' + esc(b.o || "") + '</td><td>' + esc(b.tr) + '</td>' +
-          '<td class="num">' + LV[r.i] + (r.top > r.i ? ' <span class="dim">(→ ' + LV[r.top] + ')</span>' : '') + '</td><td class="num"><b>' + csDec(x.v * 100, 1) + ' ¢</b></td><td class="num">' + (x.p > 0 ? csDec(x.p * 100, 1) + ' ¢' : '<span class="dim">—</span>') + '</td>' +
+          '<td class="num">' + (r.b.s ? '<b>' + csDec(r.b.s) + ' $</b><div class="dim">≥ ' + LV[r.i] + ' à ce prix</div>' : LV[r.i] + (r.top > r.i ? ' <span class="dim">(→ ' + LV[r.top] + ')</span>' : '')) + '</td><td class="num"><b>' + csDec(x.v * 100, 1) + ' ¢</b></td><td class="num">' + (x.p > 0 ? csDec(x.p * 100, 1) + ' ¢' : '<span class="dim">—</span>') + '</td>' +
           '<td class="nw">' + ({ pre: "avant", live: "live", noko: "—" }[r.when]) + '</td>' +
           '<td class="dim">' + esc((x.w.length ? "avec " + x.w.join(", ") : "") + (x.w.length && x.g.length ? " · " : "") + (x.g.length ? "contre " + x.g.join(", ") : "")) + '</td>' +
           '<td class="nw">' + res + '</td><td class="q9-mail">' + (r.mail ? '📧' : '') + '</td></tr>';
@@ -22381,7 +22400,7 @@ installPolyV2Compat(window);
     root.innerHTML = head + filters + sum + table;
   }
   document.addEventListener("click", function (e) {
-    var el = e.target.closest ? e.target.closest("#q9Root [data-q9-lg], #q9Root [data-q9-lgset], #q9Root [data-q9-min], #q9Root [data-q9-when], #q9Root [data-q9-st], #q9Root [data-q9-per], #q9Root [data-q9-sort], #q9Root [data-q9-more], #q9Root [data-q9-reload]") : null;
+    var el = e.target.closest ? e.target.closest("#q9Root [data-q9-lg], #q9Root [data-q9-ms], #q9Root [data-q9-lgset], #q9Root [data-q9-min], #q9Root [data-q9-when], #q9Root [data-q9-st], #q9Root [data-q9-per], #q9Root [data-q9-sort], #q9Root [data-q9-more], #q9Root [data-q9-reload]") : null;
     if (!el) return;
     var f = Q9.f, a = function (n) { return el.getAttribute(n); };
     if (el.hasAttribute("data-q9-lg")) {
@@ -22390,6 +22409,7 @@ installPolyV2Compat(window);
     }
     if (el.hasAttribute("data-q9-lgset")) f.lg = a("data-q9-lgset") === "def" ? Q9_DEFAULT_LG.slice() : [];
     if (el.hasAttribute("data-q9-min")) f.min = a("data-q9-min");
+    if (el.hasAttribute("data-q9-ms")) f.ms = a("data-q9-ms");
     if (el.hasAttribute("data-q9-when")) f.when = a("data-q9-when");
     if (el.hasAttribute("data-q9-st")) f.st = a("data-q9-st");
     if (el.hasAttribute("data-q9-per")) f.per = a("data-q9-per");
