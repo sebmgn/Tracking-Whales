@@ -5585,7 +5585,7 @@ installPolyV2Compat(window);
     ucl: { key: "ucl", name: "Champions League", emoji: "🇪🇺" },
     uel: { key: "uel", name: "Europa League", emoji: "🇪🇺" },
     uef: { key: "uecl", name: "Conference League", emoji: "🇪🇺" },
-    conl: { key: "uecl", name: "Conference League", emoji: "🇪🇺" }, // the real prefix (seen 2026-12-08: conl-…)
+    col: { key: "uecl", name: "Conference League", emoji: "🇪🇺" }, // the real prefix (gamma tag europa-conference-league, 2026-12-08); conl- is the CONCACAF Nations League
     mls: { key: "mls", name: "MLS", emoji: "🇺🇸" },
     ere: { key: "eredivisie", name: "Eredivisie", emoji: "🇳🇱" }, eredivisie: { key: "eredivisie", name: "Eredivisie", emoji: "🇳🇱" },
     bra: { key: "brasileirao", name: "Brasileirão", emoji: "🇧🇷" }, brasileirao: { key: "brasileirao", name: "Brasileirão", emoji: "🇧🇷" },
@@ -22277,13 +22277,18 @@ installPolyV2Compat(window);
   // average price is ≥ the chosen minimum. The notify Lambda emails the ones
   // ≥ 92 ¢ in the five default championships (census92Match), which replaced
   // the Copiables ≥ 90 ¢ emails.
-  var Q9_DEFAULT_LG = ["fl1", "epl", "ucl", "uel", "conl"];
-  var Q9_MAIL = { lg: { fl1: 1, epl: 1, ucl: 1, uel: 1, conl: 1 }, min: 0.92 };
-  var Q9_NAMES = { conl: "🇪🇺 Conference League", unl: "🌍 Ligue des nations", elc: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Championship", el1: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 League One", efl: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Coupe de la Ligue", efa: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 FA Cup", es2: "🇪🇸 Liga 2", cdr: "🇪🇸 Coupe du Roi", dfb: "🇩🇪 Coupe d'Allemagne", itsb: "🇮🇹 Serie B", fr2: "🇫🇷 Ligue 2", cde: "🇫🇷 Coupe de France", uwcl: "🇪🇺 Champions League F", acle: "🌏 AFC Champions League", acl2: "🌏 AFC Champions League 2", afcq: "🌏 Qualif. Asie", col: "🇨🇴 Colombie", col1: "🇨🇴 Colombie", bra2: "🇧🇷 Série B", ja2: "🇯🇵 J-League 2", scop: "🏴󠁧󠁢󠁳󠁣󠁴󠁿 Premiership", pol: "🇵🇱 Ekstraklasa", ned2: "🇳🇱 Eerste Divisie", tur2: "🇹🇷 1. Lig", gre1: "🇬🇷 Super League", rou1: "🇷🇴 Liga I", idn1: "🇮🇩 Liga 1", aus: "🇦🇺 A-League", nba: "🏀 NBA", wnba: "🏀 WNBA", cbb: "🏀 NCAA basket", nfl: "🏈 NFL", cfb: "🏈 NCAA foot US", mlb: "⚾ MLB", nhl: "🏒 NHL", atp: "🎾 ATP", wta: "🎾 WTA", itf: "🎾 ITF", cs2: "🎮 CS2", dota2: "🎮 Dota 2", lol: "🎮 LoL" };
+  var Q9_DEFAULT_LG = ["fl1", "epl", "ucl", "uel", "col"];
+  var Q9_MAIL = { lg: { fl1: 1, epl: 1, ucl: 1, uel: 1, col: 1 }, min: 0.92 };
+  var Q9_NAMES = { conl: "🌎 Ligue des nations CONCACAF", unl: "🌍 Ligue des nations", elc: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Championship", el1: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 League One", efl: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Coupe de la Ligue", efa: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 FA Cup", es2: "🇪🇸 Liga 2", cdr: "🇪🇸 Coupe du Roi", dfb: "🇩🇪 Coupe d'Allemagne", itsb: "🇮🇹 Serie B", fr2: "🇫🇷 Ligue 2", cde: "🇫🇷 Coupe de France", uwcl: "🇪🇺 Champions League F", acle: "🌏 AFC Champions League", acl2: "🌏 AFC Champions League 2", afcq: "🌏 Qualif. Asie", col1: "🇨🇴 Colombie", bra2: "🇧🇷 Série B", ja2: "🇯🇵 J-League 2", scop: "🏴󠁧󠁢󠁳󠁣󠁴󠁿 Premiership", pol: "🇵🇱 Ekstraklasa", ned2: "🇳🇱 Eerste Divisie", tur2: "🇹🇷 1. Lig", gre1: "🇬🇷 Super League", rou1: "🇷🇴 Liga I", idn1: "🇮🇩 Liga 1", aus: "🇦🇺 A-League", nba: "🏀 NBA", wnba: "🏀 WNBA", cbb: "🏀 NCAA basket", nfl: "🏈 NFL", cfb: "🏈 NCAA foot US", mlb: "⚾ MLB", nhl: "🏒 NHL", atp: "🎾 ATP", wta: "🎾 WTA", itf: "🎾 ITF", cs2: "🎮 CS2", dota2: "🎮 Dota 2", lol: "🎮 LoL" };
   var Q9 = { f: null, sort: "t", dir: -1, shown: 100, lgMemo: null };
   function q9LoadF() {
-    var d = { lg: Q9_DEFAULT_LG.slice(), min: "90", tr: "", when: "", st: "", per: "", ms: "" };
-    try { var s = JSON.parse(localStorage.getItem("q9Filters") || "null"); if (s) return Object.assign(d, s); } catch (e) { /* convenience only */ }
+    var d = { lg: Q9_DEFAULT_LG.slice(), min: "90", tr: "", when: "", st: "", per: "", ms: "", v2: 1 };
+    try {
+      var s = JSON.parse(localStorage.getItem("q9Filters") || "null");
+      // the first version took conl (CONCACAF Nations League) for the Conference League (col)
+      if (s && s.lg && !s.v2) { s.lg = s.lg.map(function (k) { return k === "conl" ? "col" : k; }); s.v2 = 1; }
+      if (s) return Object.assign(d, s);
+    } catch (e) { /* convenience only */ }
     return d;
   }
   function q9SaveF() { try { localStorage.setItem("q9Filters", JSON.stringify(Q9.f)); } catch (e) { /* convenience only */ } }

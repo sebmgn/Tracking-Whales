@@ -389,7 +389,7 @@ test("💎 ≥ 90 ¢ : premier franchissement où son prix moyen atteint le mini
   assert.equal(T.q9Cross(b, 0.96), -1);
   assert.equal(T.q9Cross({ x: [{ v: 0.9 }, null, null] }, 0.90), 0);
   assert.equal(T.q9Lg(b), "ucl");
-  assert.equal(T.q9Lg({ m: { ev: null, sl: "conl-fio-ra-2026-12-11-fio" } }), "conl");
+  assert.equal(T.q9Lg({ m: { ev: null, sl: "col-scf-pao-2026-12-10-scf" } }), "col");
 });
 
 test("Test manuel : libellé du pari, prix d'achat et enregistrement", () => {
