@@ -22385,7 +22385,7 @@ installPolyV2Compat(window);
     return '<div class="q9-bets"><div class="q9-bh"><span>Pari</span><span>Trader</span><span class="r">Mise</span><span class="r">Son prix</span><span class="r">Actuel</span><span class="r">Statut</span></div>' + g.rows.map(function (r) {
       var b = r.b, x = r.x, ev = b.m.ev || b.m.sl, L = q9BetLabel(b);
       var pill = L.c ? ' <span class="q9-pill' + (L.c === "Oui" ? ' yes' : L.c === "Non" ? ' no' : '') + '">' + esc(L.c) + '</span>' : '';
-      var res = b.res == null ? '<span class="q9-st">en cours</span>' : b.res > 0.99 ? '<span class="q9-st win">✓ gagné</span>' : b.res < 0.01 ? '<span class="q9-st lose">✗ perdu</span>' : '<span class="q9-st">remboursé</span>';
+      var res = b.res == null ? '<span class="q9-st">' + (q9Over(b) ? 'match fini' : 'en cours') + '</span>' : b.res > 0.99 ? '<span class="q9-st win">✓ gagné</span>' : b.res < 0.01 ? '<span class="q9-st lose">✗ perdu</span>' : '<span class="q9-st">remboursé</span>';
       var sub = 'pris le ' + esc(csDate(x.t, true)) + (r.when === "live" ? ' · <span class="q9-live">● en live</span>' : '') +
         (x.w.length ? ' · avec ' + esc(x.w.join(", ")) : '') + (x.g.length ? ' · contre ' + esc(x.g.join(", ")) : '') + (r.mail ? ' · 📧' : '');
       return '<div class="q9-bet"><div class="q9-bl"><a href="https://polymarket.com/event/' + esc(ev || "") + '" target="_blank" rel="noopener" title="' + esc(b.m.ti) + (b.o ? ' — ' + esc(b.o) : '') + '">' + esc(L.l) + '</a>' + pill + '<div class="q9-sub">' + sub + '</div></div>' +
@@ -22397,7 +22397,10 @@ installPolyV2Compat(window);
     }).join("") + '</div>';
   }
   // current prices of the running bets on screen: gamma /markets by condition id (20 per request), re-read after 60 s
-  var Q9PX = {}, Q9PX_AT = {}, q9PxBusy = false;
+  var Q9PX = {}, Q9PX_AT = {}, Q9GONE = {}, q9PxBusy = false;
+  // over = settled, or the match started more than 3 h ago, or Polymarket no longer lists the market as open
+  // (the recorder only learns the result later: a match played yesterday is not « en cours »)
+  function q9Over(b, now) { return b.res != null || !!(b.m.ko && (now || Date.now() / 1000) > b.m.ko + 3 * 3600) || !!Q9GONE[b.m.cid]; }
   function q9Px(b) { if (b.res != null) return b.res; var e = Q9PX[b.m.cid]; return e && e[b.oi] != null ? e[b.oi] : null; }
   function q9CurHtml(b, x) {
     var c = q9Px(b);
@@ -22410,7 +22413,7 @@ installPolyV2Compat(window);
     var now = Date.now(), seen = {}, cids = [];
     rows.slice(0, 400).forEach(function (r) {
       var c = r.b.m.cid;
-      if (r.b.res != null || !c || seen[c] || now - (Q9PX_AT[c] || 0) < 60000) return;
+      if (q9Over(r.b) || !c || seen[c] || now - (Q9PX_AT[c] || 0) < 60000) return;
       seen[c] = 1; cids.push(c);
     });
     if (!cids.length) return;
@@ -22420,10 +22423,13 @@ installPolyV2Compat(window);
         var chunk = cids.slice(i, i + 20);
         try {
           var res = await fetch("https://gamma-api.polymarket.com/markets?limit=20&" + chunk.map(function (c) { return "condition_ids=" + c; }).join("&"));
-          var list = res.ok ? await res.json() : [];
+          var list = res.ok ? await res.json() : null, got = {};
           (list || []).forEach(function (m) {
+            got[m.conditionId] = 1;
+            if (m.closed) Q9GONE[m.conditionId] = 1;
             try { Q9PX[m.conditionId] = JSON.parse(m.outcomePrices || "[]").map(Number); } catch (e) { /* skip */ }
           });
+          if (list) chunk.forEach(function (c) { if (!got[c]) Q9GONE[c] = 1; });
         } catch (e) { /* network: retried after 60 s */ }
         chunk.forEach(function (c) { Q9PX_AT[c] = Date.now(); });
       }
@@ -22463,8 +22469,8 @@ installPolyV2Compat(window);
       if (f.ms && !((b.s || 0) >= Number(f.ms))) return;
       var when = !b.m.ko ? "noko" : x.t < b.m.ko ? "pre" : "live"; // his moment, not a follower's
       if (f.when && when !== f.when) return;
-      if (f.st === "open" && b.res != null) return;
-      if (f.st === "done" && b.res == null) return;
+      if (f.st === "open" && q9Over(b, now)) return;
+      if (f.st === "done" && !q9Over(b, now)) return;
       rows.push({ b: b, x: x, i: i, lg: k, when: when, top: b.x[2] ? 2 : b.x[1] ? 1 : 0, p: x.p, t: x.t, mail: !!(Q9_MAIL.lg[k] && x.v >= Q9_MAIL.min) });
     });
     return rows;
@@ -22547,7 +22553,7 @@ installPolyV2Compat(window);
       '<th>Moment</th><th>Avec / contre</th>' + th("res", "Résultat") + '<th title="Correspond à la règle du mail (≥ 92 ¢, 5 championnats)">📧</th>';
     var rowHtml = function (r, full) {
       var b = r.b, x = r.x, ev = b.m.ev || b.m.sl;
-      var res = b.res == null ? '<span class="dim">en cours</span>' : b.res > 0.99 ? '<span class="pnl-pos">✓ gagné</span>' : b.res < 0.01 ? '<span class="pnl-neg">✗ perdu</span>' : 'remboursé ' + csDec(b.res * 100) + ' ¢';
+      var res = b.res == null ? (q9Over(b) ? '<span class="dim">match fini</span>' : '<span class="dim">en cours</span>') : b.res > 0.99 ? '<span class="pnl-pos">✓ gagné</span>' : b.res < 0.01 ? '<span class="pnl-neg">✗ perdu</span>' : 'remboursé ' + csDec(b.res * 100) + ' ¢';
       return '<tr><td class="nw">' + esc(csDate(x.t, true)) + '</td>' + (full ? '<td class="nw dim">' + (b.m.ko ? esc(csDate(b.m.ko, true)) : '—') + '</td><td class="nw">' + esc(q9LgName(r.lg)) + '</td>' : '') +
         '<td>' + (ev ? '<a href="https://polymarket.com/event/' + esc(ev) + '" target="_blank" rel="noopener">' + esc(b.m.ti) + '</a>' : esc(b.m.ti)) + '</td><td>' + esc(b.o || "") + '</td><td>' + esc(b.tr) + '</td>' +
         '<td class="num">' + (b.s ? '<b>' + csDec(b.s) + ' $</b><div class="dim">≥ ' + LV[r.i] + ' à ce prix</div>' : LV[r.i] + (r.top > r.i ? ' <span class="dim">(→ ' + LV[r.top] + ')</span>' : '')) + '</td><td class="num"><b>' + csDec(x.v * 100, 1) + ' ¢</b></td><td class="num">' + (x.p > 0 ? csDec(x.p * 100, 1) + ' ¢' : '<span class="dim">—</span>') + '</td>' +
@@ -22570,7 +22576,7 @@ installPolyV2Compat(window);
         g.tot += st;
         g.tr[r.b.tr] = (g.tr[r.b.tr] || 0) + st;
         g.last = Math.max(g.last, r.t);
-        if (r.b.res == null) g.open++;
+        if (!q9Over(r.b)) g.open++;
         if (r.mail) g.mail = true;
         if (!g.ko && r.b.m.ko) g.ko = r.b.m.ko;
         if (!g.name) g.name = q9MatchName(r.b.m.ti);
