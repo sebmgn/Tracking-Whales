@@ -392,6 +392,21 @@ test("💎 ≥ 90 ¢ : premier franchissement où son prix moyen atteint le mini
   assert.equal(T.q9Lg({ m: { ev: null, sl: "col-scf-pao-2026-12-10-scf" } }), "col");
 });
 
+test("💎 Par match : libellés courts des paris (le match est connu)", () => {
+  const L = (ti, o) => { const r = T.q9BetLabel({ m: { ti }, o }); return r.l + (r.c ? " [" + r.c + "]" : ""); };
+  assert.equal(L("Exact Score: Real Betis Balompié 1 - 3 Como 1907?", "No"), "Betis 1–3 Como [Non]");
+  assert.equal(L("Spread: Coventry City FC (-5.5)", "Manchester United FC"), "Man United +5,5");
+  assert.equal(L("Spread: Paris Saint-Germain FC (-3.5)", "Paris Saint-Germain FC"), "PSG −3,5");
+  assert.equal(L("Real Betis Balompié vs. Como 1907: O/U 6.5", "Under"), "Moins de 6,5 buts");
+  assert.equal(L("AEK vs. LASK Linz: 1st Half O/U 1.5", "Over"), "Plus de 1,5 buts (1re mi-temps)");
+  assert.equal(L("BV Borussia 09 Dortmund vs. Villarreal CF: BV Borussia 09 Dortmund O/U 1.5", "Under"), "Moins de 1,5 buts pour Dortmund");
+  assert.equal(L("Club Brugge KV vs. Aston Villa FC: O/U 8.5 Total Corners", "Over"), "Plus de 8,5 corners");
+  assert.equal(L("Will Club Atlético de Madrid win on 2026-09-09?", "Yes"), "Victoire Atlético [Oui]");
+  assert.equal(L("Will AEK vs. LASK Linz end in a draw?", "No"), "Match nul [Non]");
+  assert.equal(L("FC Porto vs. Manchester City FC: Both Teams to Score", "Yes"), "Les deux équipes marquent [Oui]");
+  assert.equal(L("Liverpool FC to score first vs. Club Atlético de Madrid?", "No"), "Liverpool marque en premier [Non]");
+});
+
 test("Test manuel : libellé du pari, prix d'achat et enregistrement", () => {
   const ml = { sportsMarketType: "moneyline", groupItemTitle: "Manchester United FC", outcomes: '["Yes", "No"]', outcomePrices: '["0.485", "0.515"]', bestBid: 0.48, bestAsk: 0.49, conditionId: "0xabc" };
   assert.equal(T.mbLabel(ml, 0), "Manchester United FC gagne");
