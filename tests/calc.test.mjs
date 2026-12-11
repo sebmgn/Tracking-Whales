@@ -196,6 +196,10 @@ test("la page démarre aussi avec des paris déjà enregistrés", () => {
   try {
     assert.deepEqual(p.errors, []);
     assert.equal(p.T.SNAPSHOTS_STORE.load().length, 5);
+    // hidden tabs are drawn when opened (2026-12-11)
+    assert.ok(!p.T.__doc.querySelector("#tab-snapshots.active") || p.T.__doc.querySelector("#snapshots-snapPnlChartBox svg"));
+    p.T.__doc.querySelector('.tab-btn[data-tab="snapshots"]').click();
+    assert.deepEqual(p.errors, []);
     assert.ok(p.T.__doc.querySelector("#snapshots-snapPnlChartBox svg"), "le graphique de Saison est dessiné");
     assert.ok(p.T.__doc.querySelectorAll(".snap-search-results > *").length >= 4, "les cartes sont affichées");
   } finally { p.close(); }
