@@ -12405,7 +12405,15 @@ installPolyV2Compat(window);
       var on = fm === m, hand = snap.finMin === m;
       var title = "Pris entre la " + m + "e et la " + (m === 90 ? "fin du match" : (m + 9) + "e minute") + (on ? (hand ? " (choisi à la main — reclique pour revenir à la détection)" : " (détecté : ton 1er achat)") : "");
       return '<button type="button" class="snap-origin-btn snap-fin-btn' + (on ? ' active' : '') + '"' + base + ' data-origin="fin" data-fin-min="' + m + '"' + (hand ? ' data-fin-hand="1"' : '') + ' title="' + esc(title) + '" style="' + look(ORIGIN_COLORS.fin, on) + '">' + finSlotLabel(m) + '</button>';
-    }).join(""));
+    }).join("")) + eaButtonHtml(snap, base);
+  }
+  // 💰 on a Seb card (2026-12-16): counts the bet in Épargne Avenir although
+  // it is neither S, nor at 92 ¢ or more, nor a prop; again takes it out.
+  // Not shown on a bet that is in the tab anyway.
+  function eaButtonHtml(snap, base) {
+    if (!snap.sebKey || (!snap.ea && eaKeep(snap))) return "";
+    var c = "#14b8a6", on = !!snap.ea;
+    return '<button type="button" class="snap-origin-btn snap-ea-btn' + (on ? ' active' : '') + '"' + base + ' title="' + (on ? "Compté dans Épargne Avenir à la main — reclique pour l'en retirer" : "Compter ce pari dans Épargne Avenir (il n'est ni en S, ni à 92 ¢ et plus, ni un prop)") + '" style="margin-left:8px;' + (on ? "background:" + c + ";border-color:" + c + ";color:#fff" : "color:" + c + ";border-color:" + c) + '">💰 Épargne Avenir' + (on ? ' ✓' : '') + '</button>';
   }
   function snapMatchesCompareFilters(snap, cfg, weekOptions) {
     if (cfg.tiers && cfg.tiers.length && cfg.tiers.indexOf(snap.confidence) === -1) return false;
@@ -16948,6 +16956,10 @@ installPolyV2Compat(window);
       // Fin de match: a slot button sets (or, clicked again, clears) the
       // slot; another Type on a bet detected as late live sets finOff, so
       // the detection stops filing it under Fin de match.
+      if (originBtn.classList.contains("snap-ea-btn")) { // 💰 in / out of Épargne Avenir by hand
+        enqueueOp(resolveWritableStoreFromEl(originBtn), { type: "editPosition", id: originBtn.getAttribute("data-snap-id"), patch: { ea: originBtn.classList.contains("active") ? null : true } });
+        return;
+      }
       var oKey = originBtn.getAttribute("data-origin"), oMin = originBtn.getAttribute("data-fin-min");
       var oPatch = oMin ? { origin: "fin", finMin: originBtn.hasAttribute("data-fin-hand") ? null : Number(oMin), finOff: null }
         : oKey === "fin" ? { origin: "fin", finOff: null }
@@ -20788,6 +20800,7 @@ installPolyV2Compat(window);
           live: m && m.live != null ? m.live : (inh && src && src.live != null ? src.live : null),
           liveMin: b.liveMin != null ? b.liveMin : null,
           finMin: m && m.finMin != null ? m.finMin : null, finOff: m && m.finOff ? true : null,
+          ea: m && m.ea ? true : null, // counted in Épargne Avenir by hand (💰 button)
           deletedAt: m && m.deletedAt ? m.deletedAt : null,
           eventSlug: b.slug, isManual: !rich, sebSport: b.sport, sebOpen: !done,
           sebRated: !!m, sebOriginSet: !!(m && m.origin)
@@ -21488,15 +21501,17 @@ installPolyV2Compat(window);
   // 💰 Épargne Avenir (on request, 2026-12-03): the main tab. Seb's bets and
   // Seb's own rating records (same accounts, same prefixes — a letter given
   // here or in Seb is the same letter), narrowed to three kinds of bets:
-  // rated S, entered at 92 ¢ or more, or a prop (long-term bet).
+  // rated S, entered at 92 ¢ or more, or a prop (long-term bet) — plus the
+  // bets added by hand with a card's 💰 button (rec.ea, on request 2026-12-16:
+  // a bet at 91,4 ¢ had to count).
   var EA_MIN_PRICE = 0.92;
   function eaKeep(rec, bet) {
-    return snapOrigin(rec) === "props" || rec.confidence === "S" || (bet ? bet.avg : rec.leaderPriceAtSnapshot) >= EA_MIN_PRICE;
+    return !!rec.ea || snapOrigin(rec) === "props" || rec.confidence === "S" || (bet ? bet.avg : rec.leaderPriceAtSnapshot) >= EA_MIN_PRICE;
   }
   var EA_TAB = makeSeb({
     p: "ea", metaPrefix: "sebmeta-", inherit: true, keep: eaKeep, showCashouts: true,
     accounts: [SEB_MAIN_ACCOUNT, Object.assign({ tag: "2.0", metaPrefix: "seb2meta-" }, SEB_PREDICT_ACCOUNT)],
-    intro: "Seulement trois sortes de paris, sur tes deux comptes : ceux notés S, ceux pris à 92 ¢ et plus, et les props (sous le bouton ⏳ Props). Les notes sont celles de l'onglet Seb, rangé dans 🗄️ Archives avec tous tes autres paris : une lettre mise ici ou là-bas est la même. Un pari sous 92 ¢ n'apparaît ici qu'une fois noté S."
+    intro: "Seulement trois sortes de paris, sur tes deux comptes : ceux notés S, ceux pris à 92 ¢ et plus, et les props (sous le bouton ⏳ Props) — plus ceux que tu ajoutes à la main avec le bouton 💰 Épargne Avenir de leur carte dans l'onglet Seb. Les notes sont celles de l'onglet Seb, rangé dans 🗄️ Archives avec tous tes autres paris : une lettre mise ici ou là-bas est la même. Un pari sous 92 ¢ n'apparaît ici qu'une fois noté S."
   });
   var EA_STORE = EA_TAB.store;
 

@@ -290,6 +290,18 @@ test("Épargne Avenir : les paris en S, ceux à 92 ¢ et plus, et les props", ()
   assert.equal(T.eaKeep(rec({})), false);
   assert.equal(T.eaKeep(rec({ confidence: "S" })), true);
   assert.equal(T.eaKeep(rec({ confidence: "A-" })), false);
+  assert.equal(T.eaKeep(rec({ confidence: "A+" })), false);
+  assert.equal(T.eaKeep(rec({ ea: true })), true); // ajouté à la main (bouton 💰)
+  // le bouton 💰 de la carte Seb : proposé sur un pari hors critères, allumé une fois ajouté, absent sinon
+  const seb = (o) => rec(Object.assign({ sebKey: "0xabc|No", leaderPriceAtSnapshot: 0.914 }, o));
+  const sebStore = { name: "seb", allowOriginEdit: true };
+  assert.match(T.eaButtonHtml(seb({}), ""), /snap-ea-btn"[^>]*>💰 Épargne Avenir</);
+  assert.match(T.eaButtonHtml(seb({ ea: true }), ""), /snap-ea-btn active"[^>]*>💰 Épargne Avenir ✓</);
+  assert.equal(T.eaButtonHtml(seb({ leaderPriceAtSnapshot: 0.95 }), ""), "");
+  assert.equal(T.eaButtonHtml(rec({}), ""), ""); // pas un pari Seb
+  assert.match(T.originButtonsHtml(seb({}), sebStore), /data-snap-id="x" data-store="seb"[^>]*>💰 Épargne Avenir</);
+  assert.equal(T.originButtonsHtml(seb({}), { name: "snapshots" }), "");
+  assert.equal(T.applyOpToList([seb({})], { type: "editPosition", id: "x", patch: { ea: true } })[0].ea, true);
   assert.equal(T.eaKeep(rec({ leaderPriceAtSnapshot: 0.92 })), true);
   assert.equal(T.eaKeep(rec({ leaderPriceAtSnapshot: 0.9199 })), false);
   assert.equal(T.eaKeep(rec({ confidence: null, eventSlug: "will-nice-be-relegated" })), true); // prop
