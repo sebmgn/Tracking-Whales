@@ -47,6 +47,7 @@
        Independent of --green/--red so tier colors never silently shift if
        those win/loss colors change later. */
     --tier-s: #8e44ad;
+    --tier-a-plus: #c2255c;
     --tier-a: #2563eb;
     --tier-a-minus: #0f8b8d;
     --tier-b: #c2650f;
@@ -106,6 +107,7 @@
       --tab-gold-3: #ba9040;
       --tier-b-gray: #a39c8e;
       --tier-s: #c58ce0;
+      --tier-a-plus: #f783ac;
       --tier-a: #6fa8f5;
       --tier-a-minus: #4cc9c0;
       --tier-b: #f0a35f;
@@ -146,6 +148,7 @@
     --tab-gold-2: #c9a355;
     --tier-b-gray: #a39c8e;
     --tier-s: #c58ce0;
+    --tier-a-plus: #f783ac;
     --tier-a: #6fa8f5;
     --tier-a-minus: #4cc9c0;
     --tier-b: #f0a35f;
@@ -2681,6 +2684,9 @@
   .pp-bet a { color: var(--text); text-decoration: none; }
   .pp-bet a:hover { color: var(--accent); text-decoration: underline; }
   .pp-sport { margin-right: 6px; }
+  .pp-note { white-space: nowrap; cursor: default; }
+  .pp-note-btns { display: inline-flex; gap: 4px; }
+  .pp-note .snap-confidence-btn { padding: 3px 8px; font-size: 11.5px; min-width: 30px; }
   .pp-due b { font-size: 13px; }
   .pp-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .pp-num b { font-size: 14.5px; }
@@ -3609,9 +3615,9 @@
       <select id="manualConfSelect">
         <option value="">Confiance (optionnel)</option>
         <option value="S">S</option>
+        <option value="A+">A+</option>
         <option value="A">A</option>
         <option value="A-">A-</option>
-        <option value="B">B</option>
       </select>
       <button type="button" id="manualFormSave">Enregistrer</button>
       <button type="button" id="manualFormCancel">Annuler</button>
@@ -3975,9 +3981,9 @@
       <select id="sandboxManualConfSelect">
         <option value="">Confiance (optionnel)</option>
         <option value="S">S</option>
+        <option value="A+">A+</option>
         <option value="A">A</option>
         <option value="A-">A-</option>
-        <option value="B">B</option>
       </select>
       <button type="button" id="sandboxManualFormSave">Enregistrer</button>
       <button type="button" id="sandboxManualFormCancel">Annuler</button>
@@ -7583,8 +7589,16 @@ installPolyV2Compat(window);
   // Collapsed from 4 tiers to 3 on request (2026-09-05) — A+ merged into S
   // (see refreshSnapshotDisplay's confidence migration below). A- added
   // between A and B on request (2026-11-01).
-  var CONFIDENCE_TIERS = ["S", "A", "A-", "B"];
-  var CONFIDENCE_COLORS = { "S": "var(--tier-s)", "A": "var(--tier-a)", "A-": "var(--tier-a-minus)", "B": "var(--tier-b)" };
+  // 2026-12-16 (on request): A+ is back between S and A, and B can no
+  // longer be given. CONFIDENCE_TIERS still lists B so the bets rated B
+  // before keep their row in every analysis and filter; CONFIDENCE_PICK is
+  // what the buttons and forms offer.
+  var CONFIDENCE_TIERS = ["S", "A+", "A", "A-", "B"];
+  var CONFIDENCE_PICK = ["S", "A+", "A", "A-"];
+  var CONFIDENCE_COLORS = { "S": "var(--tier-s)", "A+": "var(--tier-a-plus)", "A": "var(--tier-a)", "A-": "var(--tier-a-minus)", "B": "var(--tier-b)" };
+  // The letters a bet's buttons show: the four on offer, plus its own old B
+  // (lit, so a click can still take it off).
+  function confPickFor(current) { return current === "B" ? CONFIDENCE_PICK.concat(["B"]) : CONFIDENCE_PICK; }
   // Result-size tag — orthogonal to confidence (that's set BEFORE the bet,
   // this is set AFTER, once winningSide is known) — so it only ever shows on
   // an already-decided card, same !snap.winningSide gate as cardResultClass.
@@ -7616,7 +7630,9 @@ installPolyV2Compat(window);
     // same reasoning as the cardHtml rebuild below: a sync pulling an
     // un-migrated "A+" back down from the server must keep landing on the
     // now-valid "S", not resurrect a tier CONFIDENCE_TIERS no longer knows.
-    if (snap.confidence === "A+") snap.confidence = "S";
+    // Since 2026-12-16 A+ is a letter again: only the ones from before the
+    // merge are still read as S.
+    if (snap.confidence === "A+" && String(snap.savedAt || "") < "2026-09-06") snap.confidence = "S";
     normalizeSnapshotNumbers(snap);
     try {
       var html = rebuildFullSnapshotCardHtml(snap);
@@ -13871,7 +13887,7 @@ installPolyV2Compat(window);
       var sideButtonsHtml =
         '<button type="button" class="snap-side-btn' + (isLeaderWinner ? ' active' : '') + '" data-snap-id="' + esc(snap.id) + '" data-store="' + store.name + '" data-side="' + esc(snap.leaderName) + '">' + esc(snap.leaderName) + '</button>' +
         '<button type="button" class="snap-side-btn snap-side-other' + (isOtherWinner ? ' active' : '') + '" data-snap-id="' + esc(snap.id) + '" data-store="' + store.name + '" data-side="' + esc(OTHER_SIDE_SENTINEL) + '">Camp adverse</button>';
-      var confidenceButtonsHtml = CONFIDENCE_TIERS.map(function (tier) {
+      var confidenceButtonsHtml = confPickFor(snap.confidence).map(function (tier) {
         var isActive = snap.confidence === tier;
         var tierColor = CONFIDENCE_COLORS[tier];
         var style = isActive ? "background:" + tierColor + ";border-color:" + tierColor + ";color:#fff" : "color:" + tierColor + ";border-color:" + tierColor;
@@ -14002,7 +14018,7 @@ installPolyV2Compat(window);
           '" data-snap-id="' + esc(snap.id) + '" data-store="' + store.name + '" data-side="' + esc(OTHER_SIDE_SENTINEL) +
           '" title="Aucun trader suivi n\'a pris l\'autre camp sur ce marché précis — son nom exact n\'est pas connu, mais ça suffit pour enregistrer que ce camp a gagné.">Camp adverse</button>';
       }
-      var confidenceButtonsHtml = CONFIDENCE_TIERS.map(function (tier) {
+      var confidenceButtonsHtml = confPickFor(snap.confidence).map(function (tier) {
         var isActive = snap.confidence === tier;
         var color = CONFIDENCE_COLORS[tier];
         var style = isActive ? "background:" + color + ";border-color:" + color + ";color:#fff" : "color:" + color + ";border-color:" + color;
@@ -21016,7 +21032,7 @@ installPolyV2Compat(window);
       var noLetterAll = sebState.noLetter ? Object.keys(sebState.noLetter).length : 0;
       var noLetterBtn = sebState.noLetter
         ? '<button type="button" class="seb-btn seb-noletter-btn active" data-seb-noletter="1" title="Revenir à tous les paris">🔤 Sans lettre · ' + noLetterN + ' restant' + (noLetterN > 1 ? 's' : '') + ' sur ' + noLetterAll + ' ✕</button>'
-        : '<button type="button" class="seb-btn seb-noletter-btn" data-seb-noletter="1"' + (noLetterN ? ' title="Afficher seulement les paris sans lettre de confiance (S, A, B)"' : ' disabled title="Tous tes paris ont une lettre"') + '>🔤 Sans lettre · ' + noLetterN + '</button>';
+        : '<button type="button" class="seb-btn seb-noletter-btn" data-seb-noletter="1"' + (noLetterN ? ' title="Afficher seulement les paris sans lettre de confiance (S, A+, A, A-)"' : ' disabled title="Tous tes paris ont une lettre"') + '>🔤 Sans lettre · ' + noLetterN + '</button>';
       var controls = '<div class="seb-controls">' +
         sebSeg("Période", "data-seb-period", [["7", "7 j"], ["30", "30 j"], ["90", "90 j"], ["all", "Tout"]], sebState.period) +
         // Seb 2.0 has no Sport / Origine filter (on request, 2026-11-08)
@@ -21209,6 +21225,19 @@ installPolyV2Compat(window);
       // Price now, in cents: the market's own when known, else read back from the latent value
       var nowCents = function (b) { return b.finalPrice != null ? b.finalPrice * 100 : b.avg * 100 * (1 + (b.stake ? b.pnl / b.stake : 0)); };
       var cts = function (v) { return (Math.round(v * 10) / 10 + "").replace(".", ",") + ' ¢'; };
+      // Note (on request, 2026-12-16): each prop's confidence letter, given
+      // right in the list — the same buttons and the same record as its card.
+      var propRec = {};
+      sebRecords(props).forEach(function (r) { propRec[r.sebKey] = r; });
+      var propConf = function (b) { return propRec[b.key] ? propRec[b.key].confidence || null : null; };
+      var noteCell = function (b) {
+        var r = propRec[b.key], cur = propConf(b);
+        if (!r) return '<td class="pp-note"></td>';
+        return '<td class="pp-note" title="Ta note de confiance pour ce prop — reclique sur la lettre pour l\'enlever"><span class="pp-note-btns">' + confPickFor(cur).map(function (tier) {
+          var on = cur === tier, c = CONFIDENCE_COLORS[tier];
+          return '<button type="button" class="snap-confidence-btn' + (on ? ' active' : '') + '" data-snap-id="' + esc(r.id) + '" data-store="' + SEB_STORE.name + '" data-tier="' + esc(tier) + '" style="' + (on ? "background:" + c + ";border-color:" + c + ";color:#fff" : "color:" + c + ";border-color:" + c) + '">' + esc(tier) + '</button>';
+        }).join("") + '</span></td>';
+      };
       var row = function (b) {
         var url = b.slug ? "https://polymarket.com/event/" + encodeURIComponent(b.slug) : "";
         var due = sebDueMs(b), isOpen = b.status === "open";
@@ -21228,6 +21257,7 @@ installPolyV2Compat(window);
           '<td class="seb-props-chk"><span class="seb-chk' + (sel[b.key] ? ' on' : '') + '">' + (sel[b.key] ? '✓' : '') + '</span></td>' +
           '<td class="seb-nowrap pp-due">' + dueCell + '</td>' +
           '<td class="pp-bet" title="' + esc(b.title + " → " + b.outcome) + '"><span class="pp-sport">' + esc(b.sport || "") + '</span>' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(sebPropLabel(b)) + '</a>' : esc(sebPropLabel(b))) + '</td>' +
+          noteCell(b) +
           '<td class="pp-num" title="' + esc(fmtUSD(b.stake)) + '"><b>' + sebEur(b.stake) + '</b></td>' +
           pxCell + tail + '</tr>';
       };
@@ -21237,6 +21267,7 @@ installPolyV2Compat(window);
       var sortVal = {
         due: function (b) { return sebDueMs(b); },
         label: function (b) { return sebPropLabel(b).toLowerCase(); },
+        note: function (b) { var i = CONFIDENCE_TIERS.indexOf(propConf(b)); return i < 0 ? null : i; }, // no letter: last
         stake: function (b) { return b.stake; },
         price: function (b) { return b.avg; },
         win: function (b) { return b.avg > 0 ? b.stake * (1 / b.avg - 1) : 0; },
@@ -21259,8 +21290,8 @@ installPolyV2Compat(window);
           return '<th class="sortable' + (on ? ' sorted' : '') + '" data-seb-prop-sort="' + which + ':' + c[0] + '"' + (c[3] ? ' colspan="' + c[3] + '"' : '') + ' title="Trier par ' + esc(c[2]) + '">' + c[1] + '<span class="sort-arrow">' + (on ? (st.dir === "asc" ? "▲" : "▼") : "↕") + '</span></th>';
         }).join("") + '</tr>';
       };
-      var head = sortHead("propsSort", [["due", "Se décide le", "date de résolution"], ["label", "Pari", "nom du pari"], ["stake", "Misé", "mise"], ["now", "Prix entrée → actuel", "prix actuel"], ["win", "Si gagné", "gain si gagné (en €)"], ["pnl", "Si revendu auj.", "valeur latente (en €)"]]);
-      var headDone = sortHead("propsSortDone", [["due", "Réglé le", "date de règlement"], ["label", "Pari", "nom du pari"], ["stake", "Misé", "mise"], ["price", "Prix", "prix d'entrée"], ["pnl", "Résultat", "gain ou perte (en €)", 2]]);
+      var head = sortHead("propsSort", [["due", "Se décide le", "date de résolution"], ["label", "Pari", "nom du pari"], ["note", "Note", "note de confiance"], ["stake", "Misé", "mise"], ["now", "Prix entrée → actuel", "prix actuel"], ["win", "Si gagné", "gain si gagné (en €)"], ["pnl", "Si revendu auj.", "valeur latente (en €)"]]);
+      var headDone = sortHead("propsSortDone", [["due", "Réglé le", "date de règlement"], ["label", "Pari", "nom du pari"], ["note", "Note", "note de confiance"], ["stake", "Misé", "mise"], ["price", "Prix", "prix d'entrée"], ["pnl", "Résultat", "gain ou perte (en €)", 2]]);
       // Six views of the props still running (2026-11-30, the six pistes
       // of mockups/props-propositions.html, all asked for) — one at a time,
       // picked by buttons. Every row, bar or group ticks the same selection.
@@ -21377,11 +21408,12 @@ installPolyV2Compat(window);
       var root = document.getElementById("tab-" + P);
       if (!root || !e.target.closest || !root.contains(e.target)) return;
       var propEl = e.target.closest("[data-seb-prop], [data-seb-prop-clear], [data-seb-prop-group], [data-seb-prop-view], [data-seb-prop-sort]");
+      if (e.target.closest(".pp-note")) return; // a prop's letter buttons: rated on press (ratingClick), the row isn't ticked
       if (propEl && !e.target.closest("a")) {
         var ps = sebState.propsSel = sebState.propsSel || {}, pk = propEl.getAttribute("data-seb-prop");
         if (propEl.hasAttribute("data-seb-prop-sort")) { // a column header: sort by it, again = reverse (text and dates start ascending, amounts descending)
           var sp = propEl.getAttribute("data-seb-prop-sort").split(":"), cur = sebState[sp[0]];
-          sebState[sp[0]] = { key: sp[1], dir: cur && cur.key === sp[1] ? (cur.dir === "asc" ? "desc" : "asc") : (sp[1] === "label" || sp[1] === "due" ? "asc" : "desc") };
+          sebState[sp[0]] = { key: sp[1], dir: cur && cur.key === sp[1] ? (cur.dir === "asc" ? "desc" : "asc") : (sp[1] === "label" || sp[1] === "due" || sp[1] === "note" ? "asc" : "desc") };
         }
         else if (propEl.hasAttribute("data-seb-prop-view")) sebState.propsView = propEl.getAttribute("data-seb-prop-view");
         else if (propEl.hasAttribute("data-seb-prop-group")) { // a theme or a month: all its props on, or all off if they already are
