@@ -447,3 +447,38 @@ test("graphique : un cashout n'est ni gagné ni perdu, sauf s'il perd plus de 10
   assert.equal(T.cashoutNeutral({ cashout: {} }, -150), false);  // −150 $ ≈ −138 € : a loss
   assert.equal(T.cashoutNeutral({}, -500), false);               // not a cashout: counted as usual
 });
+
+test("numéro du trade : ordre des matchs, sans les mises < 50 $, props à part sur les onglets Seb", () => {
+  const b = (id, day, o) => Object.assign({ id, eventDate: `2026-10-${day}T18:00:00Z`, savedAt: "2026-10-30T00:00:00Z", stakeUsd: 500, isManual: true }, o);
+  const list = [b("c", "20"), b("a", "10"), b("small", "11", { stakeUsd: 5 }), b("prop", "12", { origin: "props" }), b("gone", "13", { deletedAt: "2026-10-14" }), b("b", "15")];
+  assert.deepEqual({ ...T.tradeNumbers(list, { openFirst: true }) }, { a: "1", b: "2", c: "3", prop: "P1" });
+  assert.deepEqual({ ...T.tradeNumbers(list, {}) }, { a: "1", prop: "2", b: "3", c: "4" });
+});
+
+test("📅 intervalle : bornes, bouts ouverts et chiffres de la fenêtre", () => {
+  const day = (m, d, h = 0) => new Date(2026, m - 1, d, h).getTime();
+  const dom = { t0: day(8, 3), t1: day(12, 21) };
+  const same = (r, from, to) => { assert.equal(r.from, from); assert.equal(r.to, to); };
+  same(T.rangeNormalize(day(9, 1), day(11, 1), dom), day(9, 1), day(11, 1));
+  same(T.rangeNormalize(day(11, 1), day(9, 1), dom), day(9, 1), day(11, 1)); // handles crossed
+  same(T.rangeNormalize(day(8, 1), day(11, 1), dom), null, day(11, 1));      // edge reached = open end
+  assert.equal(T.rangeNormalize(day(8, 3), day(12, 21), dom), null);         // everything = no filter
+  const st = { pnlRange: { from: day(9, 1), to: day(11, 1) } }, at = (t) => ({ eventDate: new Date(t).toISOString(), savedAt: new Date(t).toISOString() });
+  assert.equal(T.rangePasses(st, at(day(8, 31, 23))), false);
+  assert.equal(T.rangePasses(st, at(day(9, 1, 12))), true);
+  assert.equal(T.rangePasses(st, at(day(10, 31, 21))), true);
+  assert.equal(T.rangePasses(st, at(day(11, 1, 12))), false);
+  assert.equal(T.rangeLabel(st.pnlRange), "du 01/09 au 31/10");
+  const o = T.rangeStats([{ t: day(8, 20), pnl: 9, stake: 9 }, { t: day(9, 5), pnl: 50, stake: 1000 }, { t: day(9, 6), pnl: -1000, stake: 1000 }, { t: day(9, 7), pnl: -20, stake: 500, neutral: true }], day(9, 1), day(11, 1));
+  assert.deepEqual({ ...o }, { n: 3, pnl: -970, stake: 2500, win: 1, dec: 2 }); // the neutral cashout: in the money, out of the winrate
+});
+
+test("Épargne Avenir, cotes au centime : zones et seuils", () => {
+  const p = (x) => ({ leaderPriceAtSnapshot: x, leaderName: "Yes", isManual: true });
+  assert.equal(T.bucketKeyOf("eaprice", p(0.914)), "Moins de 92 ¢");
+  assert.equal(T.bucketKeyOf("eaprice", p(0.92)), "92 – 93 ¢");
+  assert.equal(T.bucketKeyOf("eaprice", p(0.959)), "95 – 96 ¢");
+  assert.equal(T.bucketKeyOf("eaprice", p(0.985)), "98 ¢ et plus");
+  assert.equal(T.bucketHas({ dim: "eamin", key: "0.95" }, p(0.96)), true);
+  assert.equal(T.bucketHas({ dim: "eamin", key: "0.95" }, p(0.949)), false);
+});
