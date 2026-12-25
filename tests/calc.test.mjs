@@ -484,6 +484,38 @@ test("Bande de chaleur : paris par jour, trous, changement d'heure", () => {
   assert.equal(long.reduce((a, x) => a + x.n, 0), 2);
 });
 
+test("Courbe en dates : chaque pari dans la case de son jour", () => {
+  const at = (m, d, h) => ({ date: new Date(2026, m - 1, d, h) });
+  const l = [at(10, 1, 15), at(10, 1, 21), at(10, 4, 21), at(10, 10, 21)], x = T.rhythmPositions(l), sp = T.rhythmSpan(l);
+  assert.equal(sp.days, 10);
+  assert.deepEqual([...x].map((v) => +(v * 10).toFixed(2)), [0.25, 0.75, 3.5, 9.5]);
+  assert.ok(T.rhythmAt(sp, +new Date(2026, 9, 3, 12)) === 0.25);
+  assert.ok(T.rhythmAt(sp, +new Date(2026, 8, 21)) < 0); // before the first bet: no marker
+});
+
+test("Carte sur une ligne : titre du pari en français", () => {
+  const f = T.betTitleFr;
+  assert.equal(f("Will Racing Club de Lens win on 2026-12-20?", "Yes"), "Lens gagne");
+  assert.equal(f("Will Zamora CF win on 2026-12-15?", "No"), "Zamora ne gagne pas");
+  assert.equal(f("Spread: ACF Fiorentina (-2.5)", "Cagliari Calcio"), "Cagliari +2,5 contre Fiorentina");
+  assert.equal(f("Spread: FC Barcelona (-1.5)", "FC Barcelona"), "Barcelona −1,5");
+  assert.equal(f("Spread: Le Mans FC (-1.5)", "Paris FC"), "Paris FC +1,5 contre Le Mans");
+  assert.equal(f("FC Lorient vs. Stade Brestois 29: O/U 2.5", "Under"), "Moins de 2,5 buts · Lorient – Brest");
+  assert.equal(f("Serbia vs. Germany: Serbia O/U 1.5", "Under"), "Moins de 1,5 buts pour Serbie contre Allemagne");
+  assert.equal(f("Spurs vs. Knicks: O/U 221.5", "Over"), "Plus de 221,5 · Spurs – Knicks");
+  assert.equal(f("Guayaquil: Daniel Galan vs Mateo Del Pino", "Daniel Galan"), "Daniel Galan bat Mateo Del Pino");
+  assert.equal(f("Set Handicap: Seong-Chan Hong (-1.5) vs Yibing Wu (+1.5)", "Yibing Wu"), "Yibing Wu +1,5 set contre Seong-Chan Hong");
+  assert.equal(f("Will it rain?", "No"), "Will it rain : non");
+});
+
+test("Seules les pertes sont teintées ; un petit cashout n'en est pas une", () => {
+  assert.equal(T.snapIsLoss({ winningSide: "Yes", leaderName: "Yes" }, 30), false);
+  assert.equal(T.snapIsLoss({ winningSide: "No", leaderName: "Yes" }, -1000), true);
+  assert.equal(T.snapIsLoss({ cashout: {}, winningSide: "Yes", leaderName: "Yes" }, -20), false);
+  assert.equal(T.snapIsLoss({ cashout: {}, winningSide: "Yes", leaderName: "Yes" }, -344), true);
+  assert.equal(T.snapIsLoss({ leaderName: "Yes" }, null), false);
+});
+
 test("Épargne Avenir, cotes au centime : zones et seuils", () => {
   const p = (x) => ({ leaderPriceAtSnapshot: x, leaderName: "Yes", isManual: true });
   assert.equal(T.bucketKeyOf("eaprice", p(0.914)), "Moins de 92 ¢");

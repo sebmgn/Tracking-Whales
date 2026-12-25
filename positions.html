@@ -1350,11 +1350,9 @@
      the thin border-left (that one stays tied to which side was leading,
      a separate signal from the outcome). More specific than the plain
      .value-trade-item gradient so it wins without needing !important. */
-  .snap-item.snap-win {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--green) 24%, var(--cream-grad-1)), color-mix(in srgb, var(--green) 32%, var(--cream-grad-2)));
-    border-color: color-mix(in srgb, var(--green) 55%, var(--panel-border));
-  }
-  .snap-item.snap-lose {
+  /* A won bet keeps the plain card (on request, 2026-12-25): with nine bets
+     in ten won, a green list said nothing — only the losses are tinted. */
+  .snap-item.snap-lose, .snap-item.snap-cashout.snap-loss, .snap-rowcard.snap-loss {
     background: linear-gradient(180deg, color-mix(in srgb, var(--red) 24%, var(--cream-grad-1)), color-mix(in srgb, var(--red) 32%, var(--cream-grad-2)));
     border-color: color-mix(in srgb, var(--red) 55%, var(--panel-border));
   }
@@ -1377,6 +1375,36 @@
   .snap-origin-row { display: flex; justify-content: flex-end; margin-bottom: 6px; }
   .snap-item:has(.snap-origin-btn) .snap-origin-badge { cursor: pointer; }
   .snap-item:has(.snap-origin-btn) .snap-origin-badge:hover { filter: brightness(1.12); box-shadow: 0 0 0 2px color-mix(in srgb, var(--oc) 35%, transparent); }
+  .snap-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 66px 84px 92px 74px 52px; gap: 12px; align-items: center; padding: 8px 14px 8px 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  summary.snap-row { cursor: pointer; list-style: none; }
+  summary.snap-row::-webkit-details-marker { display: none; }
+  summary.snap-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .snap-row-head { font-size: 12px; color: var(--text-dim); padding: 4px 15px 4px 17px; }
+  .snap-item.snap-rowcard { margin: 0; border-radius: 0; border-width: 0 1px 1px 7px; box-shadow: none; }
+  .value-trades-box:has(> .snap-row-head) { gap: 0; }
+  .value-trades-box > .snap-row-head { margin-bottom: 4px; }
+  .value-trades-box > .snap-rowcard + .open-cards-title { margin-top: 20px; }
+  @media (max-width: 960px) { /* narrow window: the day goes, the title stays */
+    .snap-row { grid-template-columns: 32px minmax(0, 1fr) 58px 66px 82px 64px 46px; gap: 8px; }
+    .snap-row .sr-when { display: none; }
+    .snap-row-body { grid-template-columns: 1fr; } .snap-row-body .snap-side { justify-items: start; }
+  }
+  .snap-row-head + .snap-rowcard { border-top-width: 1px; }
+  .snap-rowcard:not(.snap-loss) > summary.snap-row:hover { background: var(--row-hover); }
+  .snap-rowcard[open] > summary.snap-row { border-bottom: 1px solid var(--panel-border); }
+  .sr-no { color: var(--text-dim); font-size: 13px; }
+  .sr-main { display: flex; align-items: center; gap: 8px; }
+  .sr-main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sr-ico { font-size: 13px; }
+  .sr-when { color: var(--text-dim); font-size: 12.5px; white-space: nowrap; }
+  .sr-tag { font-size: 11.5px; font-weight: 700; color: var(--text-dim); border: 1px solid var(--panel-border); border-radius: 5px; padding: 0 6px; white-space: nowrap; }
+  .sr-tag.live { color: var(--red); }
+  .sr-num { text-align: right; white-space: nowrap; }
+  .sr-num.dim { color: var(--text-dim); }
+  .sr-let { justify-self: end; min-width: 30px; text-align: center; border-radius: 6px; padding: 2px 6px; font-size: 12px; font-weight: 800; color: #fff; }
+  .sr-let.none { color: var(--accent); border: 1px dashed var(--accent); font-weight: 700; font-size: 11.5px; padding: 1px 5px; }
+  .sr-lh { text-align: right; }
+  .snap-row-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; align-items: center; padding: 10px 16px 12px; }
   .snap-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
   /* compact card (2026-10-31) */
   details.value-trade-item > .vt-summary.snap-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; align-items: center; padding: 9px 16px; }
@@ -2228,7 +2256,7 @@
   .strip-mode-lbl { color: var(--text-dim); margin-right: 2px; }
   .strip-mode-btn { font: inherit; font-size: 11.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--panel-border); background: transparent; color: var(--text-dim); cursor: pointer; }
   .strip-mode-btn:hover:not([disabled]) { color: var(--text); border-color: var(--text-dim); }
-  .strip-mode-btn.active { background: var(--accent); border-color: var(--accent); color: #1a1a1a; font-weight: 700; }
+  .strip-mode-btn.active { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 700; }
   .strip-mode-btn[disabled] { opacity: .45; cursor: not-allowed; }
   /* Streaks — current run + records. */
   .pnl-streaks { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--panel-border); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -2580,7 +2608,32 @@
   .seb-dim { color: var(--text-dim); }
   .seb-btn { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--panel-border); background: var(--panel); color: var(--accent); border-radius: 8px; padding: 5px 11px; cursor: pointer; }
   .seb-btn:hover { border-color: var(--accent); }
-  .seb-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .seb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 7px; margin: 16px 0 14px; }
+  .seb-top .section-title { margin: 0; white-space: nowrap; text-transform: none; letter-spacing: 0; font-size: 17px; color: var(--text); }
+  .seb-top .snap-search { order: 2; margin: 0; flex: 1 1 90px; min-width: 0; }
+  .seb-top .snap-search-n:empty { display: none; }
+  .seb-top .section-title { gap: 7px; }
+  .seb-top .seb-btn, .seb-top .seb-menu > summary { padding-left: 9px; padding-right: 9px; }
+  .seb-top .snap-search input { width: 100%; padding: 5px 9px; font-size: 13px; min-width: 0; }
+  .seb-bar { display: contents; }
+  .seb-reload, .seb-menu-more { order: 3; }
+  .seb-menu { position: relative; }
+  .seb-menu > summary { list-style: none; cursor: pointer; font-size: 12px; font-weight: 700; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); border-radius: 8px; padding: 5px 11px; white-space: nowrap; }
+  .seb-menu > summary::-webkit-details-marker { display: none; }
+  .seb-menu:not(.seb-menu-more) > summary::after { content: " ▾"; color: var(--text-dim); }
+  .seb-menu > summary:hover, .seb-menu[open] > summary { border-color: var(--accent); }
+  .seb-menu > summary.on { background: var(--text); color: var(--panel); border-color: var(--text); }
+  .seb-menu-box { position: absolute; z-index: 30; top: calc(100% + 5px); left: 0; min-width: 190px; display: grid; gap: 2px; padding: 6px; background: var(--panel); border: 1px solid var(--panel-border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  .seb-menu-box > button:not(.vt-dense-toggle-btn) { font: inherit; font-size: 13px; text-align: left; border: 0; background: none; color: var(--text); border-radius: 6px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+  .seb-menu-box > button:not(.vt-dense-toggle-btn):hover { background: var(--row-hover); }
+  .seb-menu-box > button.active:not(.vt-dense-toggle-btn) { font-weight: 800; color: var(--accent); }
+  .seb-menu-more .seb-menu-box { left: auto; right: 0; width: 380px; padding: 14px; gap: 10px; font-size: 13px; }
+  .seb-menu-more a { color: var(--accent); font-weight: 700; text-decoration: none; }
+  .seb-menu-more p { margin: 0; color: var(--text-dim); line-height: 1.5; }
+  .seb-menu-more .vt-dense-toggle-btn { justify-self: start; }
+  .seb-props-duo { display: inline-flex; }
+  .seb-props-duo .seb-btn + .seb-btn { border-left: 0; border-radius: 0 8px 8px 0; }
+  .seb-props-duo .seb-btn:first-child:not(:last-child) { border-radius: 8px 0 0 8px; }
   .seb-seg { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
   .seb-seg-label { font-size: 12px; font-weight: 700; color: var(--text-dim); min-width: 64px; }
   .seb-seg button { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text-dim); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
@@ -2693,6 +2746,7 @@
   .pp-month.on { border-color: #14b8a6; box-shadow: inset 0 0 0 1px #14b8a6; background: color-mix(in srgb, #14b8a6 8%, var(--panel)); }
   .pp-tbl { border-collapse: separate; border-spacing: 0; }
   .pp-tbl td { padding-top: 10px; padding-bottom: 10px; vertical-align: middle; }
+  .seb-tbl.pp-tbl th, .seb-tbl.pp-tbl td { padding-left: 5px; padding-right: 5px; }
   .pp-tbl tr.pp-row:hover td { background: var(--row-hover); }
   .pp-tbl tr.pp-row.on td { background: color-mix(in srgb, #14b8a6 9%, var(--panel)); }
   .pp-bet { font-size: 14.5px; font-weight: 700; white-space: normal !important; min-width: 220px; }
@@ -2709,9 +2763,9 @@
   .pp-due b { font-size: 13px; }
   .pp-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .pp-num b { font-size: 14.5px; }
-  .pp-px { white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 170px; }
+  .pp-px { white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 130px; }
   .pp-arr { color: var(--text-dim); margin: 0 2px; }
-  .pp-chance { height: 5px; width: 150px; border-radius: 99px; background: var(--row-hover); margin: 5px 0 2px; overflow: hidden; }
+  .pp-chance { height: 5px; width: 110px; border-radius: 99px; background: var(--row-hover); margin: 5px 0 2px; overflow: hidden; }
   .pp-chance i { display: block; height: 100%; background: #14b8a6; border-radius: 99px; }
   .pp-res { font-weight: 800; padding: 2px 9px; border-radius: 99px; }
   .pp-res.win { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); }
@@ -3324,8 +3378,10 @@
   .snap-search[hidden] { display: none; }
   .snap-search input { flex: 1; max-width: 560px; padding: 8px 12px; font: inherit; font-size: 14px; color: var(--text); background: var(--panel); border: 1px solid var(--panel-border); border-radius: 10px; }
   .snap-search input:focus { outline: none; border-color: var(--accent); }
+  .tab-panel > .snap-sort { display: block; text-align: right; margin: 14px 0 6px; }
+  .seb-top + div + .snap-sync-bar:empty { display: none; }
   .snap-search-n { font-size: 12.5px; color: var(--text-dim); white-space: nowrap; }
-  .tab-panel.snap-searching > :not(.section-title):not(.snap-search):not(.snap-search-results) { display: none; }
+  .tab-panel.snap-searching > :not(.section-title):not(.seb-top):not(.snap-sort):not(.snap-search):not(.snap-search-results) { display: none; }
   #bigLiveBox a { color: var(--text); text-decoration: none; }
   #bigLiveBox a:hover { color: var(--accent); text-decoration: underline; }
   .gt-scroll { max-height: 640px; overflow: auto; }
@@ -3770,7 +3826,7 @@
   </div>
 
   <div class="tab-panel" id="tab-ea">
-    <h2 class="section-title">💰 Épargne Avenir — paris en S, à 92 ¢ et plus, et props <span class="count-pill" id="eaCount">—</span></h2>
+    <h2 class="section-title">💰 Épargne Avenir <span class="count-pill" id="eaCount">—</span></h2>
     <div id="eaMain"></div>
     <div class="snap-sync-bar"><button id="eaTrashToggleBtn" type="button" class="vt-dense-toggle-btn" title="Voir les paris que tu as mis à la corbeille (ils ne comptent plus dans les stats)">🗑 Corbeille</button></div>
     <div id="eaPnlChartContent"></div>
@@ -3795,7 +3851,7 @@
   </div>
 
   <div class="tab-panel" id="tab-seb">
-    <h2 class="section-title">👤 Seb — mes paris Polymarket <span class="count-pill" id="sebCount">—</span></h2>
+    <h2 class="section-title">👤 Seb <span class="count-pill" id="sebCount">—</span></h2>
     <div id="sebMain"></div>
     <div class="snap-sync-bar"><button id="sebTrashToggleBtn" type="button" class="vt-dense-toggle-btn" title="Voir les paris que tu as mis à la corbeille (ils ne comptent plus dans les stats)">🗑 Corbeille</button></div>
     <div id="sebPnlChartContent"></div>
@@ -3820,7 +3876,7 @@
   </div>
 
   <div class="tab-panel" id="tab-seb2">
-    <h2 class="section-title">👤 Seb 2.0 — sebpredict <span class="count-pill" id="seb2Count">—</span></h2>
+    <h2 class="section-title">👤 Seb 2.0 <span class="count-pill" id="seb2Count">—</span></h2>
     <div id="seb2Main"></div>
     <div class="snap-sync-bar"><button id="seb2TrashToggleBtn" type="button" class="vt-dense-toggle-btn" title="Voir les paris que tu as mis à la corbeille (ils ne comptent plus dans les stats)">🗑 Corbeille</button></div>
     <div id="seb2PnlChartContent"></div>
@@ -12141,7 +12197,20 @@ installPolyV2Compat(window);
       b("stake", "💵 Mise", varies ? "Hauteur de la barre = la mise de chaque pari" : "Toutes les mises sont égales ici : les barres montrent le ROI", !varies) +
       b("roi", "📊 ROI %", "Hauteur de la barre = le ROI de chaque pari (gain ÷ sa mise), vers le haut s'il est gagné, vers le bas s'il est perdu", false) + '</div>';
   }
-  function buildRoiStripSvg(weeklySeries) {
+  // x (0-1) of each bar and its share of the width, on the curve's axis
+  // (dates or one step per bet); hover zones meet halfway between two bars.
+  function stripLayout(list, dates) {
+    var n = list.length, xs = dates ? rhythmPositions(list) : list.map(function (p, i) { return i / (n - 1); });
+    var minGap = 1;
+    for (var i = 1; i < n; i++) if (xs[i] > xs[i - 1]) minGap = Math.min(minGap, xs[i] - xs[i - 1]);
+    return { xs: xs, barW: function (innerW) { return dates ? Math.max(1.2, Math.min(8, minGap * innerW * 0.8)) : Math.max(1.5, Math.min(8, innerW / n * 0.62)); },
+      hit: function (i, innerW, barW) {
+        var half = Math.max(barW, Math.min(30, innerW / (n - 1))) / 2;
+        if (!dates) return [half, half];
+        return [i ? Math.min(15, (xs[i] - xs[i - 1]) * innerW / 2) : 8, i < n - 1 ? Math.min(15, (xs[i + 1] - xs[i]) * innerW / 2) : 8];
+      } };
+  }
+  function buildRoiStripSvg(weeklySeries, dates) {
     var n = weeklySeries.length;
     if (n < 2) return "";
     var rois = weeklySeries.map(function (p) { return p.stake > 0 ? (p.pnl || 0) / p.stake * 100 : 0; });
@@ -12152,15 +12221,14 @@ installPolyV2Compat(window);
     var innerW = W - padL - padR, innerH = H - padT - padB;
     var upH = maxPos > 0 && maxNeg > 0 ? innerH / 2 : (maxPos > 0 ? innerH : 0);
     var zeroY = padT + upH, downH = innerH - upH;
-    function x(i) { return padL + (i / (n - 1)) * innerW; }
-    var barW = Math.max(1.5, Math.min(8, innerW / n * 0.62));
-    var hitW = Math.max(barW, Math.min(30, innerW / (n - 1)));
+    var lay = stripLayout(weeklySeries, dates), barW = lay.barW(innerW);
+    function x(i) { return padL + lay.xs[i] * innerW; }
     var bars = weeklySeries.map(function (p, i) {
-      var r = rois[i];
+      var r = rois[i], hz = lay.hit(i, innerW, barW);
       var h = r > 0 ? Math.max(1, r / maxPos * upH) : r < 0 ? Math.max(1, -r / maxNeg * downH) : 1;
       var y = r > 0 ? zeroY - h : zeroY;
       return '<rect class="stake-bar" id="stakeBar' + i + '" x="' + (x(i) - barW / 2).toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + barW.toFixed(2) + '" height="' + h.toFixed(2) + '" rx="1" fill="' + (p.cashout ? "#9e9e9e" : (p.pnl || 0) > 0 ? "#00c853" : "#ff1744") + '" fill-opacity="0.9"></rect>' +
-        '<rect class="stake-hit" data-bar="' + i + '" data-id="' + esc(p.id) + '" data-tip="' + esc((p.no ? "Trade n° " + p.no + " · " : "") + fmtDateShort(p.date) + " — ROI " + pct(r) + " · " + (p.cashout ? "cashout " : (p.pnl || 0) > 0 ? "gagné " : "perdu ") + fmtUSDSigned(p.pnl || 0) + " sur " + fmtUSD(p.stake || 0)) + '" x="' + (x(i) - hitW / 2).toFixed(2) + '" y="0" width="' + hitW.toFixed(2) + '" height="' + H + '" fill="transparent"></rect>';
+        '<rect class="stake-hit" data-bar="' + i + '" data-id="' + esc(p.id) + '" data-tip="' + esc((p.no ? "Trade n° " + p.no + " · " : "") + fmtDateShort(p.date) + " — ROI " + pct(r) + " · " + (p.cashout ? "cashout " : (p.pnl || 0) > 0 ? "gagné " : "perdu ") + fmtUSDSigned(p.pnl || 0) + " sur " + fmtUSD(p.stake || 0)) + '" x="' + (x(i) - hz[0]).toFixed(2) + '" y="0" width="' + (hz[0] + hz[1]).toFixed(2) + '" height="' + H + '" fill="transparent"></rect>';
     }).join("");
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" class="pnl-chart-stake-svg" role="img" aria-label="ROI de chaque pari">' +
       '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + zeroY.toFixed(2) + '" y2="' + zeroY.toFixed(2) + '" stroke="var(--panel-border)" stroke-width="1"/>' +
@@ -12169,8 +12237,8 @@ installPolyV2Compat(window);
       (maxNeg > 0 ? '<text x="' + (padL - 6) + '" y="' + (H - padB) + '" text-anchor="end" font-size="10" font-weight="700" fill="var(--red)">' + esc(pct(-maxNeg)) + '</text>' : '') +
       bars + '</svg>';
   }
-  function buildStakeStripSvg(weeklySeries, mode) {
-    if (mode === "roi") return buildRoiStripSvg(weeklySeries);
+  function buildStakeStripSvg(weeklySeries, mode, dates) {
+    if (mode === "roi") return buildRoiStripSvg(weeklySeries, dates);
     var n = weeklySeries.length;
     if (n < 2) return "";
     var stakes = weeklySeries.map(function (p) { return p.stake || 0; });
@@ -12180,16 +12248,15 @@ installPolyV2Compat(window);
     function axisUsd(v) { return fmtUSD(Math.round(v)).replace(/,00\s*\$/, " $"); }
     var W = 1000, padL = 54, padR = 14, H = 46, padT = 4, padB = 2;
     var innerW = W - padL - padR, innerH = H - padT - padB;
-    function x(i) { return padL + (i / (n - 1)) * innerW; }
-    var barW = Math.max(1.5, Math.min(8, innerW / n * 0.62));
-    var hitW = Math.max(barW, Math.min(30, innerW / (n - 1)));
+    var lay = stripLayout(weeklySeries, dates), barW = lay.barW(innerW);
+    function x(i) { return padL + lay.xs[i] * innerW; }
     var bars = weeklySeries.map(function (p, i) {
-      var h = Math.max(1, (p.stake || 0) / max * innerH);
+      var h = Math.max(1, (p.stake || 0) / max * innerH), hz = lay.hit(i, innerW, barW);
       // Green = that bet won (pnl > 0), red = lost. Visible bar + an invisible full-height hit zone as wide as the gap
       // to its neighbours, so hovering anywhere near it shows the stake
       // (wireStakeStripTooltip).
       return '<rect class="stake-bar" id="stakeBar' + i + '" x="' + (x(i) - barW / 2).toFixed(2) + '" y="' + (H - padB - h).toFixed(2) + '" width="' + barW.toFixed(2) + '" height="' + h.toFixed(2) + '" rx="1" fill="' + (p.cashout ? "#9e9e9e" : (p.pnl || 0) > 0 ? "#00c853" : "#ff1744") + '" fill-opacity="0.9"></rect>' +
-        '<rect class="stake-hit" data-bar="' + i + '" data-id="' + esc(p.id) + '" data-tip="' + esc((p.no ? "Trade n° " + p.no + " · " : "") + fmtDateShort(p.date) + " — mise " + fmtUSD(p.stake || 0) + " · " + (p.cashout ? "cashout " : (p.pnl || 0) > 0 ? "gagné " : "perdu ") + fmtUSDSigned(p.pnl || 0)) + '" x="' + (x(i) - hitW / 2).toFixed(2) + '" y="0" width="' + hitW.toFixed(2) + '" height="' + H + '" fill="transparent"></rect>';
+        '<rect class="stake-hit" data-bar="' + i + '" data-id="' + esc(p.id) + '" data-tip="' + esc((p.no ? "Trade n° " + p.no + " · " : "") + fmtDateShort(p.date) + " — mise " + fmtUSD(p.stake || 0) + " · " + (p.cashout ? "cashout " : (p.pnl || 0) > 0 ? "gagné " : "perdu ") + fmtUSDSigned(p.pnl || 0)) + '" x="' + (x(i) - hz[0]).toFixed(2) + '" y="0" width="' + (hz[0] + hz[1]).toFixed(2) + '" height="' + H + '" fill="transparent"></rect>';
     }).join("");
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" class="pnl-chart-stake-svg" role="img" aria-label="Mise de chaque pari">' +
       '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (H - padB) + '" y2="' + (H - padB) + '" stroke="var(--panel-border)" stroke-width="1"/>' +
@@ -12210,6 +12277,28 @@ installPolyV2Compat(window);
     for (var d = 0; d < days; d += step) cells.push({ from: rangeDayAdd(t0, d), to: rangeDayAdd(t0, Math.min(days, d + step) - 1), n: 0, nos: [] });
     points.forEach(function (p, i) { var c = cells[Math.floor(idx(ts[i]) / step)]; c.n++; if (p.no) c.nos.push(p.no); });
     return cells;
+  }
+  // 📆 Axe en dates (on request, 2026-12-25): where each bet falls on the heat
+  // strip's own time axis, 0 to 1 — inside its day's cell, the bets of one day
+  // side by side. rhythmAt: the same for any date.
+  function rhythmSpan(points) {
+    var cells = rhythmCells(points);
+    if (!cells.length) return null;
+    return { t0: cells[0].from, days: cells.length * (cells[0].to !== cells[0].from ? 7 : 1) };
+  }
+  function rhythmAt(span, t) {
+    var d0 = rangeDayStart(t);
+    return (Math.round((d0 - span.t0) / 86400000) + Math.min(1, (t - d0) / 86400000)) / span.days;
+  }
+  function rhythmPositions(points) {
+    var span = rhythmSpan(points), perDay = {}, seen = {};
+    if (!span) return [];
+    var days = points.map(function (p) { return rangeDayStart(p.date.getTime()); });
+    days.forEach(function (d) { perDay[d] = (perDay[d] || 0) + 1; });
+    return days.map(function (d) {
+      seen[d] = (seen[d] || 0) + 1;
+      return (Math.round((d - span.t0) / 86400000) + (seen[d] - 0.5) / perDay[d]) / span.days;
+    });
   }
   function rhythmTip(cells, i) {
     var c = cells[i], a = i, b = i, span = function (f, t) { return f === t ? new Date(f).toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" }) : "du " + fmtDateShort(new Date(f)) + " au " + fmtDateShort(new Date(t)); };
@@ -13173,6 +13262,7 @@ installPolyV2Compat(window);
       '<label>Période <select id="' + idp + 'pnlChartTimeSelect"' + (st.pnlChartConsoleOpen ? " disabled" : "") + '>' + timeOptionsHtml + '</select></label>' +
       traderFilterHtml) +
       '<button type="button" id="' + idp + 'pnlRangeBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.pnlRange || st.pnlRangeOpen ? ' active' : '') + '" aria-expanded="' + !!st.pnlRangeOpen + '" title="Choisir une période en glissant deux poignées : courbe, stats et cartes ne gardent que ces paris">📅 ' + (st.pnlRange ? esc(rangeLabel(st.pnlRange)) : 'Intervalle') + (st.pnlRangeOpen ? ' ▴' : ' ▾') + '</button>' +
+      '<button type="button" id="' + idp + 'pnlChartDatesBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.pnlChartDates ? ' active' : '') + '" aria-pressed="' + !!st.pnlChartDates + '" title="' + (st.pnlChartDates ? 'La courbe suit le calendrier, comme la bande de chaleur. Reclique pour un cran égal par pari' : 'Placer chaque pari à sa vraie date, aligné avec la bande de chaleur') + '">📆 Dates réelles</button>' +
       '<button type="button" id="' + idp + 'pnlChartSmoothBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn' + (st.pnlChartSmooth ? ' active' : '') + '" title="' + (st.pnlChartSmooth ? 'Revenir à la courbe avec un point par pari' : 'Lisser la courbe (moyenne glissante, sans les points)') + '">' + (st.pnlChartSmooth ? '• Afficher les points' : '〰 Courbe lissée') + '</button>' +
       sportFilterHtml +
       '<button type="button" id="' + idp + 'pnlChartSmallBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.showSmallStakes ? '' : ' active') + '" aria-pressed="' + !st.showSmallStakes + '" title="' + (st.showSmallStakes ? 'Les paris de moins de ' + SMALL_STAKE_USD + ' $ de mise réelle sont comptés. Clique pour les ignorer dans le graphique, les stats et les listes.' : 'Les paris de moins de ' + SMALL_STAKE_USD + ' $ de mise réelle sont ignorés dans le graphique, les stats et les listes' + (smallN ? ' (' + smallN + ' ici)' : '') + '. Clique pour les compter.') + '">' + (st.showSmallStakes ? 'Mises < ' + SMALL_STAKE_USD + ' $ comptées' : '✓ Sans les mises < ' + SMALL_STAKE_USD + ' $' + (smallN ? ' · ' + smallN + ' ignorée' + (smallN > 1 ? 's' : '') : '')) + '</button>' +
@@ -13277,7 +13367,7 @@ installPolyV2Compat(window);
       wireRangePanel(rangePts, cardsListIn, store);
       return;
     }
-    var chartHtml = buildRhythmStripSvg(weeklySeries) + buildHistoryChartSvg(series, { smooth: !!st.pnlChartSmooth, range: st.pnlRange, markers: cmpPolicyMarkers(cardsList, store), highlight: selMonth ? { from: selIdx[0], to: selIdx[selIdx.length - 1], label: selMonthLabel } : null }) + stakeStripToggleHtml(weeklySeries, st) + buildStakeStripSvg(weeklySeries, stakeStripMode(weeklySeries, st));
+    var chartHtml = buildRhythmStripSvg(weeklySeries) + buildHistoryChartSvg(series, { smooth: !!st.pnlChartSmooth, dates: !!st.pnlChartDates, range: st.pnlRange, markers: cmpPolicyMarkers(cardsList, store), highlight: selMonth ? { from: selIdx[0], to: selIdx[selIdx.length - 1], label: selMonthLabel } : null }) + stakeStripToggleHtml(weeklySeries, st) + buildStakeStripSvg(weeklySeries, stakeStripMode(weeklySeries, st), !!st.pnlChartDates);
     var hintHtml = '<div class="chart-hint">Clique un point ou une barre de mise pour aller au trade correspondant — reclique pour revenir.</div>';
     var weeks = computeWeeklyPnlAligned(weeklySeries);
     var weeklyHtml = '<div class="pnl-chart-weekly">' +
@@ -13511,6 +13601,11 @@ installPolyV2Compat(window);
         store.state[key] = sel.value === "" ? null : Number(sel.value);
         renderSnapPnlChart(cardsList, store);
       });
+    });
+    var datesBtn = document.getElementById(idp + "pnlChartDatesBtn");
+    if (datesBtn) datesBtn.addEventListener("click", function () {
+      store.state.pnlChartDates = !store.state.pnlChartDates;
+      renderSnapPnlChartOnly(cardsList, store);
     });
     var smoothBtn = document.getElementById(idp + "pnlChartSmoothBtn");
     if (smoothBtn) smoothBtn.addEventListener("click", function () {
@@ -14098,6 +14193,12 @@ installPolyV2Compat(window);
       '<span class="snap-more"' + (open ? '' : ' hidden') + '>' + p.date + p.reorder + p.more + '</span>' +
     '</div>';
   }
+  // Header menus of the Seb tabs: one open at a time, closed by a click elsewhere or Escape.
+  document.addEventListener("click", function (e) {
+    var inside = e.target.closest ? e.target.closest(".seb-menu") : null;
+    document.querySelectorAll(".seb-menu[open]").forEach(function (m) { if (m !== inside) m.open = false; });
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.querySelectorAll(".seb-menu[open]").forEach(function (m) { m.open = false; }); });
   // The Type badge of a card whose Type can be changed (Seb, Seb 2.0) opens
   // the ⋯ panel, where the Type buttons are (on request, 2026-11-08).
   document.addEventListener("click", function (e) {
@@ -14120,10 +14221,65 @@ installPolyV2Compat(window);
     b.classList.toggle("active", !more.hidden);
     b.setAttribute("aria-expanded", more.hidden ? "false" : "true");
   });
+  // The bet in short French for its one-line card: « Lens gagne »,
+  // « Cagliari +2,5 contre Fiorentina », « Moins de 2,5 buts · Lorient – Brest ».
+  function betTitleFr(question, side) {
+    var q = String(question || "").replace(/\?$/, "").trim(), o = String(side || ""), yes = /^yes$/i.test(o), no = /^no$/i.test(o), m;
+    var both = function (a, b) { return q9Short(a) + " – " + q9Short(b); };
+    if ((m = q.match(/^Will (.+?) win on [\d-]+$/i)) && (yes || no)) return q9Short(m[1]) + (yes ? " gagne" : " ne gagne pas");
+    if ((m = q.match(/^Will (.+?) vs\.? (.+?) end in a draw$/i)) && (yes || no)) return (yes ? "Match nul · " : "Pas de match nul · ") + both(m[1], m[2]);
+    if ((m = q.match(/^Spread:\s*(.+?)\s*\(([-+])([\d.]+)\)$/i))) {
+      var own = o === m[1], sg = own === (m[2] === "-") ? " −" : " +";
+      return q9Short(o) + sg + q9Num(m[3]) + (own ? "" : " contre " + q9Short(m[1]));
+    }
+    if ((m = q.match(/^Set Handicap:\s*(.+?)\s*\(([-+][\d.]+)\)\s+vs\.?\s+(.+?)\s*\(([-+][\d.]+)\)$/i)) && (o === m[1] || o === m[3])) {
+      var first = o === m[1], h = (first ? m[2] : m[4]).replace("-", "−");
+      return o + " " + h.charAt(0) + q9Num(h.slice(1)) + " set contre " + (first ? m[3] : m[1]);
+    }
+    if ((m = q.match(/^(.+?) leading at halftime$/i)) && (yes || no)) return q9Short(m[1]) + (yes ? " mène à la mi-temps" : " ne mène pas à la mi-temps");
+    if ((m = q.match(/^(.+?)\s+vs\.?\s+(.+?):\s*(.+)$/i))) {
+      var ou = /O\/U ([\d.]+)/i.exec(m[3]);
+      // goals only: a points or games total has a far bigger line
+      if (!ou || (Number(ou[1]) < 10 && !/\b(sets?|games?|maps?|rounds?|kills?)\b/i.test(m[3]))) {
+        var L = q9BetLabel({ m: { ti: q }, o: o });
+        var a = q9Short(m[1]), b = q9Short(m[2]);
+        if (L.l.slice(-6 - a.length) === " pour " + a) return L.l + " contre " + b;
+        if (L.l.slice(-6 - b.length) === " pour " + b) return L.l + " contre " + a;
+        return L.l + (L.c ? " : " + L.c.toLowerCase() : "") + " · " + both(m[1], m[2]);
+      }
+      return (m[3].replace(/\s*O\/U [\d.]+/i, "").trim() + (/^over$/i.test(o) ? " Plus de " : /^under$/i.test(o) ? " Moins de " : " " + o + " ") + q9Num(ou[1])).trim() + " · " + both(m[1], m[2]);
+    }
+    if ((m = q.match(/^(?:[^:]+:\s*)?(.+?)\s+vs\.?\s+(.+)$/i)) && (o === m[1] || o === m[2])) return q9Short(o) + " bat " + q9Short(o === m[1] ? m[2] : m[1]);
+    return q + (yes ? " : oui" : no ? " : non" : o ? " → " + o : "");
+  }
+  // A lost bet is the only one tinted on the lists (on request, 2026-12-25) ;
+  // a cashout counts as lost under the same rule as everywhere (cashoutNeutral).
+  function snapIsLoss(snap, pnl) { return snap.cashout ? pnl != null && !cashoutNeutral(snap, pnl) && pnl < 0 : !!snap.winningSide && snap.leaderName !== snap.winningSide; }
+  function snapRowLetterHtml(conf) {
+    return conf ? '<span class="sr-let" style="background:' + CONFIDENCE_COLORS[conf] + '" title="Ta note de confiance — clique pour la changer">' + esc(conf) + '</span>'
+      : '<span class="sr-let none" title="Pas encore notée — clique pour noter">Noter</span>';
+  }
+  // One line per bet (store.rowCards: Épargne Avenir, Seb, Seb 2.0; on
+  // request, 2026-12-25). A click opens the full card underneath, unchanged.
+  function snapRowCardHtml(snap, store, pnl, stake, body, detail) {
+    var t = snapEventTime(snap), d = t != null ? new Date(t) : null, o = snapOrigin(snap), live = snapLiveInfo(snap), no = store.state.tradeNos && store.state.tradeNos[snap.id];
+    var when = d ? fmtDateShort(d) + (String(snap.eventDate).length > 10 ? " · " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "") : "";
+    var tags = (live.on ? '<span class="sr-tag live">live' + (live.min > 0 ? " " + Math.round(live.min) + "'" : "") + '</span>' : '') +
+      (snap.cashout ? '<span class="sr-tag">cashout' + (snap.cashout.part ? " partiel" : "") + '</span>' : '') + (snap.comment ? '<span class="sr-tag" title="' + esc(snap.comment) + '">💬</span>' : '');
+    var cls = pnl == null ? "" : pnl >= 0 ? " pnl-pos" : " pnl-neg", roi = pnl != null && stake > 0 ? pnl / stake * 100 : null;
+    return '<details class="value-trade-item snap-item snap-rowcard' + (snapIsLoss(snap, pnl) ? " snap-loss" : "") + '" data-key="' + esc(snap.id) + '"' + (store.state.expandedItems[snap.id] ? " open" : "") + originCardAttrs(snap) + '>' +
+      '<summary class="snap-row"><span class="sr-no"' + (no ? ' title="Numéro du trade, le même que sur la courbe"' : '') + '>' + (no || "") + '</span>' +
+        '<span class="sr-main" title="' + esc(snap.question + " → " + snap.leaderName) + '"><span class="sr-ico" title="' + esc(ORIGIN_LABELS[o]) + '">' + ORIGIN_ICONS[o] + '</span><b>' + esc(betTitleFr(snap.question, snap.leaderName)) + '</b><span class="sr-when">' + esc(when) + '</span>' + tags + '</span>' +
+        '<span class="sr-num">' + (snap.leaderPriceAtSnapshot != null ? esc(fmtCents(snap.leaderPriceAtSnapshot)) : "") + '</span><span class="sr-num dim">' + (stake ? esc(fmtUSD(stake)) : "") + '</span>' +
+        '<b class="sr-num' + cls + '">' + (pnl != null ? esc(fmtUSDSigned(pnl)) : snap.sebOpen ? "en cours" : "—") + '</b>' +
+        '<span class="sr-num' + cls + '">' + (roi != null ? (roi >= 0 ? "+" : "-") + Math.abs(roi).toFixed(1).replace(".", ",") + " %" : "") + '</span>' + snapRowLetterHtml(snap.confidence) + '</summary>' +
+      '<div class="snap-row-body">' + body + '</div>' + (detail ? '<div class="vt-detail">' + detail + '</div>' : '') + '</details>';
+  }
+  var SNAP_ROW_HEAD = '<div class="snap-row snap-row-head"><span>N°</span><span>Pari</span><span class="sr-num">Cote</span><span class="sr-num">Mise</span><span class="sr-num">Résultat</span><span class="sr-num">ROI</span><span class="sr-lh">Note</span></div>';
   function manualCardHtml(snap, isTrash, store) {
     var d = new Date(snap.savedAt);
     var dateLabel = isNaN(d.getTime()) ? snap.savedAt : d.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-    var cardResultClass = snap.cashout ? " snap-cashout" : !snap.winningSide ? "" : (snap.leaderName === snap.winningSide ? " snap-win" : " snap-lose");
+    var cardResultClass = snap.cashout ? " snap-cashout" + (store.stakeFor(snap) && snapIsLoss(snap, hypotheticalFlatPnl(snap, store.stakeFor(snap))) ? " snap-loss" : "") : !snap.winningSide ? "" : (snap.leaderName === snap.winningSide ? " snap-win" : " snap-lose");
     var stake = store.stakeFor(snap);
     var hyp = stake ? hypotheticalFlatPnl(snap, stake) : null;
     var hypCardHtml = hyp == null ? "" :
@@ -14217,6 +14373,7 @@ installPolyV2Compat(window);
           '<button type="button" class="snap-delete-btn" data-snap-id="' + esc(snap.id) + '" data-store="' + store.name + '" title="Va à la corbeille — jamais supprimé pour de vrai avant que tu ne le décides depuis là-bas">🗑 Corbeille</button>'
       });
     }
+    if (store.rowCards && !isTrash) return snapRowCardHtml(snap, store, hyp, stake, '<div class="snap-main">' + headerHtml + eventDateHtml + snapCommentDisplayHtml(snap) + '</div><div class="snap-side">' + hypCardHtml + toolbarHtml + '</div>');
     return '<details class="value-trade-item snap-item' + cardResultClass + '" data-key="' + esc(snap.id) + '"' + (store.state.expandedItems[snap.id] ? " open" : "") +
       originCardAttrs(snap) + '>' +
       '<summary class="vt-summary snap-grid"><div class="snap-main">' +
@@ -14239,7 +14396,7 @@ installPolyV2Compat(window);
     // winningSide, the same "one win/loss per snapshot" call the global
     // dashboard tiles use — so it's an unambiguous win/lose regardless of
     // whether individual traders hedged both sides underneath.
-    var cardResultClass = snap.cashout ? " snap-cashout" : !snap.winningSide ? "" : (snap.leaderName === snap.winningSide ? " snap-win" : " snap-lose");
+    var cardResultClass = snap.cashout ? " snap-cashout" + (store.stakeFor(snap) && snapIsLoss(snap, hypotheticalFlatPnl(snap, store.stakeFor(snap))) ? " snap-loss" : "") : !snap.winningSide ? "" : (snap.leaderName === snap.winningSide ? " snap-win" : " snap-lose");
     // Same flat-stake-per-bet simulation as the tier winrate chart, but
     // per snapshot here — a bold standalone pill (not just colored text)
     // so the number is impossible to miss scanning down the list.
@@ -14361,6 +14518,7 @@ installPolyV2Compat(window);
           '<button type="button" class="snap-delete-btn" data-snap-id="' + esc(snap.id) + '" data-store="' + store.name + '" title="Va à la corbeille — jamais supprimé pour de vrai avant que tu ne le décides depuis là-bas">🗑 Corbeille</button>'
       });
     }
+    if (store.rowCards && !isTrash) return snapRowCardHtml(snap, store, hyp, stake, '<div class="snap-main">' + cardHeadHtml + resultsHtml + snapCommentDisplayHtml(snap) + '</div><div class="snap-side">' + hypCardHtml + toolbarHtml + '</div>', cardDetailHtml);
     return '<details class="value-trade-item snap-item' + cardResultClass + '" data-key="' + esc(snap.id) + '"' + (store.state.expandedItems[snap.id] ? " open" : "") +
       originCardAttrs(snap) + '>' +
       '<summary class="vt-summary snap-grid"><div class="snap-main">' +
@@ -14506,6 +14664,10 @@ installPolyV2Compat(window);
     store.els.count.textContent = activeFilterLabels.length
       ? cardsList.length + ' / ' + (preViewCount != null ? preViewCount : list.length) + ' ' + store.itemNoun + 's (filtré ' + activeFilterLabels.join(", ") + ')'
       : list.length + ' ' + store.itemNoun + (list.length > 1 ? 's' : '');
+    if (store.rowCards) { // one-line header: the figures, the filters on hover
+      store.els.count.title = store.els.count.textContent;
+      store.els.count.textContent = store.els.count.textContent.replace(/ \(filtré .*$/, "");
+    }
     st.tradeNos = tradeNumbers((store.allForNumbers && store.allForNumbers()) || numberList, store);
     st.panelArgs = { list: list, cardsList: cardsList, labels: activeFilterLabels };
     renderStatNav(store);
@@ -14548,16 +14710,16 @@ installPolyV2Compat(window);
       var openCards = a.list.filter(function (s) { return s.sebOpen && snapOrigin(s) !== "props" && !smallStakeHidden(store.state, s); }).sort(function (x, y) { return (snapSortTime(y) || 0) - (snapSortTime(x) || 0); }); // settled last first: props on top (2026-11-11)
       if (openCards.length) {
         var restCards = cardsList.filter(function (s) { return !s.sebOpen; });
-        store.els.list.innerHTML = '<div class="open-cards-title">⏳ Paris en cours · ' + openCards.length + ' <span>celui qui se règle le plus tard en premier · les props sont sous le bouton ⏳ Props</span></div>' +
+        store.els.list.innerHTML = '<div class="open-cards-title">⏳ Paris en cours · ' + openCards.length + ' <span>celui qui se règle le plus tard en premier · les props sont sous le bouton ⏳ Props</span></div>' + (store.rowCards ? SNAP_ROW_HEAD : "") +
           openCards.map(function (snap) { return snapCardHtml(snap, false, store); }).join("") +
           '<div class="open-cards-title">Paris terminés · ' + restCards.length + (activeFilterLabels.length ? ' <span>selon les filtres</span>' : '') + '</div>' +
-          (restCards.length ? restCards.map(function (snap) { return snapCardHtml(snap, false, store); }).join("") : '<div class="empty-note">Aucun pari terminé sur cette sélection.</div>');
+          (restCards.length && store.rowCards ? SNAP_ROW_HEAD : "") + (restCards.length ? restCards.map(function (snap) { return snapCardHtml(snap, false, store); }).join("") : '<div class="empty-note">Aucun pari terminé sur cette sélection.</div>');
         return;
       }
     }
     store.els.list.innerHTML = store.name === "positions"
       ? renderPositionCardsWithOpposedGroups(cardsList, store)
-      : cardsList.map(function (snap) { return snapCardHtml(snap, false, store); }).join("");
+      : (store.rowCards ? SNAP_ROW_HEAD : "") + cardsList.map(function (snap) { return snapCardHtml(snap, false, store); }).join("");
   }
   // 🔎 Recherche (on request, 2026-11-06), under the title of every tab of
   // bets. It looks through the whole tab whatever the filters above say, and
@@ -14591,7 +14753,7 @@ installPolyV2Compat(window);
       box.className = "snap-search";
       box.innerHTML = '<input type="search" placeholder="🔎 Rechercher un pari : équipe, camp, commentaire, date…" aria-label="Rechercher un pari"><span class="snap-search-n"></span>' +
         '<label class="snap-sort">Trier <select aria-label="Trier la liste des paris">' + CARD_SORTS.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join("") + '</select></label>';
-      panel.insertBefore(box, title ? title.nextSibling : panel.firstChild);
+      if (title) title.parentNode.insertBefore(box, title.nextSibling); else panel.insertBefore(box, panel.firstChild);
       list.classList.add("snap-search-results");
       store.searchBox = box;
       store.searchCount = box.querySelector(".snap-search-n");
@@ -14605,6 +14767,7 @@ installPolyV2Compat(window);
       input.addEventListener("keydown", function (e) { if (e.key === "Escape") { input.value = ""; apply(); } });
       var sortSel = box.querySelector(".snap-sort select");
       sortSel.addEventListener("change", function () { store.state.cardSort = sortSel.value; renderStoreCards(store); });
+      if (store.rowCards) { input.placeholder = "🔎 Pari…"; panel.insertBefore(box.querySelector(".snap-sort"), list); }
     }
     store.searchBox.hidden = !!store.state.trashMode;
     panel.classList.toggle("snap-searching", !store.state.trashMode && !!snapSearchQuery(store));
@@ -15870,7 +16033,12 @@ installPolyV2Compat(window);
     if (min === max) { min -= 1; max += 1; }
     var range = max - min;
     var n = series.length;
-    function x(i) { return padL + (n === 1 ? 0 : (i / (n - 1)) * innerW); }
+    // opts.dates: points placed by day (rhythmPositions) instead of one even
+    // step per bet. Straight segments then: the smooth curve would loop back
+    // on itself between a long gap and two bets of the same day.
+    var span = opts && opts.dates ? rhythmSpan(series) : null, xs = span && rhythmPositions(series);
+    var pathOf = xs ? function (ps) { return ps.map(function (p, i) { return (i ? "L" : "M") + p.x.toFixed(2) + "," + p.y.toFixed(2); }).join(" "); } : smoothPathD;
+    function x(i) { return padL + (n === 1 ? 0 : (xs ? xs[i] : i / (n - 1)) * innerW); }
     function y(v) { return padT + innerH - ((v - min) / range) * innerH; }
     var finalPos = series[n - 1].value >= 0;
     var lineColor = finalPos ? "#15803d" : "#b91c1c";
@@ -15892,7 +16060,7 @@ installPolyV2Compat(window);
       lineVals[n - 1] = values[n - 1];
     }
     var linePts = series.map(function (p, i) { return { x: x(i), y: y(lineVals[i]) }; });
-    var pathD = smoothPathD(linePts);
+    var pathD = pathOf(linePts);
     var areaD = pathD + " L" + x(n - 1).toFixed(2) + "," + y(0).toFixed(2) + " L" + x(0).toFixed(2) + "," + y(0).toFixed(2) + " Z";
 
     var zeroY = y(0);
@@ -15902,7 +16070,12 @@ installPolyV2Compat(window);
 
     var labelCount = Math.min(7, n);
     var xLabels = "";
-    for (var li = 0; li < labelCount; li++) {
+    if (xs) for (var dl = 0; dl < 7; dl++) { // one day under each seventh of the period
+      var dDay = Math.round(dl / 6 * (span.days - 1));
+      if (dl && dDay === Math.round((dl - 1) / 6 * (span.days - 1))) continue;
+      xLabels += '<text x="' + (padL + (dDay + 0.5) / span.days * innerW).toFixed(2) + '" y="' + (H - 6) + '" font-size="10" fill="var(--text-dim)" text-anchor="middle">' + fmtDateShort(new Date(rangeDayAdd(span.t0, dDay))) + '</text>';
+    }
+    else for (var li = 0; li < labelCount; li++) {
       var idx = Math.round((li / (labelCount - 1 || 1)) * (n - 1));
       xLabels += '<text x="' + x(idx).toFixed(2) + '" y="' + (H - 6) + '" font-size="10" fill="var(--text-dim)" text-anchor="middle">' + fmtDateShort(series[idx].date) + '</text>';
     }
@@ -16016,6 +16189,10 @@ installPolyV2Compat(window);
     // last point before the date and the first one at/after it, so a marker
     // set at a bet's own time sits just before that bet's point.
     function markerX(date, between) {
+      if (span) {
+        var mf = rhythmAt(span, +date);
+        return mf < 0 ? null : padL + Math.min(1, mf) * innerW;
+      }
       if (between) {
         for (var k = 0; k < n; k++) if (series[k].date >= date) return k === 0 ? x(0) : (x(k - 1) + x(k)) / 2;
         return x(n - 1);
@@ -16063,7 +16240,7 @@ installPolyV2Compat(window);
     // everything before and after is veiled, the month is framed and named.
     var hl = opts && opts.highlight, hlHtml = "";
     if (hl && hl.to >= hl.from) {
-      var hlHalf = n > 1 ? innerW / (n - 1) / 2 : 0, hx0 = Math.max(padL, x(hl.from) - hlHalf), hx1 = Math.min(W - padR, x(hl.to) + hlHalf);
+      var hlHalf = xs ? innerW / span.days / 2 : n > 1 ? innerW / (n - 1) / 2 : 0, hx0 = Math.max(padL, x(hl.from) - hlHalf), hx1 = Math.min(W - padR, x(hl.to) + hlHalf);
       var veil = function (a, b) { return b - a > 0.5 ? '<rect x="' + a.toFixed(1) + '" y="' + (padT - 22) + '" width="' + (b - a).toFixed(1) + '" height="' + (innerH + 24) + '" fill="var(--panel)" opacity="0.78" pointer-events="none"/>' : ''; };
       hlHtml = veil(padL - 6, hx0) + veil(hx1, W - padR + 12) +
         '<rect x="' + hx0.toFixed(1) + '" y="' + padT + '" width="' + (hx1 - hx0).toFixed(1) + '" height="' + innerH + '" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5,4" rx="4" pointer-events="none"/>' +
@@ -16080,7 +16257,7 @@ installPolyV2Compat(window);
         trendLine +
         // Smoothed mode keeps the real curve as a faint line underneath, so
         // the gap between the trend and the actual totals stays visible.
-        (smooth ? '<path d="' + smoothPathD(series.map(function (p, i) { return { x: x(i), y: y(p.value) }; })) + '" fill="none" stroke="' + lineColor + '" stroke-width="1" stroke-opacity="0.35"/>' : '') +
+        (smooth ? '<path d="' + pathOf(series.map(function (p, i) { return { x: x(i), y: y(p.value) }; })) + '" fill="none" stroke="' + lineColor + '" stroke-width="1" stroke-opacity="0.35"/>' : '') +
         '<path d="' + pathD + '" fill="none" stroke="' + lineColor + '" stroke-width="' + (smooth ? 2.6 : 2) + '" stroke-linecap="round"/>' +
         // Soft halo behind the final point — the running total as of right
         // now — so the eye lands there first regardless of how the curve
@@ -16888,6 +17065,8 @@ installPolyV2Compat(window);
     if (btn.classList.contains("snap-confidence-btn")) {
       conf = btn.classList.contains("active") ? null : btn.getAttribute("data-tier");
       paintTierButtons(btn, ".snap-confidence-btn", "data-tier", conf, CONFIDENCE_COLORS);
+      var rowLetter = btn.closest(".snap-rowcard") && btn.closest(".snap-rowcard").querySelector(".sr-let");
+      if (rowLetter) rowLetter.outerHTML = snapRowLetterHtml(conf);
     } else if (btn.classList.contains("snap-magnitude-btn")) {
       patch = { magnitude: btn.classList.contains("active") ? null : btn.getAttribute("data-magnitude") };
       paintTierButtons(btn, ".snap-magnitude-btn", "data-magnitude", patch.magnitude, MAGNITUDE_COLORS);
@@ -21069,6 +21248,28 @@ installPolyV2Compat(window);
         return '<button type="button" ' + attr + '="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? ' class="active"' : '') + '>' + esc(o[1]) + '</button>';
       }).join("") + '</div>';
     }
+    // One-line header (on request, 2026-12-25): each filter is a small menu
+    // showing its current choice; the buttons inside are the same as before.
+    function sebMenu(attr, opts, cur, idle) {
+      var on = opts.filter(function (o) { return String(o[0]) === String(cur); })[0] || opts[0], isIdle = on === opts[idle || 0];
+      return '<details class="seb-menu"><summary' + (isIdle ? '' : ' class="on"') + '>' + esc(on[2] || on[1]) + '</summary><div class="seb-menu-box">' + opts.map(function (o) {
+        return '<button type="button" ' + attr + '="' + esc(o[0]) + '"' + (o === on ? ' class="active"' : '') + '>' + esc(o[1]) + '</button>';
+      }).join("") + '</div></details>';
+    }
+    var sebTrashBtn = document.getElementById(P + "TrashToggleBtn"), sebBar = null;
+    function sebTopBar() {
+      if (sebBar) return sebBar;
+      var panel = document.getElementById("tab-" + P), title = panel && panel.querySelector(".section-title");
+      if (!title) return null;
+      var top = document.createElement("div");
+      top.className = "seb-top";
+      panel.insertBefore(top, title);
+      top.appendChild(title);
+      sebBar = document.createElement("div");
+      sebBar.className = "seb-bar";
+      top.appendChild(sebBar);
+      return sebBar;
+    }
     // Saison-style view of the same bets (on request, 2026-10-22): one
     // record per bet, real stake and real PnL (realPnl, see
     // hypotheticalFlatPnl), fed to renderStoreView like any store — same
@@ -21303,6 +21504,7 @@ installPolyV2Compat(window);
       allowOriginEdit: true,
       originChips: true,
       openFirst: true,
+      rowCards: true,
       itemNoun: "pari",
       emptyHint: "Aucun pari sur cette sélection.",
       dateLabelPrefix: "Réglé le",
@@ -21323,20 +21525,32 @@ installPolyV2Compat(window);
       // cfg.showCashouts: cashouts counted from the start (Épargne Avenir,
       // 2026-12-06: « je veux qu'il y ait tous les S et les paris ≥ 92 » — the
       // S on Bayern 13/10, sold at a loss before the end, was hidden)
-      state: Object.assign(freshStoreState(), cfg.showCashouts ? { showCashouts: true } : {})
+      state: Object.assign(freshStoreState(), { pnlChartDates: true }, cfg.showCashouts ? { showCashouts: true } : {})
     };
     wireTrashToggle(SEB_STORE, P + "TrashToggleBtn", function () { renderSeb(); });
+    if (SEB_STORE.els.list) SEB_STORE.els.list.addEventListener("toggle", function (e) { // an opened line stays open across redraws
+      if (e.target.classList && e.target.classList.contains("snap-rowcard")) { if (e.target.open) SEB_STORE.state.expandedItems[e.target.getAttribute("data-key")] = true; else delete SEB_STORE.state.expandedItems[e.target.getAttribute("data-key")]; }
+    }, true);
     function renderSeb() {
       var el = document.getElementById(P + "Main");
       var extra = document.getElementById(P + "Extra");
       if (!el) return;
-      var head = '<div class="seb-head">' + cfg.accounts.map(function (a) { return '<a href="https://polymarket.com/profile/' + a.address + '" target="_blank" rel="noopener">' + esc(a.label) + ' ↗</a>'; }).join("") +
-        '<span class="seb-dim">Lu en direct sur Polymarket' + (sebState.at ? ' à ' + new Date(sebState.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : '') + '</span>' +
-        '<button type="button" class="seb-btn" data-seb-reload="1"' + (sebState.loading ? ' disabled' : '') + '>' + (sebState.loading ? 'Mise à jour…' : '↻ Mettre à jour') + '</button></div>';
+      // everything read once in a while sits behind « ⋯ »
+      var bar = sebTopBar(), trashOn = !!SEB_STORE.state.trashMode;
+      var drawBar = function (filters, originSeg) {
+        if (!bar) return;
+        bar.innerHTML = filters + '<button type="button" class="seb-btn seb-reload" data-seb-reload="1"' + (sebState.loading ? ' disabled' : '') + ' title="Lu en direct sur Polymarket. Clique pour relire maintenant">↻ ' + (sebState.loading ? 'Lecture…' : sebState.at ? new Date(sebState.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : 'Mettre à jour') + '</button>' +
+          '<details class="seb-menu seb-menu-more"><summary title="Profils, origine, corbeille, explications" aria-label="Plus">⋯</summary><div class="seb-menu-box">' +
+            cfg.accounts.map(function (a) { return '<a href="https://polymarket.com/profile/' + a.address + '" target="_blank" rel="noopener">' + esc(a.label) + ' ↗</a>'; }).join("") +
+            (originSeg || '') + '<p>' + esc(cfg.intro) + '</p></div></details>';
+        // in the trash the way back stays in sight
+        if (sebTrashBtn) { if (trashOn) bar.insertBefore(sebTrashBtn, bar.firstChild); else bar.querySelector(".seb-menu-more .seb-menu-box").appendChild(sebTrashBtn); }
+      };
       var viewEls = [P + "PnlChartContent", P + "Matrix", P + "Content"].map(function (id) { return document.getElementById(id); });
       var toggleBar = document.querySelector("#tab-" + P + " .snap-toggle-bar");
       if (!sebState.bets) {
-        el.innerHTML = head + '<div class="loading-state">' + (sebState.error ? '⚠️ Polymarket ne répond pas pour l\'instant (' + esc(sebPlainError(sebState.error)) + '). Nouvel essai automatique dans 30 s. <button type="button" class="seb-btn" data-seb-reload="1">Réessayer maintenant</button>' : 'Chargement de ton historique Polymarket…') + '</div>';
+        drawBar("");
+        el.innerHTML = '<div class="loading-state">' + (sebState.error ? '⚠️ Polymarket ne répond pas pour l\'instant (' + esc(sebPlainError(sebState.error)) + '). Nouvel essai automatique dans 30 s. <button type="button" class="seb-btn" data-seb-reload="1">Réessayer maintenant</button>' : 'Chargement de ton historique Polymarket…') + '</div>';
         if (extra) extra.innerHTML = "";
         viewEls.forEach(function (x) { if (x) x.innerHTML = ""; });
         if (toggleBar) toggleBar.hidden = true;
@@ -21365,20 +21579,19 @@ installPolyV2Compat(window);
       var noLetterAll = sebState.noLetter ? Object.keys(sebState.noLetter).length : 0;
       var noLetterBtn = sebState.noLetter
         ? '<button type="button" class="seb-btn seb-noletter-btn active" data-seb-noletter="1" title="Revenir à tous les paris">🔤 Sans lettre · ' + noLetterN + ' restant' + (noLetterN > 1 ? 's' : '') + ' sur ' + noLetterAll + ' ✕</button>'
-        : '<button type="button" class="seb-btn seb-noletter-btn" data-seb-noletter="1"' + (noLetterN ? ' title="Afficher seulement les paris sans lettre de confiance (S, A+, A, A-)"' : ' disabled title="Tous tes paris ont une lettre"') + '>🔤 Sans lettre · ' + noLetterN + '</button>';
-      var controls = '<div class="seb-controls">' +
-        sebSeg("Période", "data-seb-period", [["7", "7 j"], ["30", "30 j"], ["90", "90 j"], ["all", "Tout"]], sebState.period) +
+        : '<button type="button" class="seb-btn seb-noletter-btn" data-seb-noletter="1"' + (noLetterN ? ' title="Afficher seulement les paris sans lettre de confiance (S, A+, A, A-)"' : ' disabled title="Tous tes paris ont une lettre"') + '>🔤 ' + noLetterN + ' sans lettre</button>';
+      var propsDoneN = propsList.length - propsOpenN;
+      var filters = sebMenu("data-seb-period", [["7", "7 derniers jours"], ["30", "30 derniers jours"], ["90", "90 derniers jours"], ["all", "Toute la période", "Période"]], sebState.period, 3) +
         // Seb 2.0 has no Sport / Origine filter (on request, 2026-11-08)
-        (cfg.noSportOrigin ? '' : sebSeg("Sport", "data-seb-sport", [["all", "Tous"]].concat(Object.keys(sports).sort(function (a, b) { return sports[b] - sports[a]; }).map(function (k) { return [k, k + " " + (AN_SPORT_LABELS[k] || "") + " · " + sports[k]]; })), sebState.sport) +
-        sebSeg("Origine", "data-seb-origin", [["all", "Tous"], ["site", "📌 Snapshot du site"], ["other", "Hors site"]], sebState.origin)) +
-        sebSeg("Mise", "data-seb-stake", [["real", "Réelle"], ["flat", "1 000 $ avec cashout"], ["hold", "1 000 $ sans cashout"]], sebState.stakeMode) +
-        (propsList.length ? '<button type="button" class="seb-btn seb-props-btn' + (sebState.propsOpen ? ' active' : '') + '" data-seb-props="1" title="Tes paris long terme (saison, classement, relégation…)">⏳ Props · ' + propsOpenN + ' en cours' + (sebState.propsOpen ? ' ▴' : ' ▾') + '</button>' : '') +
-        (propsList.length > propsOpenN ? '<button type="button" class="seb-btn seb-props-btn' + (sebState.propsOpen && sebState.propsShowDone ? ' active' : '') + '" data-seb-props-fin="1" title="Tes props déjà réglés : la liste, le gain et le ROI">✅ Props terminés · ' + (propsList.length - propsOpenN) + '</button>' : '') +
-        noLetterBtn +
-      '</div>' +
-      (sebState.noLetter ? '<div class="empty-note" style="padding:0 4px 8px;">Seulement les ' + noLetterAll + ' paris qui n\'avaient pas de lettre au clic (graphiques et cartes compris). Une carte notée reste affichée pour que tu puisses mettre l\'ampleur ; reclique sur le bouton pour tout revoir.</div>' : '');
-      el.innerHTML = head + controls + (sebState.propsOpen ? sebPropsHtml(propsList) : '') +
-        '<div class="empty-note" style="padding:0 4px 10px;">' + esc(cfg.intro) + '</div>';
+        (cfg.noSportOrigin ? '' : sebMenu("data-seb-sport", [["all", "Tous les sports", "Sport"]].concat(Object.keys(sports).sort(function (a, b) { return sports[b] - sports[a]; }).map(function (k) { return [k, k + " " + (AN_SPORT_LABELS[k] || "") + " · " + sports[k]]; })), sebState.sport)) +
+        sebMenu("data-seb-stake", [["real", "Mise réelle"], ["flat", "1 000 $ avec cashout"], ["hold", "1 000 $ sans cashout"]], sebState.stakeMode) +
+        (sebState.origin !== "all" && !cfg.noSportOrigin ? '<button type="button" class="seb-btn active" data-seb-origin="all" title="Revenir à toutes les origines">' + (sebState.origin === "site" ? "📌 Snapshot du site" : "Hors site") + ' ✕</button>' : '') +
+        (propsList.length ? '<span class="seb-props-duo"><button type="button" class="seb-btn seb-props-btn' + (sebState.propsOpen && !sebState.propsShowDone ? ' active' : '') + '" data-seb-props="1" title="Tes paris long terme (saison, classement, relégation…)">⏳ ' + propsOpenN + ' props en cours</button>' +
+          (propsDoneN ? '<button type="button" class="seb-btn seb-props-btn' + (sebState.propsOpen && sebState.propsShowDone ? ' active' : '') + '" data-seb-props-fin="1" title="Tes props déjà réglés : la liste, le gain et le ROI">✅ ' + propsDoneN + ' terminé' + (propsDoneN > 1 ? 's' : '') + '</button>' : '') + '</span>' : '') +
+        (noLetterN || sebState.noLetter ? noLetterBtn : '');
+      drawBar(filters, cfg.noSportOrigin ? '' : sebSeg("Origine", "data-seb-origin", [["all", "Tous"], ["site", "📌 Snapshot du site"], ["other", "Hors site"]], sebState.origin));
+      el.innerHTML = (sebState.noLetter ? '<div class="empty-note" style="padding:0 4px 8px;">Seulement les ' + noLetterAll + ' paris qui n\'avaient pas de lettre au clic (graphiques et cartes compris). Une carte notée reste affichée pour que tu puisses mettre l\'ampleur ; reclique sur le bouton pour tout revoir.</div>' : '') +
+        (sebState.propsOpen ? sebPropsHtml(propsList) : '');
       renderStoreView(SEB_STORE);
       // Bets still running are always listed; finished ones only once
       // "Voir les paris terminés" is clicked (on request, 2026-10-24). Props
@@ -21580,10 +21793,10 @@ installPolyV2Compat(window);
         var n = nowCents(b), e = b.avg * 100;
         var pxCell = isOpen
           ? '<td class="pp-px" title="Prix d\'entrée → prix actuel. Le prix actuel = la probabilité que le marché donne à ton pari."><span class="seb-dim">' + cts(e) + '</span> <span class="pp-arr">→</span> <b class="' + (n >= e ? "pnl-pos" : "pnl-neg") + '">' + cts(n) + '</b>' +
-            '<div class="pp-chance"><i style="width:' + Math.max(0, Math.min(100, n)).toFixed(1) + '%"></i></div><div class="pp-sub">' + Math.round(n) + ' % de chances selon le marché</div></td>'
+            '<div class="pp-chance"><i style="width:' + Math.max(0, Math.min(100, n)).toFixed(1) + '%"></i></div><div class="pp-sub">' + Math.round(n) + ' % de chances</div></td>'
           : '<td class="pp-px"><span class="seb-dim">entrée</span> ' + cts(e) + '</td>';
         var tail = isOpen
-          ? '<td class="pp-num pnl-pos" title="' + esc(fmtUSDSigned(winGain)) + '"><b>' + sebPct(winRoi) + '</b><div class="pp-sub pnl-pos">' + sebEur(winGain, true) + '</div></td>' +
+          ? '<td class="pp-num pnl-pos" title="' + esc(fmtUSDSigned(winGain)) + '"><b>' + sebPct(winRoi) + '</b></td>' +
             '<td class="pp-num ' + sign(b.pnl) + '" title="' + esc(fmtUSDSigned(b.pnl)) + '"><b>' + sebPct(b.stake ? b.pnl / b.stake * 100 : 0) + '</b><div class="pp-sub ' + sign(b.pnl) + '">' + sebEur(b.pnl, true) + '</div></td>'
           : '<td class="pp-num" colspan="2" title="' + esc(fmtUSDSigned(b.pnl)) + '"><span class="pp-res ' + (b.pnl > 0 ? 'win' : 'lose') + '">' + (b.pnl > 0 ? "✓ Gagné " : "✗ Perdu ") + sebEur(b.pnl, true) + '</span> <span class="seb-dim">' + sebPct(b.stake ? b.pnl / b.stake * 100 : 0) + '</span></td>';
         return '<tr class="seb-props-row pp-row' + (isOpen ? '' : ' seb-props-done') + (sel[b.key] ? ' on' : '') + '" data-seb-prop="' + esc(b.key) + '" title="Clique pour ' + (sel[b.key] ? 'retirer ce prop de' : 'ajouter ce prop à') + ' la sélection">' +
@@ -21592,6 +21805,7 @@ installPolyV2Compat(window);
           '<td class="pp-bet" title="' + esc(b.title + " → " + b.outcome) + '"><span class="pp-sport">' + esc(b.sport || "") + '</span>' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(sebPropLabel(b)) + '</a>' : esc(sebPropLabel(b))) + '</td>' +
           noteCell(b) +
           '<td class="pp-num" title="' + esc(fmtUSD(b.stake)) + '"><b>' + sebEur(b.stake) + '</b></td>' +
+          (isOpen ? '<td class="pp-num pnl-pos" title="' + esc(fmtUSDSigned(winGain)) + '"><b>' + sebEur(winGain, true) + '</b></td>' : '') +
           pxCell + tail + '</tr>';
       };
       // Sortable columns (on request, 2026-12-06): click a header to sort the
@@ -21603,7 +21817,8 @@ installPolyV2Compat(window);
         note: function (b) { var i = CONFIDENCE_TIERS.indexOf(propConf(b)); return i < 0 ? null : i; }, // no letter: last
         stake: function (b) { return b.stake; },
         price: function (b) { return b.avg; },
-        win: function (b) { return b.avg > 0 ? b.stake * (1 / b.avg - 1) : 0; },
+        gain: function (b) { return b.avg > 0 ? b.stake * (1 / b.avg - 1) : 0; },
+        win: function (b) { return b.avg > 0 ? 1 / b.avg - 1 : 0; }, // the ROI, not the amount (on request, 2026-12-25)
         now: function (b) { return nowCents(b); },
         pnl: function (b) { return b.pnl; }
       };
@@ -21623,7 +21838,7 @@ installPolyV2Compat(window);
           return '<th class="sortable' + (on ? ' sorted' : '') + '" data-seb-prop-sort="' + which + ':' + c[0] + '"' + (c[3] ? ' colspan="' + c[3] + '"' : '') + ' title="Trier par ' + esc(c[2]) + '">' + c[1] + '<span class="sort-arrow">' + (on ? (st.dir === "asc" ? "▲" : "▼") : "↕") + '</span></th>';
         }).join("") + '</tr>';
       };
-      var head = sortHead("propsSort", [["due", "Se décide le", "date de résolution"], ["label", "Pari", "nom du pari"], ["note", "Note", "note de confiance"], ["stake", "Misé", "mise"], ["now", "Prix entrée → actuel", "prix actuel"], ["win", "Si gagné", "gain si gagné (en €)"], ["pnl", "Si revendu auj.", "valeur latente (en €)"]]);
+      var head = sortHead("propsSort", [["due", "Se décide le", "date de résolution"], ["label", "Pari", "nom du pari"], ["note", "Note", "note de confiance"], ["stake", "Misé", "mise"], ["gain", "Gain potentiel", "gain si gagné (en €)"], ["now", "Entrée → actuel", "prix actuel"], ["win", "Si gagné %", "ROI si gagné (en %)"], ["pnl", "Si revendu auj.", "valeur latente (en €)"]]);
       var headDone = sortHead("propsSortDone", [["due", "Réglé le", "date de règlement"], ["label", "Pari", "nom du pari"], ["note", "Note", "note de confiance"], ["stake", "Misé", "mise"], ["price", "Prix", "prix d'entrée"], ["pnl", "Résultat", "gain ou perte (en €)", 2]]);
       // Six views of the props still running (2026-11-30, the six pistes
       // of mockups/props-propositions.html, all asked for) — one at a time,
@@ -21710,7 +21925,7 @@ installPolyV2Compat(window);
         (showDone
           ? '<div class="seb-scroll"><table class="seb-tbl seb-props-tbl pp-tbl"><thead>' + headDone + '</thead><tbody>' + sortedBy(done, sebState.propsSortDone).map(row).join("") + '</tbody></table></div>'
           : nav + body) +
-        '<div class="pp-foot"><b>Si gagné</b> = ce que le pari rapporte s\'il est gagné, en % de la mise. <b>Si revendu auj.</b> = gain ou perte si tu le revendais maintenant. <b>Chances</b> = le prix actuel lu comme une probabilité. Montants en euros, ' + esc(rateNote) + ' — en $ au survol.</div>' +
+        '<div class="pp-foot"><b>Gain potentiel</b> = le bénéfice en euros si le pari est gagné. <b>Si gagné %</b> = ce même bénéfice en % de la mise. <b>Si revendu auj.</b> = gain ou perte si tu le revendais maintenant. <b>Chances</b> = le prix actuel lu comme une probabilité. Montants en euros, ' + esc(rateNote) + ' — en $ au survol.</div>' +
       '</div>';
     }
     // "Tes paris" row click → scroll to that bet's card below and flash it
@@ -21773,7 +21988,7 @@ installPolyV2Compat(window);
         renderSeb();
         return;
       }
-      if (el.hasAttribute("data-seb-props")) { sebState.propsOpen = !sebState.propsOpen; if (sebState.propsOpen) sebState.propsShowDone = false; renderSeb(); return; }
+      if (el.hasAttribute("data-seb-props")) { sebState.propsOpen = !(sebState.propsOpen && !sebState.propsShowDone); sebState.propsShowDone = false; renderSeb(); return; }
       if (el.hasAttribute("data-seb-props-fin")) { var finOn = sebState.propsOpen && sebState.propsShowDone; sebState.propsOpen = !finOn; sebState.propsShowDone = !finOn; renderSeb(); return; }
       if (el.hasAttribute("data-seb-props-done")) { sebState.propsShowDone = el.getAttribute("data-seb-props-done") === "1"; renderSeb(); return; }
       if (el.hasAttribute("data-seb-matrix")) { sebState.matrixOpen = !sebState.matrixOpen; renderOtherStats(SEB_STORE.load(), SEB_STORE); return; }
@@ -22879,9 +23094,12 @@ installPolyV2Compat(window);
     return tHome ? t + " vs. " + other : other + " vs. " + t;
   }
   // ---- labels inside a match card: the match is known, so « Exact Score: Real Betis Balompié 1 - 3 Como 1907? » → « Betis 1–3 Como »
-  var Q9_SHORT = [[/^Paris Saint-Germain$/, "PSG"], [/^Manchester United$/, "Man United"], [/^Manchester City$/, "Man City"], [/^Internazionale Milano$/, "Inter"], [/^Borussia Dortmund$/, "Dortmund"], [/^Bayern München$/, "Bayern"], [/^Atlético de Madrid$/, "Atlético"], [/^Brighton & Hove Albion$/, "Brighton"], [/^Tottenham Hotspur$/, "Tottenham"], [/^Wolverhampton Wanderers$/, "Wolves"], [/^Real Betis$/, "Betis"], [/^Olympique de Marseille$/, "Marseille"], [/^Olympique Lyonnais$/, "Lyon"], [/^West Ham United$/, "West Ham"], [/^Newcastle United$/, "Newcastle"], [/^Sporting Clube de Portugal$/, "Sporting"], [/^Bayer 04 Leverkusen$|^Bayer Leverkusen$/, "Leverkusen"], [/^Eintracht Frankfurt$/, "Francfort"], [/^Stade Rennais$/, "Rennes"], [/^Racing Club de Lens$/, "Lens"], [/^Stade Brestois 29$|^Stade Brestois$/, "Brest"]];
+  var Q9_SHORT = [[/^Paris Saint-Germain$/, "PSG"], [/^Manchester United$/, "Man United"], [/^Manchester City$/, "Man City"], [/^Internazionale Milano$/, "Inter"], [/^Borussia Dortmund$/, "Dortmund"], [/^Bayern München$/, "Bayern"], [/^Atlético de Madrid$/, "Atlético"], [/^Brighton & Hove Albion$/, "Brighton"], [/^Tottenham Hotspur$/, "Tottenham"], [/^Wolverhampton Wanderers$/, "Wolves"], [/^Real Betis$/, "Betis"], [/^Olympique de Marseille$/, "Marseille"], [/^Olympique Lyonnais$/, "Lyon"], [/^West Ham United$/, "West Ham"], [/^Newcastle United$/, "Newcastle"], [/^Sporting Clube de Portugal$/, "Sporting"], [/^Bayer 04 Leverkusen$|^Bayer Leverkusen$/, "Leverkusen"], [/^Eintracht Frankfurt$/, "Francfort"], [/^Stade Rennais$/, "Rennes"], [/^Racing(?: Club)? de Lens$/, "Lens"], [/^Stade Brestois 29$|^Stade Brestois$/, "Brest"]];
+  var Q9_NATIONS = { Spain: "Espagne", England: "Angleterre", Germany: "Allemagne", Italy: "Italie", Netherlands: "Pays-Bas", Belgium: "Belgique", Croatia: "Croatie", Serbia: "Serbie", Albania: "Albanie", Argentina: "Argentine", Brazil: "Brésil", Switzerland: "Suisse", Austria: "Autriche", Poland: "Pologne", Denmark: "Danemark", Sweden: "Suède", Norway: "Norvège", Turkey: "Turquie", "Türkiye": "Turquie", Greece: "Grèce", Scotland: "Écosse", Wales: "Pays de Galles", Ireland: "Irlande", Hungary: "Hongrie", Romania: "Roumanie", Czechia: "Tchéquie", Slovakia: "Slovaquie", Slovenia: "Slovénie", Ukraine: "Ukraine", Morocco: "Maroc", Algeria: "Algérie", Tunisia: "Tunisie", Senegal: "Sénégal", Mexico: "Mexique", "United States": "États-Unis", Japan: "Japon", Colombia: "Colombie", Finland: "Finlande", Iceland: "Islande", Georgia: "Géorgie" };
   function q9Short(n) {
-    var t = String(n || "").replace(/(^|\s)(FC|CF|AFC|SK|FK|KV|BV|SC|AC|CD|SSC|SS|RC|VfB|VfL|OSC|Balompié|Calcio|de Fútbol|Club)\.?(?=\s|$)/g, " ").replace(/\b\d{2,4}\b/g, " ").replace(/\s+/g, " ").trim();
+    if (/^Paris FC$/i.test(n)) return "Paris FC"; // not just « Paris », next to PSG
+    if (Object.prototype.hasOwnProperty.call(Q9_NATIONS, n)) return Q9_NATIONS[n];
+    var t = String(n || "").replace(/(^|\s)(FC|CF|AFC|SK|FK|KV|BV|SC|AC|CD|SSC|SS|RC|VfB|VfL|OSC|AS|OGC|SCO|ES|ACF|BC|TSG|AJ|KKS|SFP|FA|1\.|Balompié|Calcio|de Fútbol|Associação|de Futebol|Club)\.?(?=\s|$)/g, " ").replace(/\b\d{2,4}\b/g, " ").replace(/\s+/g, " ").trim();
     for (var i = 0; i < Q9_SHORT.length; i++) if (Q9_SHORT[i][0].test(t)) return Q9_SHORT[i][1];
     return t || String(n || "");
   }
