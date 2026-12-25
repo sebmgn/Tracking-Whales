@@ -473,6 +473,17 @@ test("📅 intervalle : bornes, bouts ouverts et chiffres de la fenêtre", () =>
   assert.deepEqual({ ...o }, { n: 3, pnl: -970, stake: 2500, win: 1, dec: 2 }); // the neutral cashout: in the money, out of the winrate
 });
 
+test("Bande de chaleur : paris par jour, trous, changement d'heure", () => {
+  const at = (m, d, h, no) => ({ date: new Date(2026, m - 1, d, h), no });
+  const c = T.rhythmCells([at(10, 23, 21, 1), at(10, 25, 1, 2), at(10, 25, 23, 3), at(10, 29, 0, 4)]); // 25/10 lasts 25 h in France
+  assert.equal(c.map((x) => x.n).join(""), "1020001");
+  assert.match(T.rhythmTip(c, 2), /25\/10 — 2 paris · trades n° 2, 3$/);
+  assert.equal(T.rhythmTip(c, 4), "du 26/10 au 28/10 — aucun pari pendant 3 jours");
+  const long = T.rhythmCells([at(1, 1, 12), at(12, 31, 12)]); // over 310 days: weeks
+  assert.equal(long.length, 53);
+  assert.equal(long.reduce((a, x) => a + x.n, 0), 2);
+});
+
 test("Épargne Avenir, cotes au centime : zones et seuils", () => {
   const p = (x) => ({ leaderPriceAtSnapshot: x, leaderName: "Yes", isManual: true });
   assert.equal(T.bucketKeyOf("eaprice", p(0.914)), "Moins de 92 ¢");

@@ -2203,6 +2203,8 @@
     margin-bottom: 2px;
   }
   .pnl-chart-weekly-svg { display: block; width: 100%; height: auto; margin-bottom: 8px; }
+  .pnl-rhythm-svg { display: block; width: 100%; height: auto; margin: 2px 0 0; }
+  .pnl-rhythm-day.on { stroke: var(--text); stroke-width: 1.2; }
   .pnl-chart-stake-svg { display: block; width: 100%; height: auto; margin: -2px 0 4px; }
   .stake-hit { cursor: pointer; }
   /* 📅 Intervalle: the mini curve with two handles above the PnL chart */
@@ -12196,6 +12198,63 @@ installPolyV2Compat(window);
       '<text x="' + (padL - 6) + '" y="' + (H - padB) + '" text-anchor="end" font-size="10" font-weight="700" fill="var(--text-dim)">' + esc(axisUsd(avg)) + '</text>' +
       bars + '</svg>';
   }
+  // Bande de chaleur (on request, 2026-12-25): one cell per calendar day above
+  // the curve, stronger colour = more bets that day. Its axis is TIME (months under
+  // it), unlike the curve's, which moves one even step per bet.
+  // Past 310 days a cell is a week, or the cells would be hairlines.
+  function rhythmCells(points) {
+    if (!points.length) return [];
+    var ts = points.map(function (p) { return rangeDayStart(p.date.getTime()); });
+    var t0 = Math.min.apply(null, ts), idx = function (t) { return Math.round((t - t0) / 86400000); }; // round: a clock change makes a 23 or 25 h day
+    var days = idx(Math.max.apply(null, ts)) + 1, step = days > 310 ? 7 : 1, cells = [];
+    for (var d = 0; d < days; d += step) cells.push({ from: rangeDayAdd(t0, d), to: rangeDayAdd(t0, Math.min(days, d + step) - 1), n: 0, nos: [] });
+    points.forEach(function (p, i) { var c = cells[Math.floor(idx(ts[i]) / step)]; c.n++; if (p.no) c.nos.push(p.no); });
+    return cells;
+  }
+  function rhythmTip(cells, i) {
+    var c = cells[i], a = i, b = i, span = function (f, t) { return f === t ? new Date(f).toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" }) : "du " + fmtDateShort(new Date(f)) + " au " + fmtDateShort(new Date(t)); };
+    if (c.n) return span(c.from, c.to) + " — " + c.n + " pari" + (c.n > 1 ? "s" : "") + (c.nos.length && c.nos.length <= 8 ? " · trade" + (c.nos.length > 1 ? "s" : "") + " n° " + c.nos.join(", ") : "");
+    while (a > 0 && !cells[a - 1].n) a--;
+    while (b < cells.length - 1 && !cells[b + 1].n) b++;
+    var len = Math.round((cells[b].to - cells[a].from) / 86400000) + 1;
+    return span(cells[a].from, cells[b].to) + " — aucun pari" + (len > 1 ? " pendant " + len + " jours" : "");
+  }
+  function buildRhythmStripSvg(points) {
+    var cells = rhythmCells(points), n = cells.length;
+    if (n < 2) return "";
+    var W = 1000, padL = 54, padR = 14, H = 29, cellH = 13, cw = (W - padL - padR) / n, gap = Math.min(1, cw * 0.2);
+    var max = Math.max.apply(null, cells.map(function (c) { return c.n; }));
+    var week = cells[0].to !== cells[0].from, lastX = -Infinity, lastM = null;
+    var out = cells.map(function (c, i) {
+      var x = padL + i * cw, d = new Date(c.to), m = d.getFullYear() * 12 + d.getMonth(), label = "";
+      if (m !== lastM) {
+        lastM = m;
+        // No name in the last pixels (it would be cut) nor on top of the previous one.
+        if (x - lastX > 34 && x < W - padR - 26) { lastX = x; label = '<text x="' + x.toFixed(1) + '" y="' + (H - 3) + '" font-size="10" fill="var(--text-dim)">' + esc(d.toLocaleDateString("fr-FR", { month: "short" })) + '</text>'; }
+      }
+      return '<rect class="pnl-rhythm-day" x="' + (x + gap / 2).toFixed(2) + '" y="2" width="' + (cw - gap).toFixed(2) + '" height="' + cellH + '" rx="' + Math.min(1.5, cw / 4).toFixed(2) + '" fill="' + (c.n ? 'var(--accent)' : 'var(--text-dim)') + '" fill-opacity="' + (c.n ? (0.25 + 0.75 * c.n / max).toFixed(2) : '0.1') + '"/>' +
+        '<rect class="pnl-rhythm-hit" x="' + x.toFixed(2) + '" y="0" width="' + cw.toFixed(2) + '" height="' + (cellH + 4) + '" fill="transparent" data-tip="' + esc(rhythmTip(cells, i)) + '"/>' + label;
+    }).join("");
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="pnl-rhythm-svg" role="img" aria-label="Rythme des paris : plus une case est marquée, plus il y a eu de paris ' + (week ? 'cette semaine-là' : 'ce jour-là') + '">' +
+      '<text x="' + (padL - 6) + '" y="12" text-anchor="end" font-size="10" fill="var(--text-dim)">Paris/' + (week ? 'sem.' : 'jour') + '</text>' + out + '</svg>';
+  }
+  function wireRhythmTooltip(box) {
+    var svg = box.querySelector(".pnl-rhythm-svg");
+    if (!svg) return;
+    var tip = document.createElement("div");
+    tip.className = "chart-tooltip";
+    box.appendChild(tip);
+    svg.querySelectorAll(".pnl-rhythm-hit").forEach(function (hit) {
+      var cell = hit.previousElementSibling;
+      hit.addEventListener("mouseenter", function () { cell.classList.add("on"); tip.textContent = hit.getAttribute("data-tip"); tip.classList.add("show"); });
+      hit.addEventListener("mousemove", function (ev) {
+        var r = box.getBoundingClientRect(), half = tip.offsetWidth / 2;
+        tip.style.left = Math.max(half, Math.min(r.width - half, ev.clientX - r.left)) + "px";
+        tip.style.top = (ev.clientY - r.top - 10) + "px";
+      });
+      hit.addEventListener("mouseleave", function () { cell.classList.remove("on"); tip.classList.remove("show"); });
+    });
+  }
   function wireStakeStripTooltip(box, snaps) {
     var svg = box.querySelector(".pnl-chart-stake-svg");
     if (!svg) return;
@@ -13218,7 +13277,7 @@ installPolyV2Compat(window);
       wireRangePanel(rangePts, cardsListIn, store);
       return;
     }
-    var chartHtml = buildHistoryChartSvg(series, { smooth: !!st.pnlChartSmooth, range: st.pnlRange, markers: cmpPolicyMarkers(cardsList, store), highlight: selMonth ? { from: selIdx[0], to: selIdx[selIdx.length - 1], label: selMonthLabel } : null }) + stakeStripToggleHtml(weeklySeries, st) + buildStakeStripSvg(weeklySeries, stakeStripMode(weeklySeries, st));
+    var chartHtml = buildRhythmStripSvg(weeklySeries) + buildHistoryChartSvg(series, { smooth: !!st.pnlChartSmooth, range: st.pnlRange, markers: cmpPolicyMarkers(cardsList, store), highlight: selMonth ? { from: selIdx[0], to: selIdx[selIdx.length - 1], label: selMonthLabel } : null }) + stakeStripToggleHtml(weeklySeries, st) + buildStakeStripSvg(weeklySeries, stakeStripMode(weeklySeries, st));
     var hintHtml = '<div class="chart-hint">Clique un point ou une barre de mise pour aller au trade correspondant — reclique pour revenir.</div>';
     var weeks = computeWeeklyPnlAligned(weeklySeries);
     var weeklyHtml = '<div class="pnl-chart-weekly">' +
@@ -13235,6 +13294,7 @@ installPolyV2Compat(window);
     if (box) {
       wireHistoryChartTooltip(box, chartSnaps);
       wireStakeStripTooltip(box, chartSnaps);
+      wireRhythmTooltip(box);
       box.querySelectorAll("[data-strip-mode]").forEach(function (b) {
         b.addEventListener("click", function () {
           if (b.disabled) return;
