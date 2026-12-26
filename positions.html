@@ -2626,6 +2626,15 @@
   .seb-top .snap-search input { width: 100%; padding: 5px 9px; font-size: 13px; min-width: 0; }
   .seb-bar { display: contents; }
   .seb-reload, .seb-menu-more { order: 3; }
+  .bk-ranges { order: 4; flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; }
+  .bk-ranges[hidden], .bk-range-reset[hidden] { display: none; }
+  .bk-range { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .bk-range-lbl { font-size: 12px; color: var(--text-dim); margin-right: 3px; }
+  .bk-range .seb-btn { color: var(--text); }
+  .bk-range .seb-btn.on { background: var(--text); color: var(--panel); border-color: var(--text); }
+  .bk-range-own { font-size: 12px; color: var(--text-dim); margin-left: 4px; }
+  .bk-range-own input { width: 46px; padding: 4px 6px; font: inherit; font-size: 12px; text-align: center; color: var(--text); background: var(--panel); border: 1px solid var(--panel-border); border-radius: 8px; }
+  .bk-range-own input:focus { outline: none; border-color: var(--accent); }
   .seb-menu { position: relative; }
   .seb-menu > summary { list-style: none; cursor: pointer; font-size: 12px; font-weight: 700; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); border-radius: 8px; padding: 5px 11px; white-space: nowrap; }
   .seb-menu > summary::-webkit-details-marker { display: none; }
@@ -22105,7 +22114,7 @@ installPolyV2Compat(window);
   // stored here but your letters / trash (small sebMeta records, like Seb).
   // SIMULATED TRACKING ONLY: no order is ever placed.
   var BK_START_DATE = new Date(2026, 11, 26, 15, 0), BK_MIN = 10000, BK_FLAT = 1000;
-  var BK = { bets: null, loading: false, err: null, at: 0, partial: 0, wide: {}, meta: null, wmeta: null, period: "all", sport: "all", trader: "all", stake: "flat", price: "his" };
+  var BK = { bets: null, loading: false, err: null, at: 0, partial: 0, wide: {}, meta: null, wmeta: null, period: "all", sport: "all", trader: "all", stake: "flat", price: "his", ranges: {} };
   // One compact day (see csAdd) → bets. X = the 10 k$ crossing [t, v, p, …]:
   // v his average price then, p the market price 10 min later.
   function bkBets(c) {
@@ -22144,9 +22153,70 @@ installPolyV2Compat(window);
   }
   function bkMeta() { var meta = {}; cachedStoredList(SNAPSHOTS_KEY).forEach(function (s) { if (s.sebMeta) meta[s.id] = s; }); return meta; }
   function bkSport(b) { return b.sp || (b.sp = sportEmojiFor(b.ti, b.ev)); }
+  // Three adjustable filters (on request, 2026-12-26): the trader's stake, his
+  // rating, the price. Buttons fill the « de … à … » boxes, which take any
+  // value. [from, to], null = no limit. The top is left out (50–70 then
+  // 70–100 share no bet), except for ratings, where « 7 à 8 » includes 8.
+  var BK_RANGES = [
+    { key: "size", label: "Mise du trader", unit: "k$", tip: "Total misé par le trader sur ce pari", all: "≥ 10 k$",
+      presets: [["≥ 20 k$", 20, null], ["≥ 50 k$", 50, null], ["≥ 100 k$", 100, null]], val: function (b) { return b.s / 1000; } },
+    { key: "note", label: "Note du trader", unit: "/ 10", tip: "La note actuelle du trader dans ta banque", all: "Toutes", incl: true,
+      presets: [["≥ 9", 9, null], ["≥ 8", 8, null], ["≥ 7", 7, null], ["≥ 6", 6, null]], val: function (b) { return WEIGHT_BY_NAME[b.tr]; } },
+    { key: "odds", label: "Cote", unit: "¢", tip: "Au prix choisi au-dessus (prix du trader, ou 10 min après)", all: "Toutes",
+      presets: [["< 50 ¢", null, 50], ["50 – 70 ¢", 50, 70], ["70 – 100 ¢", 70, 100]], val: function (b, price) { var v = price === "copy" ? b.p : b.v; return v == null ? null : Math.round(v * 1000) / 10; } }
+  ];
+  function bkRangesPass(b, ranges, price) {
+    return BK_RANGES.every(function (r) {
+      var lim = ranges[r.key], lo = lim ? lim[0] : null, hi = lim ? lim[1] : null;
+      if (lo == null && hi == null) return true;
+      var v = r.val(b, price);
+      return v != null && (lo == null || v >= lo) && (hi == null || v < hi || (!!r.incl && v === hi));
+    });
+  }
+  function bkRangeNum(txt) { // « 62,5 », « 62.5 ¢ », empty = no limit
+    var m = String(txt).replace(/\s/g, "").replace(",", ".").match(/^\d+(\.\d+)?/);
+    return m ? Number(m[0]) : null;
+  }
+  function bkRangeSet(key, lo, hi) {
+    if (lo != null && hi != null && lo > hi) { var x = lo; lo = hi; hi = x; }
+    BK.ranges[key] = [lo, hi];
+    BK_STORE.state.cardShown = 0;
+    bkRender();
+  }
+  // Built once, then only updated: a box being typed in keeps its focus.
+  function bkRangesRender(top) {
+    var row = top.querySelector(".bk-ranges");
+    if (!row) {
+      row = document.createElement("div");
+      row.className = "bk-ranges";
+      row.innerHTML = BK_RANGES.map(function (r) {
+        var box = function (i, ph) { return '<input type="text" inputmode="decimal" data-bk-lim="' + r.key + ':' + i + '" placeholder="' + ph + '" aria-label="' + r.label + (i ? ', maximum' : ', minimum') + '">'; };
+        return '<div class="bk-range" title="' + esc(r.tip) + '"><span class="bk-range-lbl">' + r.label + '</span>' +
+          [[r.all, null, null]].concat(r.presets).map(function (p) { return '<button type="button" class="seb-btn" data-bk-range="' + r.key + '" data-lo="' + (p[1] == null ? '' : p[1]) + '" data-hi="' + (p[2] == null ? '' : p[2]) + '">' + esc(p[0]) + '</button>'; }).join("") +
+          '<span class="bk-range-own">de ' + box(0, "min") + ' à ' + box(1, "max") + ' ' + r.unit + '</span></div>';
+      }).join("") + '<button type="button" class="seb-btn bk-range-reset" data-bk-range-reset="1">✕ Effacer ces filtres</button>';
+      top.appendChild(row);
+      row.addEventListener("change", function (e) {
+        var k = e.target.getAttribute("data-bk-lim");
+        if (!k) return;
+        k = k.split(":")[0];
+        var v = [0, 1].map(function (i) { return bkRangeNum(row.querySelector('[data-bk-lim="' + k + ':' + i + '"]').value); });
+        bkRangeSet(k, v[0], v[1]);
+      });
+    }
+    row.hidden = !BK.bets;
+    var any = false;
+    BK_RANGES.forEach(function (r) {
+      var lim = BK.ranges[r.key] || [null, null];
+      if (lim[0] != null || lim[1] != null) any = true;
+      [0, 1].forEach(function (i) { row.querySelector('[data-bk-lim="' + r.key + ':' + i + '"]').value = lim[i] == null ? "" : String(lim[i]).replace(".", ","); });
+      row.querySelectorAll('[data-bk-range="' + r.key + '"]').forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lo") === (lim[0] == null ? "" : String(lim[0])) && b.getAttribute("data-hi") === (lim[1] == null ? "" : String(lim[1]))); });
+    });
+    row.querySelector(".bk-range-reset").hidden = !any;
+  }
   function bkFiltered() {
     var from = BK.period === "all" ? 0 : Date.now() / 1000 - Number(BK.period) * 86400;
-    return (BK.bets || []).filter(function (b) { return b.ko >= from && (BK.sport === "all" || bkSport(b) === BK.sport) && (BK.trader === "all" || b.tr === BK.trader); });
+    return (BK.bets || []).filter(function (b) { return b.ko >= from && (BK.sport === "all" || bkSport(b) === BK.sport) && (BK.trader === "all" || b.tr === BK.trader) && bkRangesPass(b, BK.ranges, BK.price); });
   }
   function bkEnqueue(op, soon) {
     if (op.type === "setSide") { alert("Le résultat est lu directement sur Polymarket."); return; }
@@ -22237,6 +22307,7 @@ installPolyV2Compat(window);
       '<details class="seb-menu seb-menu-more"><summary title="Explications, corbeille" aria-label="Plus">⋯</summary><div class="seb-menu-box">' +
       '<p>Chaque fois qu\'un trader de ta banque atteint 10 000 $ d\'achats sur un camp avant le coup d\'envoi, le pari est enregistré ici, même site fermé. Deux traders sur le même pari font deux lignes. Suivi : ' + ((BK.meta && BK.meta.traders || []).length + (BK.wmeta && BK.wmeta.traders || []).length) + ' traders Polymarket ; ceux de Predict.fun ne sont pas couverts. Les paris du 6 au 26 décembre ont été repris avec les mêmes règles.</p></div></details>';
     if (trash) { if (BK_STORE.state.trashMode) bkBar.insertBefore(trash, bkBar.firstChild); else bkBar.querySelector(".seb-menu-more .seb-menu-box").appendChild(trash); }
+    bkRangesRender(bkBar.parentNode);
     main.innerHTML = !BK.bets ? '<div class="loading-state">' + (BK.err ? '⚠️ La récolte ne répond pas (' + esc(BK.err) + '). Clique ↻ pour réessayer.' : 'Chargement des paris…') + '</div>' :
       (BK.err || BK.partial ? '<div class="empty-note" style="padding:0 4px 8px;">⚠️ Lecture incomplète : clique ↻ pour réessayer.</div>' : '') +
       (noCopy ? '<div class="empty-note" style="padding:0 4px 8px;">' + noCopy + ' paris sans prix relevé 10 minutes après sont laissés de côté dans cette vue.</div>' : '');
@@ -22247,6 +22318,8 @@ installPolyV2Compat(window);
     var b = e.target.closest ? e.target.closest("button") : null;
     if (!b) return;
     if (b.hasAttribute("data-bk-reload")) { bkLoad(); return; }
+    if (b.hasAttribute("data-bk-range")) { bkRangeSet(b.getAttribute("data-bk-range"), bkRangeNum(b.getAttribute("data-lo")), bkRangeNum(b.getAttribute("data-hi"))); return; }
+    if (b.hasAttribute("data-bk-range-reset")) { BK.ranges = {}; BK_STORE.state.cardShown = 0; bkRender(); return; }
     if (b.hasAttribute("data-more-cards")) { BK_STORE.state.cardShown = (BK_STORE.state.cardShown || BK_STORE.cardPage) + BK_STORE.cardPage; renderStoreCards(BK_STORE); return; }
     ["period", "sport", "trader", "stake", "price"].forEach(function (k) {
       if (!b.hasAttribute("data-bk-" + k)) return;

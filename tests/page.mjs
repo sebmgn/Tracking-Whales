@@ -17,7 +17,7 @@ export const NAMES = [
   "snapCashoutTag", "snapCashoutFinalHtml", "snapOrigin", "isLongTermSlug",
   "compactForStorage", "applyOpToList", "isCompleteRecord",
   "storeListSafely", "readStoredList", "bigMem",
-  "sportToggle", "sportTierToggle", "sportFilterPasses", "sportPresets", "sportSelLabels", "snapSportBucket", "confBreakEvenRows", "guessCompFromTeams", "teamKey", "eaKeep", "eaButtonHtml", "originButtonsHtml", "cashoutNeutral", "tradeNumbers", "rangePasses", "rangeNormalize", "rangeStats", "rangeLabel", "rhythmCells", "rhythmTip", "rhythmPositions", "rhythmAt", "rhythmSpan", "betTitleFr", "bkBets", "bkRecords", "snapIsLoss", "bucketKeyOf", "bucketHas", "mbLabel", "mbPrice", "mbRecord", "isCmpSideList", "sebDefaultHidden", "pnlChartFilterList", "TAB_GROUPS",
+  "sportToggle", "sportTierToggle", "sportFilterPasses", "sportPresets", "sportSelLabels", "snapSportBucket", "confBreakEvenRows", "guessCompFromTeams", "teamKey", "eaKeep", "eaButtonHtml", "originButtonsHtml", "cashoutNeutral", "tradeNumbers", "rangePasses", "rangeNormalize", "rangeStats", "rangeLabel", "rhythmCells", "rhythmTip", "rhythmPositions", "rhythmAt", "rhythmSpan", "betTitleFr", "bkBets", "bkRecords", "bkRangesPass", "bkRangeNum", "snapIsLoss", "bucketKeyOf", "bucketHas", "mbLabel", "mbPrice", "mbRecord", "isCmpSideList", "sebDefaultHidden", "pnlChartFilterList", "TAB_GROUPS",
   "copyAutoRating", "copyCorrelationNote", "copyConviction", "copyVoteWeight", "COPY_PROFILES", "TRADERS",
   "SNAPSHOTS_STORE", "POSITIONS_STORE", "HYPOTHETICAL_FLAT_STAKE", "OTHER_SIDE_SENTINEL",
 ];

@@ -535,6 +535,23 @@ test("🧪 Test 10 k$ : seulement les 10 000 $ atteints avant le coup d'envoi", 
   assert.equal(k[0].leaderPriceAtSnapshot, 0.82);
 });
 
+test("🧪 Test 10 k$ : filtres mise, note et cote", () => {
+  const b = { tr: "JJJJ", s: 50000, v: 0.7, p: 0.68 }; // JJJJ : noté 8
+  const ok = (r, price = "his") => T.bkRangesPass(b, r, price);
+  assert.equal(ok({}), true);
+  assert.equal(ok({ size: [50, null] }), true);
+  assert.equal(ok({ size: [100, null] }), false);
+  assert.equal(ok({ note: [7, 8] }), true); // 8 compris
+  assert.equal(ok({ note: [8.5, null] }), false);
+  assert.equal(ok({ odds: [50, 70] }), false); // 70 ¢ va dans 70–100
+  assert.equal(ok({ odds: [70, 100] }), true);
+  assert.equal(ok({ odds: [50, 70] }, "copy"), true); // 68 ¢ dix minutes après
+  assert.equal(ok({ size: [20, null], note: [9, null] }), false); // les filtres s'ajoutent
+  assert.equal(T.bkRangesPass({ ...b, tr: "inconnu" }, { note: [1, null] }, "his"), false);
+  assert.equal(T.bkRangeNum("62,5 ¢"), 62.5);
+  assert.equal(T.bkRangeNum(""), null);
+});
+
 test("Épargne Avenir, cotes au centime : zones et seuils", () => {
   const p = (x) => ({ leaderPriceAtSnapshot: x, leaderName: "Yes", isManual: true });
   assert.equal(T.bucketKeyOf("eaprice", p(0.914)), "Moins de 92 ¢");
