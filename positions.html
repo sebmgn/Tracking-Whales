@@ -2626,6 +2626,9 @@
   .seb-top .snap-search input { width: 100%; padding: 5px 9px; font-size: 13px; min-width: 0; }
   .seb-bar { display: contents; }
   .seb-reload, .seb-menu-more { order: 3; }
+  .pnl-more > summary { font-weight: 600; font-size: 11.5px; padding: 4px 11px; border-radius: 999px; color: var(--text-dim); }
+  .pnl-more-list { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 5px; }
+  .pnl-more-list .pnl-chart-tier-chip { white-space: nowrap; }
   .bk-ranges { order: 4; flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; }
   .bk-ranges[hidden], .bk-range-reset[hidden] { display: none; }
   .bk-range { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -12554,7 +12557,7 @@ installPolyV2Compat(window);
   // "Tout" (null) plus the fixed lookback windows offered on the curve's
   // own time control — kept short since this is meant to be a quick,
   // low-friction toggle, not a full date-range picker.
-  var PNL_CHART_DAY_OPTIONS = [7, 30, 90];
+  var PNL_CHART_DAY_OPTIONS = [[7, "7 jours"], [30, "1 mois"], [90, "3 mois"], [null, "Tout"]];
   // "Depuis Sn" floor options for the console avancée's Période filter —
   // Monday-start weeks (weekStartOf, same bucketing "Paris par semaine"
   // already uses), numbered from the EARLIEST item in `list` — S1 always
@@ -12984,12 +12987,6 @@ installPolyV2Compat(window);
     }
     var smallN = cardsList.filter(isSmallStake).length;
     if (!st.showSmallStakes) cardsList = cardsList.filter(function (s) { return !isSmallStake(s); });
-    // Counted only when the Sports list is open or a sport is picked — never
-    // at the page's first draw, which runs before the sport tables exist
-    // (snapSportBucket needs them) and has no use for it.
-    var sportCounts = {};
-    if (st.pnlChartSportOpen || sportFilterOn(st)) cardsList.forEach(function (s) { var k = snapSportBucket(s); sportCounts[k] = (sportCounts[k] || 0) + 1; });
-    var sportKeys = Object.keys(sportCounts).sort(function (a, b) { return sportCounts[b] - sportCounts[a]; });
     if (sportFilterOn(st)) cardsList = cardsList.filter(function (s) { return sportFilterPasses(st, s); });
     var decidedAll = cardsList.filter(function (s) { return !!s.winningSide; });
     // Independent of tierCardFilter/snapDistCellFilter/noteCardFilter above
@@ -13176,42 +13173,15 @@ installPolyV2Compat(window);
           ' style="' + (active ? 'background:' + color + ';border-color:' + color + ';color:#fff;' : 'color:' + color + ';border-color:' + color + ';') + '">' + esc(t) + '</button>';
       }).join("") +
     '</div>';
-    var noteOptionsHtml = '<option value="">Toutes</option>' + NOTE_WR_BINS.map(function (b) {
-      var sel = st.pnlChartNoteFilter === b[0] ? ' selected' : '';
-      return '<option value="' + b[0] + '"' + sel + '>' + b[0] + '–' + b[1] + '</option>';
-    }).join("");
-    var timeOptionsHtml = '<option value=""' + (st.pnlChartDays == null ? ' selected' : '') + '>Tout</option>' + PNL_CHART_DAY_OPTIONS.map(function (d) {
-      return '<option value="' + d + '"' + (st.pnlChartDays === d ? ' selected' : '') + '>' + d + ' j</option>';
-    }).join("");
+    var periodChipsHtml = '<div class="pnl-chart-tier-chips" title="Ne garder que les paris récents : courbe, stats et cartes suivent"><span class="pnl-chart-tier-chips-label">Période</span>' +
+      PNL_CHART_DAY_OPTIONS.map(function (o) {
+        var on = !st.pnlRange && (st.pnlChartDays || null) === o[0];
+        return '<button type="button" class="pnl-chart-tier-chip pnl-chart-small-btn' + (on ? ' active' : '') + '" data-period-days="' + (o[0] || '') + '" aria-pressed="' + on + '"' + (st.pnlChartConsoleOpen ? ' disabled' : '') + '>' + o[1] + '</button>';
+      }).join("") + '</div>';
     // Select ids are prefixed per-store — both panels' chart boxes exist in
     // the DOM at once (hidden, not removed, when their tab isn't active), so
     // a bare id would let getElementById silently grab the wrong store's select.
     var idp = store.name + "-";
-    // Trader filter (on request): checkboxes, not a select — several traders
-    // at once, OR semantics ("VeryLucky888 et swisstony" shows trades with
-    // either). A popover instead of a full chip row (TRADERS_BY_WEIGHT can
-    // be 50+ names — see the "Three plain selects" note above) — its own
-    // open/closed flag lives in store.state so it survives the re-render
-    // every checkbox click triggers, instead of closing after each pick.
-    var traderFilterCount = st.pnlChartTraderFilter.length;
-    var traderFilterAllSelected = traderFilterCount >= TRADERS_BY_WEIGHT.length;
-    var traderPopoverListHtml = TRADERS_BY_WEIGHT.map(function (t) {
-      var checked = st.pnlChartTraderFilter.indexOf(t.name) !== -1;
-      return '<label><input type="checkbox" data-trader="' + esc(t.name) + '"' + (checked ? ' checked' : '') + ' /> ' + esc(t.name) + '</label>';
-    }).join("");
-    var traderPopoverActionsHtml = '<div class="pnl-chart-trader-popover-actions">' +
-      (!traderFilterAllSelected ? '<button type="button" class="pnl-chart-trader-popover-reset" id="' + idp + 'pnlChartTraderSelectAll">✓ Tout sélectionner</button>' : '') +
-      (traderFilterCount ? '<button type="button" class="pnl-chart-trader-popover-reset" id="' + idp + 'pnlChartTraderReset">✕ Tout désélectionner</button>' : '') +
-    '</div>';
-    var traderFilterHtml = '<div class="pnl-chart-trader-filter">' +
-      '<button type="button" id="' + idp + 'pnlChartTraderBtn" class="pnl-chart-trader-filter-btn' + (traderFilterCount ? ' active' : '') + '">Traders' + (traderFilterCount ? ' <span class="pnl-chart-trader-filter-count">' + traderFilterCount + '</span>' : '') + '</button>' +
-      (st.pnlChartTraderFilterOpen
-        ? '<div class="pnl-chart-trader-popover">' +
-            traderPopoverActionsHtml +
-            '<div class="pnl-chart-trader-popover-list" id="' + idp + 'pnlChartTraderList">' + traderPopoverListHtml + '</div>' +
-          '</div>'
-        : '') +
-    '</div>';
     // Test comparatif (store.cmpChartFilters, on request 2026-10-23): its
     // captures are all Comparaison bets with no note and no trader, so the
     // bar swaps Type / Note / Traders (and the console) for Delta ≥ and
@@ -13222,50 +13192,41 @@ installPolyV2Compat(window);
         return '<option value="' + o[0] + '"' + (String(st[key] == null ? "" : st[key]) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
       }).join("") + '</select></label>';
     }
-    var spSel = sportSel(st), spKeys = Object.keys(spSel).filter(function (k) { return k !== SPORT_OTHERS; }), spN = Object.keys(spSel).length;
-    var sportFilterHtml = '<div class="pnl-chart-trader-filter">' +
-      '<button type="button" id="' + idp + 'pnlChartSportBtn" class="pnl-chart-trader-filter-btn' + (spN ? ' active' : '') + '" title="Ne garder qu\'un ou plusieurs sports ou compétitions : graphique, stats et listes suivent">Sports' + (spN ? ' <span class="pnl-chart-trader-filter-count">' + spN + '</span>' : '') + '</button>' +
-      (st.pnlChartSportOpen ? '<div class="pnl-chart-trader-popover">' +
-        '<div class="pnl-chart-trader-popover-actions">' + (spN ? '<button type="button" class="pnl-chart-trader-popover-reset" data-sport-pick="">✕ Tous les sports</button>' : '') + '<button type="button" class="pnl-chart-trader-popover-reset" id="' + idp + 'pnlChartSportClose">Fermer</button></div>' +
-        '<div class="pnl-chart-trader-popover-list">' + sportKeys.concat(spKeys.filter(function (k) { return sportKeys.indexOf(k) === -1; })).map(function (k) {
-          var own = Object.prototype.hasOwnProperty.call(spSel, k);
-          return '<label><input type="checkbox" data-sport-pick="' + esc(k) + '"' + (own ? ' checked' : '') + ' /> ' + esc(k) + (own && spSel[k] ? ' <b>(' + esc(spSel[k].join("/") || "aucun") + ')</b>' : '') + ' <span class="type-dim">· ' + (sportCounts[k] || 0) + '</span></label>';
-        }).join("") + (spSel[SPORT_OTHERS] ? '<div class="type-dim" style="padding:4px 2px 0;">Autres sports : seulement ' + esc(spSel[SPORT_OTHERS].join(" et ")) + '</div>' : '') + '</div></div>' : '') +
-    '</div>' + sportPresets().map(function (pr) {
+    // Simplified bar (on request, 2026-12-26): Type, Note, Traders and Sports
+    // are gone; the rarely used switches sit behind one small « ⋯ Détails ».
+    var spSel = sportSel(st);
+    var sportPresetsHtml = sportPresets().map(function (pr) {
       var on = sportSelSame(spSel, pr.sel);
       return '<button type="button" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (on ? ' active' : '') + '" data-sport-preset="' + pr.key + '" aria-pressed="' + on + '" title="' + esc(pr.title + (on ? " — reclique pour tout réafficher" : "")) + '">' + (on ? '✓ ' : '') + esc(pr.label) + '</button>';
     }).join("");
+    // a sport picked elsewhere (Sports view, presets) can always be undone here
+    var sportOnHtml = sportFilterOn(st) ? '<button type="button" class="pnl-chart-tier-chip pnl-chart-small-btn active" data-sport-pick="" title="Revenir à tous les sports">✕ ' + esc(sportSelLabels(st).join(" + ")) + '</button>' : '';
+    // « Sans cashout » (on request, 2026-12-26): bets sold early count as if held.
+    var holdHtml = store.cashHold ? '<div class="pnl-chart-tier-chips" title="Sans : chaque pari revendu avant la fin est compté comme si tu l\'avais gardé, gagné ou perdu selon le résultat final"><span class="pnl-chart-tier-chips-label">💸 Cashouts</span>' +
+      [["", "Avec"], ["1", "Sans (gardés jusqu\'au bout)"]].map(function (o) {
+        var on = store.cashHold.on() === !!o[0];
+        return '<button type="button" class="pnl-chart-tier-chip pnl-chart-small-btn' + (on ? ' active' : '') + '" data-cash-hold="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + '</button>';
+      }).join("") + '</div>' : '';
     var cmpMode = !!store.cmpChartFilters;
+    var detailsHtml = '<details class="seb-menu pnl-more"' + (st.pnlMoreOpen ? ' open' : '') + '><summary title="Championnats, petites mises, cashouts, console avancée">⋯ Détails</summary><div class="seb-menu-box"><div class="pnl-more-list">' +
+      sportPresetsHtml +
+      '<button type="button" id="' + idp + 'pnlChartSmallBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.showSmallStakes ? '' : ' active') + '" aria-pressed="' + !st.showSmallStakes + '" title="' + (st.showSmallStakes ? 'Les paris de moins de ' + SMALL_STAKE_USD + ' $ de mise réelle sont comptés. Clique pour les ignorer dans le graphique, les stats et les listes.' : 'Les paris de moins de ' + SMALL_STAKE_USD + ' $ de mise réelle sont ignorés dans le graphique, les stats et les listes' + (smallN ? ' (' + smallN + ' ici)' : '') + '. Clique pour les compter.') + '">' + (st.showSmallStakes ? 'Mises < ' + SMALL_STAKE_USD + ' $ comptées' : '✓ Sans les mises < ' + SMALL_STAKE_USD + ' $' + (smallN ? ' · ' + smallN + ' ignorée' + (smallN > 1 ? 's' : '') : '')) + '</button>' +
+      (store.openFirst && (cashoutN || st.showCashouts) ? '<button type="button" id="' + idp + 'pnlChartCashoutBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.showCashouts ? '' : ' active') + '" aria-pressed="' + !st.showCashouts + '" title="' + (st.showCashouts ? 'Les paris revendus avant la fin (cashouts) sont comptés. Clique pour les retirer du graphique, des stats et des listes.' : 'Les paris revendus avant la fin (cashouts) sont retirés du graphique, des stats et des listes. Clique pour les compter.') + '">' + (st.showCashouts ? '💸 Cashouts comptés' : '✓ Sans les cashouts · ' + cashoutN + ' masqué' + (cashoutN > 1 ? 's' : '')) + '</button>' : '') +
+      (cmpMode ? '' : '<button type="button" id="' + idp + 'pnlChartConsoleBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.pnlChartConsoleOpen ? ' active' : '') + '" title="Manuel, Auto, Comparaison, Props et Fin de match, chacun avec ses propres filtres">⚙ Console avancée' + (st.pnlChartConsoleOpen ? ' · fermer' : '') + '</button>') +
+      '</div></div></details>';
     var controlsHtml = '<div class="pnl-chart-filters">' +
-      (cmpMode ? cmpSelect("cmpMinDelta", "Delta ≥", [100, 125, 150, 200]) + cmpSelect("cmpMinRoi", "ROI Polymarket ≥", [5, 7, 10, 15, 20]) + tierChipsHtml +
-        '<label>Période <select id="' + idp + 'pnlChartTimeSelect">' + timeOptionsHtml + '</select></label>' :
-      // "Cote" select removed and "Manuel / Auto" added here (on request,
-      // 2026-10-10) — the same split the console avancée makes, as a plain filter.
-      (store.originChips ? originChipsHtml(st) :
-      '<label>Type <select id="' + idp + 'pnlChartOriginSelect"' + (st.pnlChartConsoleOpen ? " disabled" : "") + '>' +
-        [["", "Tout"], ["manual", "✍️ Manuel"], ["auto", "🎯 Auto"], ["cmp", "⚖️ Comparaison"], ["props", "⏳ Props"], ["fin", "⏱️ Fin de match"]].map(function (o) {
-          return '<option value="' + o[0] + '"' + (st.pnlChartOriginFilter === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
-        }).join("") + '</select></label>') +
-      momentChipsHtml(st) +
-      tierChipsHtml +
-      '<label>Note <select id="' + idp + 'pnlChartNoteSelect"' + (st.pnlChartConsoleOpen ? " disabled" : "") + '>' + noteOptionsHtml + '</select></label>' +
-      '<label>Période <select id="' + idp + 'pnlChartTimeSelect"' + (st.pnlChartConsoleOpen ? " disabled" : "") + '>' + timeOptionsHtml + '</select></label>' +
-      traderFilterHtml) +
+      (cmpMode ? cmpSelect("cmpMinDelta", "Delta ≥", [100, 125, 150, 200]) + cmpSelect("cmpMinRoi", "ROI Polymarket ≥", [5, 7, 10, 15, 20]) + tierChipsHtml :
+      momentChipsHtml(st) + tierChipsHtml) +
+      periodChipsHtml +
       '<button type="button" id="' + idp + 'pnlRangeBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.pnlRange || st.pnlRangeOpen ? ' active' : '') + '" aria-expanded="' + !!st.pnlRangeOpen + '" title="Choisir une période en glissant deux poignées : courbe, stats et cartes ne gardent que ces paris">📅 ' + (st.pnlRange ? esc(rangeLabel(st.pnlRange)) : 'Intervalle') + (st.pnlRangeOpen ? ' ▴' : ' ▾') + '</button>' +
       '<button type="button" id="' + idp + 'pnlChartDatesBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.pnlChartDates ? ' active' : '') + '" aria-pressed="' + !!st.pnlChartDates + '" title="' + (st.pnlChartDates ? 'La courbe suit le calendrier, comme la bande de chaleur. Reclique pour un cran égal par pari' : 'Placer chaque pari à sa vraie date, aligné avec la bande de chaleur') + '">📆 Dates réelles</button>' +
       '<button type="button" id="' + idp + 'pnlChartSmoothBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn' + (st.pnlChartSmooth ? ' active' : '') + '" title="' + (st.pnlChartSmooth ? 'Revenir à la courbe avec un point par pari' : 'Lisser la courbe (moyenne glissante, sans les points)') + '">' + (st.pnlChartSmooth ? '• Afficher les points' : '〰 Courbe lissée') + '</button>' +
-      sportFilterHtml +
-      '<button type="button" id="' + idp + 'pnlChartSmallBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.showSmallStakes ? '' : ' active') + '" aria-pressed="' + !st.showSmallStakes + '" title="' + (st.showSmallStakes ? 'Les paris de moins de ' + SMALL_STAKE_USD + ' $ de mise réelle sont comptés. Clique pour les ignorer dans le graphique, les stats et les listes.' : 'Les paris de moins de ' + SMALL_STAKE_USD + ' $ de mise réelle sont ignorés dans le graphique, les stats et les listes' + (smallN ? ' (' + smallN + ' ici)' : '') + '. Clique pour les compter.') + '">' + (st.showSmallStakes ? 'Mises < ' + SMALL_STAKE_USD + ' $ comptées' : '✓ Sans les mises < ' + SMALL_STAKE_USD + ' $' + (smallN ? ' · ' + smallN + ' ignorée' + (smallN > 1 ? 's' : '') : '')) + '</button>' +
-      (store.openFirst && (cashoutN || st.showCashouts) ? '<button type="button" id="' + idp + 'pnlChartCashoutBtn" class="pnl-chart-tier-chip pnl-chart-smooth-btn pnl-chart-small-btn' + (st.showCashouts ? '' : ' active') + '" aria-pressed="' + !st.showCashouts + '" title="' + (st.showCashouts ? 'Les paris revendus avant la fin (cashouts) sont comptés. Clique pour les retirer du graphique, des stats et des listes.' : 'Les paris revendus avant la fin (cashouts) sont retirés du graphique, des stats et des listes. Clique pour les compter.') + '">' + (st.showCashouts ? '💸 Cashouts comptés' : '✓ Sans les cashouts · ' + cashoutN + ' masqué' + (cashoutN > 1 ? 's' : '')) + '</button>' : '') +
+      holdHtml + sportOnHtml +
+      detailsHtml +
       (store.allowSimStakeSlider ? '<label class="pnl-chart-sim-slider" title="Recalcule la courbe et le tableau hebdo ci-dessous avec cette mise à plat au lieu de ' + fmtUSD(HYPOTHETICAL_FLAT_STAKE) + '">Et si je misais <input type="range" id="' + idp + 'pnlChartSimStakeRange" min="100" max="5000" step="100" value="' + simStake + '" /> <span class="pnl-chart-sim-stake-value mono" id="' + idp + 'pnlChartSimStakeValue">' + fmtUSD(simStake) + '</span> / pari ?</label>' : '') +
     '</div>';
-    // Console avancée (on request): big button above everything else —
-    // opening it disables the simple Confiance/Note/Période
-    // controls above (still visible so their current value isn't hidden)
-    // rather
-    // than hiding them, since the console's own per-ligne filters take
-    // over computing the curve while it's open.
-    var consoleToggleHtml = '<button type="button" id="' + idp + 'pnlChartConsoleBtn" class="pnl-chart-console-btn' + (st.pnlChartConsoleOpen ? ' active' : '') + '">⚙ Console avancée — Manuel, Auto, Comparaison, Props, Fin de match, filtres détaillés' + (st.pnlChartConsoleOpen ? ' · fermer ▴' : ' ▾') + '</button>';
+    // Console avancée: opened from « ⋯ Détails » (2026-12-26). While open it
+    // disables Moment / Confiance / Période, its own filters take over.
     var consolePanelHtml = "";
     if (st.pnlChartConsoleOpen) {
       consolePanelHtml = '<div class="compare-console">' +
@@ -13350,7 +13311,7 @@ installPolyV2Compat(window);
     var boxId = store.name + "-snapPnlChartBox";
     if (series.length < 2) {
       el.innerHTML = '<div class="chart-box" id="' + boxId + '">' +
-        headerHtml + consoleToggleHtml + controlsHtml + consolePanelHtml + rangePanelHtml(rangePts, store) +
+        headerHtml + controlsHtml + consolePanelHtml + rangePanelHtml(rangePts, store) +
         '<div class="empty-note" style="padding:14px 0;">Pas assez de snapshots décidés pour ces critères.</div></div>';
       wirePnlChartFilterControls(cardsList, store);
       wireCompareConsole(el, cardsList, store);
@@ -13366,7 +13327,7 @@ installPolyV2Compat(window);
       weeklyTableHtml(weeks, store) +
     '</div>';
     var drawdownBlockHtml = drawdownHtml(series, st.drawdownOpen);
-    el.innerHTML = '<div class="chart-box" id="' + boxId + '">' + headerHtml + (cmpMode ? '' : consoleToggleHtml) + controlsHtml + consolePanelHtml + rangePanelHtml(rangePts, store) + chartHtml + hintHtml + (cmpMode ? '' : pnlCompareHtml(comparePts, st)) + drawdownBlockHtml + weeklyHtml + '</div>';
+    el.innerHTML = '<div class="chart-box" id="' + boxId + '">' + headerHtml + controlsHtml + consolePanelHtml + rangePanelHtml(rangePts, store) + chartHtml + hintHtml + (cmpMode ? '' : pnlCompareHtml(comparePts, st)) + drawdownBlockHtml + weeklyHtml + '</div>';
     wirePnlChartFilterControls(cardsList, store);
     wireCompareConsole(el, cardsList, store);
     wireRangePanel(rangePts, cardsListIn, store);
@@ -13472,19 +13433,6 @@ installPolyV2Compat(window);
     }).join("") + '</div>';
     return '<div class="pnl-compare open">' + bar + legend + svg + (note ? '<div class="tier-wr-note">' + esc(note) + '</div>' : '') + '</div>';
   }
-  function originChipsHtml(st) {
-    var cur = [].concat(st.pnlChartOriginFilter || []);
-    var dis = st.pnlChartConsoleOpen ? ' disabled' : '';
-    return '<div class="pnl-chart-tier-chips" title="Filtre la courbe sur une ou plusieurs catégories — clique pour cocher/décocher">' +
-      '<span class="pnl-chart-tier-chips-label">Type</span>' +
-      '<button type="button" class="pnl-chart-tier-chip' + (!cur.length ? ' active' : '') + '" data-origin-chip=""' + dis + '>Tout</button>' +
-      ORIGIN_KEYS.map(function (k) {
-        var on = cur.indexOf(k) !== -1, c = ORIGIN_COLORS[k];
-        return '<button type="button" class="pnl-chart-tier-chip' + (on ? ' active' : '') + '" data-origin-chip="' + k + '"' + dis +
-          ' style="' + (on ? 'background:' + c + ';border-color:' + c + ';color:#fff;' : 'color:' + c + ';border-color:' + c + ';') + '">' + ORIGIN_ICONS[k] + ' ' + ORIGIN_LABELS[k] + '</button>';
-      }).join("") +
-    '</div>';
-  }
   // Re-attached on every render (the selects are rebuilt from scratch each
   // time, same as everything else in this box) — plain `change` listeners,
   // no delegation needed since there's only ever one of each on the page.
@@ -13494,13 +13442,18 @@ installPolyV2Compat(window);
   function wirePnlChartFilterControls(cardsList, store) {
     var idp = store.name + "-";
     var oddsSelect = document.getElementById(idp + "pnlChartOddsSelect");
-    var originSelect = document.getElementById(idp + "pnlChartOriginSelect");
-    if (originSelect) originSelect.addEventListener("change", function () {
-      store.state.pnlChartOriginFilter = originSelect.value;
-      renderSnapPnlChart(cardsList, store);
+    var chartBox = document.getElementById(idp + "snapPnlChartBox"), moreBox = chartBox && chartBox.querySelector("details.pnl-more");
+    if (moreBox) moreBox.addEventListener("toggle", function () { if (moreBox.isConnected) store.state.pnlMoreOpen = moreBox.open; });
+    if (chartBox) chartBox.querySelectorAll("[data-cash-hold]").forEach(function (btn) {
+      btn.addEventListener("click", function () { store.cashHold.set(!!btn.getAttribute("data-cash-hold")); });
     });
-    var noteSelect = document.getElementById(idp + "pnlChartNoteSelect");
-    var timeSelect = document.getElementById(idp + "pnlChartTimeSelect");
+    if (chartBox) chartBox.querySelectorAll("[data-period-days]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        store.state.pnlChartDays = Number(btn.getAttribute("data-period-days")) || null;
+        store.state.pnlRange = null; // one period at a time
+        renderSnapPnlChart(cardsList, store);
+      });
+    });
     if (oddsSelect) oddsSelect.addEventListener("change", function () {
       var v = oddsSelect.value;
       store.state.pnlChartOddsFilter = v ? v.split("-").map(Number) : null;
@@ -13511,24 +13464,11 @@ installPolyV2Compat(window);
     // in the DOM at once, hidden but not removed, so an unscoped query here
     // would also wire the other store's chips.
     var tierChipsBox = document.getElementById(idp + "snapPnlChartBox");
-    if (tierChipsBox) tierChipsBox.querySelectorAll("[data-origin-chip]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var k = btn.getAttribute("data-origin-chip");
-        var cur = [].concat(store.state.pnlChartOriginFilter || []);
-        var next = !k ? [] : (cur.indexOf(k) !== -1 ? cur.filter(function (x) { return x !== k; }) : cur.concat([k]));
-        store.state.pnlChartOriginFilter = ORIGIN_KEYS.filter(function (x) { return next.indexOf(x) !== -1; });
-        renderSnapPnlChart(cardsList, store);
-      });
-    });
     if (tierChipsBox) tierChipsBox.querySelectorAll("[data-moment-chip]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         store.state.pnlChartMoment = btn.getAttribute("data-moment-chip");
         renderSnapPnlChart(cardsList, store);
       });
-    });
-    var sportBtn = document.getElementById(idp + "pnlChartSportBtn"), sportClose = document.getElementById(idp + "pnlChartSportClose");
-    [sportBtn, sportClose].forEach(function (b) {
-      if (b) b.addEventListener("click", function () { store.state.pnlChartSportOpen = b === sportBtn ? !store.state.pnlChartSportOpen : false; renderSnapPnlChartOnly(cardsList, store); });
     });
     if (tierChipsBox) tierChipsBox.querySelectorAll("[data-sport-preset]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -13578,15 +13518,6 @@ installPolyV2Compat(window);
         renderSnapPnlChart(cardsList, store);
       });
     });
-    if (noteSelect) noteSelect.addEventListener("change", function () {
-      store.state.pnlChartNoteFilter = noteSelect.value ? Number(noteSelect.value) : null;
-      renderSnapPnlChart(cardsList, store);
-    });
-    if (timeSelect) timeSelect.addEventListener("change", function () {
-      store.state.pnlChartDays = timeSelect.value ? Number(timeSelect.value) : null;
-      if (store.state.pnlChartDays) store.state.pnlRange = null; // one period at a time
-      renderSnapPnlChart(cardsList, store);
-    });
     ["cmpMinDelta", "cmpMinRoi"].forEach(function (key) {
       var sel = document.getElementById(idp + key);
       if (sel) sel.addEventListener("change", function () {
@@ -13603,32 +13534,6 @@ installPolyV2Compat(window);
     if (smoothBtn) smoothBtn.addEventListener("click", function () {
       store.state.pnlChartSmooth = !store.state.pnlChartSmooth;
       renderSnapPnlChartOnly(cardsList, store); // only the curve changes
-    });
-    var traderBtn = document.getElementById(idp + "pnlChartTraderBtn");
-    if (traderBtn) traderBtn.addEventListener("click", function () {
-      store.state.pnlChartTraderFilterOpen = !store.state.pnlChartTraderFilterOpen;
-      renderSnapPnlChart(cardsList, store);
-    });
-    var traderSelectAll = document.getElementById(idp + "pnlChartTraderSelectAll");
-    if (traderSelectAll) traderSelectAll.addEventListener("click", function () {
-      store.state.pnlChartTraderFilter = TRADERS_BY_WEIGHT.map(function (t) { return t.name; });
-      renderSnapPnlChart(cardsList, store);
-    });
-    var traderReset = document.getElementById(idp + "pnlChartTraderReset");
-    if (traderReset) traderReset.addEventListener("click", function () {
-      store.state.pnlChartTraderFilter = [];
-      renderSnapPnlChart(cardsList, store);
-    });
-    var traderList = document.getElementById(idp + "pnlChartTraderList");
-    if (traderList) traderList.querySelectorAll("input[type=checkbox]").forEach(function (cb) {
-      cb.addEventListener("change", function () {
-        var name = cb.getAttribute("data-trader");
-        var filter = store.state.pnlChartTraderFilter;
-        var idx = filter.indexOf(name);
-        if (cb.checked) { if (idx === -1) filter.push(name); }
-        else if (idx !== -1) { filter.splice(idx, 1); }
-        renderSnapPnlChart(cardsList, store);
-      });
     });
     var consoleBtn = document.getElementById(idp + "pnlChartConsoleBtn");
     if (consoleBtn) consoleBtn.addEventListener("click", function () {
@@ -14188,7 +14093,10 @@ installPolyV2Compat(window);
   // Header menus of the Seb tabs: one open at a time, closed by a click elsewhere or Escape.
   document.addEventListener("click", function (e) {
     var inside = e.target.closest ? e.target.closest(".seb-menu") : null;
-    document.querySelectorAll(".seb-menu[open]").forEach(function (m) { if (m !== inside) m.open = false; });
+    document.querySelectorAll(".seb-menu[open]").forEach(function (m) {
+      // a switch inside « ⋯ Détails » redraws the chart: its new copy stays open
+      if (m !== inside && !(inside && inside.classList.contains("pnl-more") && m.classList.contains("pnl-more"))) m.open = false;
+    });
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.querySelectorAll(".seb-menu[open]").forEach(function (m) { m.open = false; }); });
   // The Type badge of a card whose Type can be changed (Seb, Seb 2.0) opens
@@ -14257,6 +14165,7 @@ installPolyV2Compat(window);
     var t = snapEventTime(snap), d = t != null ? new Date(t) : null, o = snapOrigin(snap), live = snapLiveInfo(snap), no = store.state.tradeNos && store.state.tradeNos[snap.id];
     var when = d ? fmtDateShort(d) + (String(snap.eventDate).length > 10 ? " · " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "") : "";
     var tags = (live.on ? '<span class="sr-tag live">live' + (live.min > 0 ? " " + Math.round(live.min) + "'" : "") + '</span>' : '') +
+      (snap.cashHeld ? '<span class="sr-tag" title="Tu l\'as revendu avant la fin ; compté ici comme gardé">cashout ignoré</span>' : '') +
       (snap.cashout ? '<span class="sr-tag">cashout' + (snap.cashout.part ? " partiel" : "") + '</span>' : '') + (snap.comment ? '<span class="sr-tag" title="' + esc(snap.comment) + '">💬</span>' : '');
     if (snap.bk) tags = '<span class="sr-tag who" title="Le trader · sa mise totale sur ce pari">' + esc(snap.bk.tr) + ' · ' + esc(fmtUSD(snap.bk.s)) + '</span>' + tags;
     var cls = pnl == null ? "" : pnl >= 0 ? " pnl-pos" : " pnl-neg", roi = pnl != null && stake > 0 ? pnl / stake * 100 : null;
@@ -16019,8 +15928,6 @@ installPolyV2Compat(window);
     out.push({ date: CMP_ONLY_A_DATE, color: ORIGIN_COLORS.cmp, lines: ["27/10 — fin du", "comparaison B, que du A"], title: "À partir du 27/10/2026 : plus de pari Comparaison en tier B, uniquement en A." });
     return out;
   }
-  // opts.noPolicyMarker: leave out the site's own 21/09 policy marker (it's
-  // about the site's snapshots, not e.g. the Seb tab's real bets).
   function buildHistoryChartSvg(series, opts) {
     if (series.length < 2) return "";
     var W = 1000, H = 272, padL = 54, padR = 14, padT = 26, padB = 26; // padT leaves room for the best day's label above its point
@@ -16172,15 +16079,6 @@ installPolyV2Compat(window);
     var firstPt = linePts[0];
     var trendLine = '<line x1="' + firstPt.x.toFixed(2) + '" y1="' + firstPt.y.toFixed(2) + '" x2="' + lastPt.x.toFixed(2) + '" y2="' + lastPt.y.toFixed(2) + '" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="6,4" stroke-linecap="round" opacity="0.55"/>';
 
-    // One-off policy marker (user-requested 2026-09-21): from this date on,
-    // no more manual "B"-tier positions — only "A". A hardcoded date/label
-    // baked in here rather than a general annotation system, since it's a
-    // single dated policy change, not a recurring feature. x() is index-
-    // based (points aren't evenly spaced in time), so the marker's date is
-    // located between the two straddling points and interpolated the same
-    // way, rather than just picking the nearest point's x.
-    var POLICY_MARKER_DATE = new Date(2026, 8, 21);
-    var POLICY_MARKER_LABEL = ["21/09 — fin du", "manuel B, que du A"];
     // x of a date on this index-based axis: interpolated between the two
     // straddling points (last point's x when it's later than every point,
     // null when it's before the first one). opts.between: right between the
@@ -16225,8 +16123,7 @@ installPolyV2Compat(window);
     // drawn (it would stick to the edge of the curve).
     var rg = opts && opts.range;
     function inRange(d) { return !rg || ((rg.from == null || +d >= rg.from) && (rg.to == null || +d < rg.to)); }
-    var policyMarker = (opts && opts.noPolicyMarker) || !inRange(POLICY_MARKER_DATE) ? "" :
-      markerSvg(markerX(POLICY_MARKER_DATE), "#7c3aed", POLICY_MARKER_LABEL, "À partir du 21/09/2026 : plus de position manuelle en tier B, uniquement en A.", 0);
+    var policyMarker = "";
     // opts.markers: extra dated lines ({ date, color, lines, title, between }),
     // labelled at the bottom — the curve usually climbs on the right, where
     // these recent markers sit.
@@ -20715,8 +20612,8 @@ installPolyV2Compat(window);
       propsOpen: false, propsShowDone: false, matrixOpen: false, eurRate: null, eurDate: null };
     // Mise (on request, 2026-10-23): "real" = your actual stake and PnL;
     // "flat" = 1 000 $ on every bet, keeping what you really did (sold early
-    // included — your real PnL scaled to 1 000 $); "hold" = 1 000 $ held to
-    // the end, no cashout: won or lost on the market's final result.
+    // included — your real PnL scaled to 1 000 $); holdCash (the chart's
+    // « Sans » cashouts button, 2026-12-26) counts bets sold early as held.
     var SEB_FLAT_STAKE = 1000;
     // "Tes paris" columns, sortable by a click on the header (on request,
     // 2026-10-22) — again flips the order. No sort = the default view: bets
@@ -21327,15 +21224,15 @@ installPolyV2Compat(window);
         // Category: your own correction first (Type buttons), else Comparaison
         // when the bet matches a Comparateur line or its site copy came from
         // there, Auto when it's a whale card, Manuel otherwise.
-        // "Sans cashout": won/lost on the market's final result at your
-        // entry price (hypotheticalFlatPnl's own formula, no realPnl) — a
-        // market not resolved yet keeps what really happened.
-        if (sebState.stakeMode === "hold" && done && (b.finalPrice === 1 || b.finalPrice === 0)) {
-          rec.realPnl = null;
+        // « Sans cashout »: a bet sold early counts as held, won or lost on the
+        // market's final result at your own stake; one whose market isn't
+        // settled yet keeps what really happened. The other bets don't change.
+        var cashout = done ? sebCashout(b) : null;
+        if (cashout && sebState.holdCash && cashout.hold != null) {
+          rec.realPnl = cashout.hold;
           rec.winningSide = b.finalPrice === 1 ? b.outcome : OTHER_SIDE_SENTINEL;
-        }
-        var cashout = rec.realPnl != null ? sebCashout(b) : null; // "sans cashout" shows it held
-        if (cashout) rec.cashout = cashout;
+          rec.cashHeld = true;
+        } else if (cashout) rec.cashout = cashout;
         var guess = isLongTermSlug(b.evSlug || b.slug) ? "props" : (cmpHit || (src && snapOrigin(src) === "cmp")) ? "cmp" : (rich ? "auto" : "manual");
         rec.origin = (m && m.origin) || guess;
         if (cmpHit && !rich) rec.cmp = cmpHit.cmp;
@@ -21410,14 +21307,13 @@ installPolyV2Compat(window);
         return '<tr' + (o === "all" ? ' class="seb-mx-all"' : '') + '><th>' + label + '</th>' + cols.map(function (t) { return cellHtml(o, t); }).join("") + '</tr>';
       }).join("");
       return '<div class="chart-box seb-box" style="margin-top:14px;"><div class="tier-wr-title">Catégories × confiance</div>' +
-        '<div class="empty-note" style="padding:2px 0 8px;">Hauteur de la barre = ROI (vers le haut s\'il est positif, vers le bas s\'il est négatif), puis le nombre de paris ; gain sur les totaux' + (sebState.stakeMode === "real" ? ' (mises réelles)' : sebState.stakeMode === "hold" ? ' (1 000 $ par pari, sans cashout)' : ' (1 000 $ par pari, avec cashout)') + '. Paris terminés, sur les filtres du graphique.</div>' +
+        '<div class="empty-note" style="padding:2px 0 8px;">Hauteur de la barre = ROI (vers le haut s\'il est positif, vers le bas s\'il est négatif), puis le nombre de paris ; gain sur les totaux' + (sebState.stakeMode === "real" ? ' (mises réelles' : ' (1 000 $ par pari') + (sebState.holdCash ? ', sans cashout)' : ', avec cashout)') + '. Paris terminés, sur les filtres du graphique.</div>' +
         '<div class="seb-mx"><table class="seb-mx-tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></div>';
     }
     // 🎯 Rendement par lettre de confiance (on request, 2026-10-31 — the same
     // chart as for Saison 26/27): finished bets on the current filters, ROI in
-    // the "Mise" mode chosen above — réelle: total gain / total stake; 1 000 $
-    // avec cashout: average of each bet's ROI; sans cashout: held to the
-    // market's result (bets whose market isn't settled yet left out).
+    // the "Mise" mode chosen above — réelle: total gain / total stake; 1 000 $:
+    // average of each bet's ROI. « Sans cashout »: bets sold early count as held.
     var SEB_CONF_ORDER = ["S", "A+", "A", "A-", "B", "—"];
     // finished bets grouped by keyOf(bet, record): n, ROI sum, gain, stake
     function sebRoiAcc(list, recByKey, keyOf) {
@@ -21427,13 +21323,11 @@ installPolyV2Compat(window);
         var rec = recByKey[b.key];
         if (rec && rec.deletedAt) return;
         var roi;
-        if (sebState.stakeMode === "hold") {
-          if (b.finalPrice !== 1 && b.finalPrice !== 0) return;
-          roi = b.finalPrice === 1 ? 1 / b.avg - 1 : -1;
-        } else roi = b.stake ? b.pnl / b.stake : 0;
+        var co = sebState.holdCash ? sebCashout(b) : null, pnl = co && co.hold != null ? co.hold : b.pnl;
+        roi = b.stake ? pnl / b.stake : 0;
         var c = keyOf(b, rec);
         var a = acc[c] = acc[c] || { n: 0, roiSum: 0, pnl: 0, stake: 0 };
-        a.n++; a.roiSum += roi; a.pnl += b.pnl; a.stake += b.stake;
+        a.n++; a.roiSum += roi; a.pnl += pnl; a.stake += b.stake;
       });
       return acc;
     }
@@ -21443,7 +21337,7 @@ installPolyV2Compat(window);
         return [labels[k] || k, sebState.stakeMode === "real" ? (a.stake ? a.pnl / a.stake * 100 : 0) : a.roiSum / a.n * 100, a.n];
       });
       if (!rows.length) return "";
-      var mode = sebState.stakeMode === "real" ? "mises réelles" : sebState.stakeMode === "hold" ? "1 000 $ par pari, gardé jusqu'au bout" : "1 000 $ par pari, avec tes cashouts";
+      var mode = (sebState.stakeMode === "real" ? "mises réelles" : "1 000 $ par pari") + (sebState.holdCash ? ", sans cashout" : ", avec tes cashouts");
       return '<div class="chart-box seb-box"><div class="tier-wr-title">' + esc(title) + '</div>' +
         '<div class="empty-note" style="padding:2px 0 8px;">Paris terminés, sur les filtres ci-dessus (' + mode + '). Le petit chiffre gris = nombre de paris.</div>' +
         '<div class="cr-stats" style="grid-template-columns:1fr;">' + crBarsHtml([{ title: "", rows: rows }]) + '</div>' +
@@ -21502,18 +21396,17 @@ installPolyV2Compat(window);
       stakeFor: function (snap) { return sebState.stakeMode === "real" ? snap.stakeUsd : SEB_FLAT_STAKE; },
       allowTakePosition: false, allowEditPosition: false, allowSimStakeSlider: false, allowReorder: false,
       allowOriginEdit: true,
-      originChips: true,
+      cashHold: { on: function () { return !!sebState.holdCash; }, set: function (v) { sebState.holdCash = v; renderSeb(); } },
       openFirst: true,
       rowCards: true,
       itemNoun: "pari",
       emptyHint: "Aucun pari sur cette sélection.",
       dateLabelPrefix: "Réglé le",
       simSubtitle: function () {
-        if (sebState.stakeMode === "flat") return "Tes paris à 1 000 $ chacun, avec tes cashouts : ton vrai résultat ramené à 1 000 $ de mise";
-        if (sebState.stakeMode === "hold") return "Tes paris à 1 000 $ chacun, gardés jusqu'à la fin (sans cashout) : gagné ou perdu selon le résultat final du marché";
-        return "PnL réel de tes paris Polymarket — ta vraie mise, ton vrai gain ou ta vraie perte";
+        if (sebState.stakeMode === "flat") return "Tes paris à 1 000 $ chacun" + (sebState.holdCash ? ", les cashouts comptés comme gardés jusqu'à la fin" : ", avec tes cashouts : ton vrai résultat ramené à 1 000 $ de mise");
+        return sebState.holdCash ? "Tes paris à ta vraie mise, les cashouts comptés comme gardés jusqu'à la fin" : "PnL réel de tes paris Polymarket — ta vraie mise, ton vrai gain ou ta vraie perte";
       },
-      cardHypLabel: function (stake) { return sebState.stakeMode === "real" ? "Ton pari (" + fmtUSD(stake) + ") : " : (sebState.stakeMode === "hold" ? "1 000 $ sans cashout : " : "1 000 $ avec cashout : "); },
+      cardHypLabel: function (stake) { return sebState.stakeMode === "real" ? "Ton pari (" + fmtUSD(stake) + ") : " : "À 1 000 $ : "; },
       els: { count: document.getElementById(P + "Count"), pnlChart: document.getElementById(P + "PnlChartContent"),
         tierWinrate: document.getElementById(P + "TierWinrateContent"), noteWinrate: document.getElementById(P + "NoteWinrateContent"),
         dist: document.getElementById(P + "DistContent"), list: document.getElementById(P + "Content"),
@@ -21584,7 +21477,7 @@ installPolyV2Compat(window);
       var filters = sebMenu("data-seb-period", [["7", "7 derniers jours"], ["30", "30 derniers jours"], ["90", "90 derniers jours"], ["all", "Toute la période", "Période"]], sebState.period, 3) +
         // Seb 2.0 has no Sport / Origine filter (on request, 2026-11-08)
         (cfg.noSportOrigin ? '' : sebMenu("data-seb-sport", [["all", "Tous les sports", "Sport"]].concat(Object.keys(sports).sort(function (a, b) { return sports[b] - sports[a]; }).map(function (k) { return [k, k + " " + (AN_SPORT_LABELS[k] || "") + " · " + sports[k]]; })), sebState.sport)) +
-        sebMenu("data-seb-stake", [["real", "Mise réelle"], ["flat", "1 000 $ avec cashout"], ["hold", "1 000 $ sans cashout"]], sebState.stakeMode) +
+        sebMenu("data-seb-stake", [["real", "Mise réelle"], ["flat", "1 000 $ par pari"]], sebState.stakeMode) +
         (sebState.origin !== "all" && !cfg.noSportOrigin ? '<button type="button" class="seb-btn active" data-seb-origin="all" title="Revenir à toutes les origines">' + (sebState.origin === "site" ? "📌 Snapshot du site" : "Hors site") + ' ✕</button>' : '') +
         (propsList.length ? '<span class="seb-props-duo"><button type="button" class="seb-btn seb-props-btn' + (sebState.propsOpen && !sebState.propsShowDone ? ' active' : '') + '" data-seb-props="1" title="Tes paris long terme (saison, classement, relégation…)">⏳ ' + propsOpenN + ' props en cours</button>' +
           (propsDoneN ? '<button type="button" class="seb-btn seb-props-btn' + (sebState.propsOpen && sebState.propsShowDone ? ' active' : '') + '" data-seb-props-fin="1" title="Tes props déjà réglés : la liste, le gain et le ROI">✅ ' + propsDoneN + ' terminé' + (propsDoneN > 1 ? 's' : '') + '</button>' : '') + '</span>' : '') +
