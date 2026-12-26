@@ -516,6 +516,25 @@ test("Seules les pertes sont teintées ; un petit cashout n'en est pas une", () 
   assert.equal(T.snapIsLoss({ leaderName: "Yes" }, null), false);
 });
 
+test("🧪 Test 10 k$ : seulement les 10 000 $ atteints avant le coup d'envoi", () => {
+  const X = (t, v, p) => [t, v, p, null, 0, [], [], 0], m = [["0xa", "Will Lens win on 2026-12-20?", "s", "fl1-x", 1000], ["0xb", "Bitcoin", "s", "btc", null]];
+  const c = { traders: ["RN1"], m, b: [
+    [0, 0, 0, "Yes", 1, 1, 0, 0, X(900, 0.8, 0.82), 25000, 31000], // avant
+    [0, 0, 1, "No", 1, 0, 0, 0, X(1000, 0.2, 0.2), 12000, 60000], // au coup d'envoi : live
+    [0, 0, 1, "No", 1, 0, X(1, 0.2, 0.2), X(2, 0.2, 0.2), 0, 6000, 30000], // jamais 10 k$
+    [0, 1, 0, "Up", 1, 1, 0, 0, X(5, 0.5, 0.5), 15000, 30000], // pas un match
+    [0, 0, 2, "Draw", 1, 0.5, 0, 0, X(10, 0.4, null), 10000, 25000]] };
+  const b = T.bkBets(c);
+  assert.deepEqual([...b].map((x) => x.o), ["Yes", "Draw"]);
+  const r = T.bkRecords(b, {}, { price: "his" });
+  assert.equal(r[0].winningSide, "Yes");
+  assert.equal(Math.round(T.hypotheticalFlatPnl(r[0], 1000)), 250);
+  assert.equal(Math.round(T.hypotheticalFlatPnl(r[1], 1000)), 250); // partagé à 50 ¢, payé 40 ¢
+  const k = T.bkRecords(b, {}, { price: "copy" });
+  assert.equal(k.length, 1); // pas de prix relevé : laissé de côté
+  assert.equal(k[0].leaderPriceAtSnapshot, 0.82);
+});
+
 test("Épargne Avenir, cotes au centime : zones et seuils", () => {
   const p = (x) => ({ leaderPriceAtSnapshot: x, leaderName: "Yes", isManual: true });
   assert.equal(T.bucketKeyOf("eaprice", p(0.914)), "Moins de 92 ¢");

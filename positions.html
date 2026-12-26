@@ -1404,6 +1404,9 @@
   .sr-let { justify-self: end; min-width: 30px; text-align: center; border-radius: 6px; padding: 2px 6px; font-size: 12px; font-weight: 800; color: #fff; }
   .sr-let.none { color: var(--accent); border: 1px dashed var(--accent); font-weight: 700; font-size: 11.5px; padding: 1px 5px; }
   .sr-lh { text-align: right; }
+  .snap-more-cards { justify-self: center; margin: 14px auto 0; }
+  .sr-tag.who { color: var(--accent); }
+  .seb-menu-scroll .seb-menu-box { max-height: 380px; overflow: auto; }
   .snap-row-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; align-items: center; padding: 10px 16px 12px; }
   .snap-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
   /* compact card (2026-10-31) */
@@ -3551,6 +3554,7 @@
     <button class="tab-btn tab-btn-primary" data-tab="analyse" type="button"><span class="tab-btn-icon">🔬</span>Analyse</button>
     <button class="tab-btn tab-btn-primary" data-tab="sandbox" type="button"><span class="tab-btn-icon">📝</span>Test</button>
     <button class="tab-btn tab-btn-primary tab-btn-seb" data-tab="ea" type="button"><span class="tab-btn-icon">💰</span>Épargne Avenir</button>
+    <button class="tab-btn tab-btn-primary" data-tab="bk" type="button"><span class="tab-btn-icon">🧪</span>Test 10 k$</button>
     <button class="tab-btn tab-btn-primary tab-btn-seb" data-tab="seb" type="button"><span class="tab-btn-icon">👤</span>Seb</button>
     <button class="tab-btn tab-btn-primary tab-btn-seb" data-tab="seb2" type="button"><span class="tab-btn-icon">👤</span>Seb 2.0</button>
     <span class="tab-break" aria-hidden="true"></span>
@@ -3848,6 +3852,31 @@
     <div id="eaTraderTableContent"></div>
     <div id="eaExtra"></div>
     <div id="eaContent" class="value-trades-box"></div>
+  </div>
+
+  <div class="tab-panel" id="tab-bk">
+    <h2 class="section-title">🧪 Test 10 k$ <span class="count-pill" id="bkCount">—</span></h2>
+    <div id="bkMain"></div>
+    <div class="snap-sync-bar"><button id="bkTrashToggleBtn" type="button" class="vt-dense-toggle-btn" title="Voir les paris mis à la corbeille (ils ne comptent plus dans les stats)">🗑 Corbeille</button></div>
+    <div id="bkPnlChartContent"></div>
+    <div id="bkMatrix"></div>
+    <div class="snap-toggle-bar">
+      <button type="button" id="bkTierWinrateToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="tier" data-store="bk">▸ Le winrate par conviction</button>
+      <button type="button" id="bkManualVsAutoToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="manualvsauto" data-store="bk">▸ Les analyses des paris</button>
+      <button type="button" id="bkWeeklyPnlToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="weeklypnl" data-store="bk">▸ Paris par semaine</button>
+      <button type="button" id="bkOtherStatsToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="otherstats" data-store="bk">▸ Autres stats</button>
+      <button type="button" id="bkTraderTableToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="tradertable" data-store="bk">▸ Le tableau des traders</button>
+      <button type="button" id="bkDistToggleBtn" class="collapse-btn snap-stats-toggle-btn" data-panel="dist" data-store="bk">▸ L'analyse cote × confiance</button>
+    </div>
+    <div id="bkTierWinrateContent"></div>
+    <div id="bkNoteWinrateContent"></div>
+    <div id="bkDistContent"></div>
+    <div id="bkManualVsAutoContent"></div>
+    <div id="bkWeeklyPnlContent"></div>
+    <div id="bkOtherStatsContent"></div>
+    <div id="bkTraderTableContent"></div>
+    <div id="bkExtra"></div>
+    <div id="bkContent" class="value-trades-box"></div>
   </div>
 
   <div class="tab-panel" id="tab-seb">
@@ -8369,7 +8398,7 @@ installPolyV2Compat(window);
       whenRatingIdle("store:" + store.name, function () { renderStoreView(store); });
       // Views filtered out of this same list (📝 Test, Comparateur ones)
       // redraw too when they're the open tab, so another device's adds show.
-      if (store === SNAPSHOTS_STORE) [["tab-sandbox", SANDBOX_STORE], ["tab-cmp-auto", CMP_AUTO_STORE], ["tab-cmp-pick", CMP_PICK_STORE], ["tab-gt-pick", GT_PICK_STORE], ["tab-manuel", MBET_STORE], ["tab-seb", SEB_STORE], ["tab-seb2", SEB2_STORE], ["tab-ea", EA_STORE]].forEach(function (v) {
+      if (store === SNAPSHOTS_STORE) [["tab-sandbox", SANDBOX_STORE], ["tab-cmp-auto", CMP_AUTO_STORE], ["tab-cmp-pick", CMP_PICK_STORE], ["tab-gt-pick", GT_PICK_STORE], ["tab-manuel", MBET_STORE], ["tab-seb", SEB_STORE], ["tab-seb2", SEB2_STORE], ["tab-ea", EA_STORE], ["tab-bk", BK_STORE]].forEach(function (v) {
         var tab = document.getElementById(v[0]);
         if (tab && tab.classList.contains("active")) whenRatingIdle("store:" + v[1].name, function () { renderStoreView(v[1]); });
       });
@@ -14266,6 +14295,7 @@ installPolyV2Compat(window);
     var when = d ? fmtDateShort(d) + (String(snap.eventDate).length > 10 ? " · " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "") : "";
     var tags = (live.on ? '<span class="sr-tag live">live' + (live.min > 0 ? " " + Math.round(live.min) + "'" : "") + '</span>' : '') +
       (snap.cashout ? '<span class="sr-tag">cashout' + (snap.cashout.part ? " partiel" : "") + '</span>' : '') + (snap.comment ? '<span class="sr-tag" title="' + esc(snap.comment) + '">💬</span>' : '');
+    if (snap.bk) tags = '<span class="sr-tag who" title="Le trader · sa mise totale sur ce pari">' + esc(snap.bk.tr) + ' · ' + esc(fmtUSD(snap.bk.s)) + '</span>' + tags;
     var cls = pnl == null ? "" : pnl >= 0 ? " pnl-pos" : " pnl-neg", roi = pnl != null && stake > 0 ? pnl / stake * 100 : null;
     return '<details class="value-trade-item snap-item snap-rowcard' + (snapIsLoss(snap, pnl) ? " snap-loss" : "") + '" data-key="' + esc(snap.id) + '"' + (store.state.expandedItems[snap.id] ? " open" : "") + originCardAttrs(snap) + '>' +
       '<summary class="snap-row"><span class="sr-no"' + (no ? ' title="Numéro du trade, le même que sur la courbe"' : '') + '>' + (no || "") + '</span>' +
@@ -14706,20 +14736,23 @@ installPolyV2Compat(window);
     // normal cards under their own heading, whatever the filters say — a
     // filter is about the finished bets' stats, a running bet must stay in
     // sight. Not during a search, which lists its own results.
+    // A store with hundreds of bets a week shows them a page at a time.
+    var cut = function (l) { return store.cardPage ? l.slice(0, store.state.cardShown || store.cardPage) : l; };
+    var more = function (l) { var n = l.length - cut(l).length; return n > 0 ? '<button type="button" class="collapse-btn snap-more-cards" data-more-cards="1">Afficher ' + Math.min(n, store.cardPage) + ' paris de plus · ' + n + ' restants</button>' : ''; };
     if (store.openFirst && !q) {
       var openCards = a.list.filter(function (s) { return s.sebOpen && snapOrigin(s) !== "props" && !smallStakeHidden(store.state, s); }).sort(function (x, y) { return (snapSortTime(y) || 0) - (snapSortTime(x) || 0); }); // settled last first: props on top (2026-11-11)
       if (openCards.length) {
         var restCards = cardsList.filter(function (s) { return !s.sebOpen; });
-        store.els.list.innerHTML = '<div class="open-cards-title">⏳ Paris en cours · ' + openCards.length + ' <span>celui qui se règle le plus tard en premier · les props sont sous le bouton ⏳ Props</span></div>' + (store.rowCards ? SNAP_ROW_HEAD : "") +
+        store.els.list.innerHTML = '<div class="open-cards-title">⏳ Paris en cours · ' + openCards.length + ' <span>celui qui se règle le plus tard en premier' + (store.name === "bk" ? '' : ' · les props sont sous le bouton ⏳ Props') + '</span></div>' + (store.rowCards ? SNAP_ROW_HEAD : "") +
           openCards.map(function (snap) { return snapCardHtml(snap, false, store); }).join("") +
           '<div class="open-cards-title">Paris terminés · ' + restCards.length + (activeFilterLabels.length ? ' <span>selon les filtres</span>' : '') + '</div>' +
-          (restCards.length && store.rowCards ? SNAP_ROW_HEAD : "") + (restCards.length ? restCards.map(function (snap) { return snapCardHtml(snap, false, store); }).join("") : '<div class="empty-note">Aucun pari terminé sur cette sélection.</div>');
+          (restCards.length && store.rowCards ? SNAP_ROW_HEAD : "") + (restCards.length ? cut(restCards).map(function (snap) { return snapCardHtml(snap, false, store); }).join("") + more(restCards) : '<div class="empty-note">Aucun pari terminé sur cette sélection.</div>');
         return;
       }
     }
     store.els.list.innerHTML = store.name === "positions"
       ? renderPositionCardsWithOpposedGroups(cardsList, store)
-      : (store.rowCards ? SNAP_ROW_HEAD : "") + cardsList.map(function (snap) { return snapCardHtml(snap, false, store); }).join("");
+      : (store.rowCards ? SNAP_ROW_HEAD : "") + cut(cardsList).map(function (snap) { return snapCardHtml(snap, false, store); }).join("") + more(cardsList);
   }
   // 🔎 Recherche (on request, 2026-11-06), under the title of every tab of
   // bets. It looks through the whole tab whatever the filters above say, and
@@ -16010,6 +16043,7 @@ installPolyV2Compat(window);
   var EA_START_DATE = new Date(2026, 11, 3, 21, 13);
   function cmpPolicyMarkers(cardsList, store) {
     if (store.name === "ea") return [{ date: EA_START_DATE, between: true, color: "#0ea5e9", lines: ["03/12 — début", "Épargne Avenir"], title: "3 décembre 2026, 21h13 : création d'Épargne Avenir. À partir de là, la stratégie est : que du S ou des cotes à 92 ¢ et plus. Le trait est placé avant le premier match joué après ce moment." }];
+    if (store.name === "bk") return [{ date: BK_START_DATE, between: true, color: "#0ea5e9", lines: ["26/12 — début", "du test"], title: "26 décembre 2026 : début du test. Les paris d'avant ont été repris depuis le 6 décembre avec les mêmes règles." }];
     if (store.name !== "snapshots" && store.name !== "seb" && store.name !== "seb2") return [];
     var first = null;
     cardsList.forEach(function (s) { if (snapOrigin(s) !== "cmp") return; var t = snapSortTime(s); if (t && (first == null || t < first)) first = t; });
@@ -16500,6 +16534,7 @@ installPolyV2Compat(window);
       if (btn.getAttribute("data-tab") === "seb") sebOpen();
       if (btn.getAttribute("data-tab") === "seb2") SEB2_TAB.open();
       if (btn.getAttribute("data-tab") === "ea") EA_TAB.open();
+      if (btn.getAttribute("data-tab") === "bk") bkOpen();
       if (btn.getAttribute("data-tab") === "recent-trades") ensureRecentMatchesFresh();
       if (btn.getAttribute("data-tab") === "trades-profiles") renderTraderSections();
       if (btn.getAttribute("data-tab") === "by-match") renderByMatch();
@@ -17025,6 +17060,7 @@ installPolyV2Compat(window);
     if (name === "seb") return SEB_STORE;
     if (name === "seb2") return SEB2_STORE;
     if (name === "ea") return EA_STORE;
+    if (name === "bk") return BK_STORE;
     return SNAPSHOTS_STORE;
   }
   // All Time is a merged VIEW (snapshots + positions, see loadTestRaw) with
@@ -20691,6 +20727,14 @@ installPolyV2Compat(window);
     if (tip) tip.hidden = true;
   });
 
+  // One-line header (on request, 2026-12-25): each filter is a small menu
+  // showing its current choice; the buttons inside are the same as before.
+  function sebMenu(attr, opts, cur, idle) {
+    var on = opts.filter(function (o) { return String(o[0]) === String(cur); })[0] || opts[0], isIdle = on === opts[idle || 0];
+    return '<details class="seb-menu"><summary' + (isIdle ? '' : ' class="on"') + '>' + esc(on[2] || on[1]) + '</summary><div class="seb-menu-box">' + opts.map(function (o) {
+      return '<button type="button" ' + attr + '="' + esc(o[0]) + '"' + (o === on ? ' class="active"' : '') + '>' + esc(o[1]) + '</button>';
+    }).join("") + '</div></details>';
+  }
   // ---------- Seb / Seb 2.0 ----------
   // One factory, two tabs with the exact same structure (Seb 2.0 on request,
   // 2026-10-27): cfg.p = DOM id prefix and store name, cfg.accounts = the
@@ -21247,14 +21291,6 @@ installPolyV2Compat(window);
       return '<div class="seb-seg"><span class="seb-seg-label">' + esc(label) + '</span>' + opts.map(function (o) {
         return '<button type="button" ' + attr + '="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? ' class="active"' : '') + '>' + esc(o[1]) + '</button>';
       }).join("") + '</div>';
-    }
-    // One-line header (on request, 2026-12-25): each filter is a small menu
-    // showing its current choice; the buttons inside are the same as before.
-    function sebMenu(attr, opts, cur, idle) {
-      var on = opts.filter(function (o) { return String(o[0]) === String(cur); })[0] || opts[0], isIdle = on === opts[idle || 0];
-      return '<details class="seb-menu"><summary' + (isIdle ? '' : ' class="on"') + '>' + esc(on[2] || on[1]) + '</summary><div class="seb-menu-box">' + opts.map(function (o) {
-        return '<button type="button" ' + attr + '="' + esc(o[0]) + '"' + (o === on ? ' class="active"' : '') + '>' + esc(o[1]) + '</button>';
-      }).join("") + '</div></details>';
     }
     var sebTrashBtn = document.getElementById(P + "TrashToggleBtn"), sebBar = null;
     function sebTopBar() {
@@ -22049,6 +22085,170 @@ installPolyV2Compat(window);
     intro: "Seulement trois sortes de paris, sur tes deux comptes : ceux notés S, ceux pris à 92 ¢ et plus, et les props (sous le bouton ⏳ Props) — plus ceux que tu ajoutes à la main avec le bouton 💰 Épargne Avenir de leur carte dans l'onglet Seb. Les notes sont celles de l'onglet Seb, rangé dans 🗄️ Archives avec tous tes autres paris : une lettre mise ici ou là-bas est la même. Un pari sous 92 ¢ n'apparaît ici qu'une fois noté S."
   });
   var EA_STORE = EA_TAB.store;
+
+  // ---------- 🧪 Test 10 k$ (on request, 2026-12-26) ----------
+  // « tous les paris au-dessus de 10 000 $ pris avant les événements, pour
+  // l'ensemble des traders de notre banque […] la même chose que Épargne
+  // Avenir ». One record = one trader × market × side, from the moment his
+  // buys reach 10 000 $, if that's before kickoff. Recorded on the server
+  // every 15 min (notify Lambda): the 27 census traders (GET /census, its
+  // 10 k$ crossing) and the rest of the bank (GET /census?wide=1). Nothing is
+  // stored here but your letters / trash (small sebMeta records, like Seb).
+  // SIMULATED TRACKING ONLY: no order is ever placed.
+  var BK_START_DATE = new Date(2026, 11, 26, 15, 0), BK_MIN = 10000, BK_FLAT = 1000;
+  var BK = { bets: null, loading: false, err: null, at: 0, partial: 0, wide: {}, meta: null, wmeta: null, period: "all", sport: "all", trader: "all", stake: "flat", price: "his" };
+  // One compact day (see csAdd) → bets. X = the 10 k$ crossing [t, v, p, …]:
+  // v his average price then, p the market price 10 min later.
+  function bkBets(c) {
+    var out = [];
+    ((c && c.b) || []).forEach(function (b) {
+      var x = b[8], m = c.m[b[1]];
+      if (!x || !m[4] || x[0] >= m[4]) return; // in play, or no kickoff known
+      out.push({ tr: c.traders[b[0]], cid: m[0], ti: m[1], ev: m[3] || m[2] || "", ko: m[4], oi: b[2], o: b[3], res: b[5] == null ? null : b[5], t: x[0], v: x[1], p: x[2], s: b[9] == null ? BK_MIN : Math.max(b[9], BK_MIN), hedge: !!x[7] });
+    });
+    return out;
+  }
+  function bkId(b) {
+    var k = b.tr + "|" + b.cid + "|" + b.oi, h = 5381;
+    for (var i = 0; i < k.length; i++) h = ((h * 33) ^ k.charCodeAt(i)) >>> 0;
+    return "bkmeta-" + h.toString(36) + "-" + k.length.toString(36);
+  }
+  // opts.price "copy" = the price 10 min later (a bet without one is left out)
+  function bkRecords(bets, meta, opts) {
+    var out = [];
+    (bets || []).forEach(function (b) {
+      var price = opts.price === "copy" ? b.p : b.v;
+      if (!(price > 0 && price < 1)) return;
+      var id = bkId(b), m = meta[id] || null, done = b.res != null, split = done && b.res > 0.01 && b.res < 0.99;
+      out.push({
+        id: id, isManual: true, origin: (m && m.origin) || "auto", question: b.ti, leaderName: b.o, leaderPriceAtSnapshot: price,
+        stakeUsd: b.s, realPnl: split ? b.s * (b.res / price - 1) : null, // refunded or shared market
+        winningSide: !done ? null : (split ? b.res > price : b.res >= 0.99) ? b.o : OTHER_SIDE_SENTINEL,
+        savedAt: new Date(b.t * 1000).toISOString(), eventDate: new Date(b.ko * 1000).toISOString(),
+        confidence: (m && m.confidence) || null, magnitude: (m && m.magnitude) || null, comment: (m && m.comment) || null,
+        live: m && m.live != null ? m.live : false, deletedAt: (m && m.deletedAt) || null,
+        eventSlug: b.ev, sebOpen: !done, traderNames: [b.tr], traderCount: 1, totalStake: b.s,
+        sides: [{ name: b.o, traders: [{ trader: b.tr, stake: b.s, avgPrice: price }] }], bk: b
+      });
+    });
+    return out;
+  }
+  function bkMeta() { var meta = {}; cachedStoredList(SNAPSHOTS_KEY).forEach(function (s) { if (s.sebMeta) meta[s.id] = s; }); return meta; }
+  function bkSport(b) { return b.sp || (b.sp = sportEmojiFor(b.ti, b.ev)); }
+  function bkFiltered() {
+    var from = BK.period === "all" ? 0 : Date.now() / 1000 - Number(BK.period) * 86400;
+    return (BK.bets || []).filter(function (b) { return b.ko >= from && (BK.sport === "all" || bkSport(b) === BK.sport) && (BK.trader === "all" || b.tr === BK.trader); });
+  }
+  function bkEnqueue(op, soon) {
+    if (op.type === "setSide") { alert("Le résultat est lu directement sur Polymarket."); return; }
+    if (op.type === "add" || op.type === "setSavedAt") return;
+    var raw = loadSnapshotsRaw(), ops = [];
+    if (!raw.some(function (s) { return s.id === op.id; })) {
+      var b = (BK.bets || []).filter(function (x) { return bkId(x) === op.id; })[0];
+      if (!b) return;
+      ops.push({ type: "add", id: op.id, snapshot: { id: op.id, sebMeta: true, sebKey: b.tr + "|" + b.cid + "|" + b.oi, question: b.ti, savedAt: new Date().toISOString(), confidence: null, magnitude: null, comment: null } });
+    }
+    ops.push(op);
+    ops.forEach(function (o) { raw = applyOpToList(raw, o); });
+    saveSnapshotsToStorage(raw);
+    saveSyncQueue(SNAPSHOTS_STORE, loadSyncQueue(SNAPSHOTS_STORE).concat(ops));
+    if (soon) whenRatingIdle("store:bk", bkRender); else bkRender();
+    syncNow(SNAPSHOTS_STORE);
+  }
+  var BK_STORE = (function () {
+    function el(x) { return document.getElementById("bk" + x); }
+    return {
+      name: "bk",
+      loadRaw: function () { return bkRecords(bkFiltered(), bkMeta(), BK); },
+      allForNumbers: function () { return bkRecords(BK.bets, bkMeta(), { price: "his" }); },
+      load: function () { return BK_STORE.loadRaw().filter(function (s) { return !s.deletedAt; }); },
+      save: function () {}, enqueue: bkEnqueue,
+      stakeFor: function (snap) { return BK.stake === "real" ? snap.stakeUsd : BK_FLAT; },
+      allowTakePosition: false, allowEditPosition: false, allowSimStakeSlider: false, allowReorder: false,
+      openFirst: true, rowCards: true, cardPage: 100, itemNoun: "pari",
+      emptyHint: "Aucun pari sur cette sélection.", dateLabelPrefix: "10 000 $ atteints le",
+      simSubtitle: function () { return (BK.stake === "real" ? "La vraie mise de chaque trader" : "1 000 $ sur chaque pari") + ", gardé jusqu'au résultat, " + (BK.price === "copy" ? "au prix du marché 10 minutes après" : "au prix moyen payé par le trader"); },
+      cardHypLabel: function (stake) { return (BK.stake === "real" ? "Mise du trader (" : "Simulation (") + fmtUSD(stake) + ") : "; },
+      els: { count: el("Count"), pnlChart: el("PnlChartContent"), tierWinrate: el("TierWinrateContent"), noteWinrate: el("NoteWinrateContent"),
+        dist: el("DistContent"), list: el("Content"), manualVsAuto: el("ManualVsAutoContent"), weeklyPnl: el("WeeklyPnlContent"),
+        otherStats: el("OtherStatsContent"), traderTable: el("TraderTableContent") },
+      ids: { distToggle: "bkDistToggleBtn", tierToggle: "bkTierWinrateToggleBtn", noteToggle: "bkNoteWinrateToggleBtn", manualVsAutoToggle: "bkManualVsAutoToggleBtn",
+        weeklyPnlToggle: "bkWeeklyPnlToggleBtn", otherStatsToggle: "bkOtherStatsToggleBtn", traderTableToggle: "bkTraderTableToggleBtn" },
+      // hundreds of bets: a plain line by default, « Courbe lissée » off brings the points back
+      state: Object.assign(freshStoreState(), { pnlChartDates: true, pnlChartSmooth: true })
+    };
+  })();
+  function bkLoad() {
+    if (BK.loading) return;
+    BK.loading = true; BK.err = null; BK.partial = 0;
+    bkRender();
+    var base = AWS_NOTIFY_URL + "/census";
+    Promise.all([csJson(base), csJson(base + "?wide=1")]).then(function (r) {
+      BK.meta = r[0]; BK.wmeta = r[1];
+      var jobs = [], add = function (meta, cache, q) {
+        Object.keys(meta.days || {}).forEach(function (d) { if (!cache[d] || meta.days[d].o > 0 || cache[d].b.length !== meta.days[d].n) jobs.push([cache, d, base + "?" + q + "day=" + d]); });
+      };
+      add(r[0], CS.days, ""); add(r[1], BK.wide, "wide=1&");
+      var i = 0, next = function () {
+        if (i >= jobs.length) return null;
+        var j = jobs[i++];
+        return csJson(j[2]).then(function (x) { j[0][j[1]] = x; }, function () { BK.partial++; }).then(next);
+      };
+      return Promise.all([next(), next(), next(), next(), next(), next()]);
+    }).then(function () {
+      BK.bets = [CS.days, BK.wide].reduce(function (all, c) { return Object.keys(c).reduce(function (a, d) { return a.concat(bkBets(c[d])); }, all); }, []);
+      var seen = {}; // one line per bet, whichever list it came from
+      BK.bets = BK.bets.filter(function (b) { var k = bkId(b); return seen[k] ? false : (seen[k] = true); });
+      BK.at = Date.now();
+      CS.bets = null; // same day cache as the Recensement
+    }, function (e) { BK.err = e.message; }).then(function () { BK.loading = false; bkRender(); });
+  }
+  function bkOpen() { if (!BK.at || Date.now() - BK.at > 10 * 60000) bkLoad(); else bkRender(); }
+  var bkBar = null;
+  function bkRender() {
+    var main = document.getElementById("bkMain"), panel = document.getElementById("tab-bk"), trash = document.getElementById("bkTrashToggleBtn");
+    if (!main || !panel) return;
+    if (!bkBar) {
+      var title = panel.querySelector(".section-title"), top = document.createElement("div");
+      top.className = "seb-top";
+      panel.insertBefore(top, title);
+      top.appendChild(title);
+      bkBar = document.createElement("div");
+      bkBar.className = "seb-bar";
+      top.appendChild(bkBar);
+    }
+    var count = function (f) { var n = {}; (BK.bets || []).forEach(function (b) { var k = f(b); n[k] = (n[k] || 0) + 1; }); return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }).map(function (k) { return [k, n[k]]; }); };
+    var noCopy = BK.price === "copy" ? bkFiltered().filter(function (b) { return !(b.p > 0 && b.p < 1); }).length : 0;
+    bkBar.innerHTML = (BK.bets ? sebMenu("data-bk-period", [["7", "7 derniers jours"], ["30", "30 derniers jours"], ["90", "90 derniers jours"], ["all", "Toute la période", "Période"]], BK.period, 3) +
+      sebMenu("data-bk-sport", [["all", "Tous les sports", "Sport"]].concat(count(bkSport).map(function (x) { return [x[0], csSport(x[0]) + " · " + x[1]]; })), BK.sport) +
+      sebMenu("data-bk-trader", [["all", "Tous les traders", "Trader"]].concat(count(function (b) { return b.tr; }).map(function (x) { return [x[0], x[0] + " · " + x[1], x[0]]; })), BK.trader).replace('class="seb-menu"', 'class="seb-menu seb-menu-scroll"') +
+      sebMenu("data-bk-stake", [["flat", "1 000 $ par pari"], ["real", "Mise réelle du trader"]], BK.stake) +
+      sebMenu("data-bk-price", [["his", "Prix payé par le trader", "Prix du trader"], ["copy", "Prix du marché 10 min après (ce qu'un suiveur paie)", "Prix 10 min après"]], BK.price) : '') +
+      '<button type="button" class="seb-btn seb-reload" data-bk-reload="1"' + (BK.loading ? ' disabled' : '') + ' title="Récolté sur le serveur toutes les 15 minutes. Clique pour relire">↻ ' + (BK.loading ? 'Lecture…' : BK.at ? new Date(BK.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : 'Relire') + '</button>' +
+      '<details class="seb-menu seb-menu-more"><summary title="Explications, corbeille" aria-label="Plus">⋯</summary><div class="seb-menu-box">' +
+      '<p>Chaque fois qu\'un trader de ta banque atteint 10 000 $ d\'achats sur un camp avant le coup d\'envoi, le pari est enregistré ici, même site fermé. Deux traders sur le même pari font deux lignes. Suivi : ' + ((BK.meta && BK.meta.traders || []).length + (BK.wmeta && BK.wmeta.traders || []).length) + ' traders Polymarket ; ceux de Predict.fun ne sont pas couverts. Les paris du 6 au 26 décembre ont été repris avec les mêmes règles.</p></div></details>';
+    if (trash) { if (BK_STORE.state.trashMode) bkBar.insertBefore(trash, bkBar.firstChild); else bkBar.querySelector(".seb-menu-more .seb-menu-box").appendChild(trash); }
+    main.innerHTML = !BK.bets ? '<div class="loading-state">' + (BK.err ? '⚠️ La récolte ne répond pas (' + esc(BK.err) + '). Clique ↻ pour réessayer.' : 'Chargement des paris…') + '</div>' :
+      (BK.err || BK.partial ? '<div class="empty-note" style="padding:0 4px 8px;">⚠️ Lecture incomplète : clique ↻ pour réessayer.</div>' : '') +
+      (noCopy ? '<div class="empty-note" style="padding:0 4px 8px;">' + noCopy + ' paris sans prix relevé 10 minutes après sont laissés de côté dans cette vue.</div>' : '');
+    if (BK.bets) renderStoreView(BK_STORE);
+  }
+  wireTrashToggle(BK_STORE, "bkTrashToggleBtn", bkRender);
+  document.getElementById("tab-bk").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    if (b.hasAttribute("data-bk-reload")) { bkLoad(); return; }
+    if (b.hasAttribute("data-more-cards")) { BK_STORE.state.cardShown = (BK_STORE.state.cardShown || BK_STORE.cardPage) + BK_STORE.cardPage; renderStoreCards(BK_STORE); return; }
+    ["period", "sport", "trader", "stake", "price"].forEach(function (k) {
+      if (!b.hasAttribute("data-bk-" + k)) return;
+      BK[k] = b.getAttribute("data-bk-" + k);
+      BK_STORE.state.cardShown = 0;
+      bkRender();
+    });
+  });
+  document.getElementById("bkContent").addEventListener("toggle", function (e) { // an opened line stays open across redraws
+    if (e.target.classList && e.target.classList.contains("snap-rowcard")) { var k = e.target.getAttribute("data-key"), x = BK_STORE.state.expandedItems; if (e.target.open) x[k] = true; else delete x[k]; }
+  }, true);
 
   // Value Trades: sport + tri on one line, the other filters folded behind
   // "Filtres" (on request, 2026-10-31) — the button names the active ones.
@@ -23390,6 +23590,7 @@ installPolyV2Compat(window);
   // every existing handler keeps working). A group reopens on its last tab.
   var TAB_GROUPS = [
     { id: "epargne", label: "💰 Épargne Avenir", tabs: ["ea"] },
+    { id: "test10k", label: "🧪 Test 10 k$", tabs: ["bk"] },
     // Every former « Mes paris » tab, still read and synced as before
     // (Seb's background load included), plus the archived blocks.
     { id: "archives", label: "🗄️ Archives", tabs: ["seb2", "seb", "snapshots", "test", "manuel", "archives"] },
