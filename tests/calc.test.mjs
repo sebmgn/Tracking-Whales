@@ -345,17 +345,17 @@ test("copyAutoRating : note automatique = ROI par pari prudent", () => {
   assert.equal(T.copyAutoRating({ roi: -0.5, roiMargin: 0 }), 1);           // plancher
   assert.equal(T.copyAutoRating({}), 5);                                    // pas encore mesuré
   assert.equal(T.copyAutoRating(null), 5);
-  // chaque nouveau profil a une note calculée, entre 1 et 9,5
+  // chaque nouveau profil encore dans la banque a une note calculée, entre 1 et 9,5
+  // (2026-12-26 : les copiables non rentables ont quitté TRADERS ; le 🎯 ne montre que ceux qui y sont)
   const news = Object.keys(T.COPY_PROFILES).filter((n) => T.COPY_PROFILES[n].isNew);
   assert.equal(news.length, 7);
-  for (const n of news) {
+  const kept = news.filter((n) => Array.from(T.TRADERS).some((x) => x.name === n));
+  assert.ok(kept.length >= 1);
+  for (const n of kept) {
     const t = Array.from(T.TRADERS).filter((x) => x.name === n)[0];
-    assert.ok(t, n + " dans TRADERS");
     assert.equal(t.weight, T.copyAutoRating(T.COPY_PROFILES[n]), n);
     assert.ok(t.weight >= 1 && t.weight <= 9.5, n);
   }
-  // les profils déjà suivis sont bien des traders de la plateforme
-  for (const n of Object.keys(T.COPY_PROFILES)) assert.ok(Array.from(T.TRADERS).some((x) => x.name === n), n);
 });
 test("copiables : la taille de la mise pèse fortement dans la note de corrélation", () => {
   assert.equal(T.copyConviction(3000, 1000), 3);
