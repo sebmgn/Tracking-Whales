@@ -2271,6 +2271,12 @@
      dip from +5000 to +2000 reads as -3000 here even though the evolution
      chart above never goes negative for that same stretch. */
   .pnl-chart-drawdown { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--panel-border); }
+  .pnl-chart-drawdown > summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+  .pnl-chart-drawdown > summary::-webkit-details-marker { display: none; }
+  .pnl-chart-drawdown > summary::before { content: "▸"; color: var(--text-dim); font-size: 11px; }
+  .pnl-chart-drawdown[open] > summary::before { content: "▾"; }
+  .pnl-chart-drawdown > summary .pnl-chart-weekly-label, .pnl-chart-drawdown > summary .drawdown-stats { margin: 0; }
+  .pnl-chart-drawdown[open] > summary { margin-bottom: 8px; }
   .drawdown-svg { display: block; width: 100%; height: auto; }
   .drawdown-stats { display: flex; gap: 16px; font-size: 11px; color: var(--text-dim); margin-top: 4px; }
   /* ROI vs Volume — one dot per currently-listed value trade (same filtered
@@ -13404,7 +13410,7 @@ installPolyV2Compat(window);
       buildWeeklyAlignedBarSvg(weeklySeries, weeks) +
       weeklyTableHtml(weeks, store) +
     '</div>';
-    var drawdownBlockHtml = drawdownHtml(series);
+    var drawdownBlockHtml = drawdownHtml(series, st.drawdownOpen);
     el.innerHTML = '<div class="chart-box" id="' + boxId + '">' + headerHtml + (cmpMode ? '' : consoleToggleHtml) + controlsHtml + consolePanelHtml + rangePanelHtml(rangePts, store) + chartHtml + hintHtml + (cmpMode ? '' : pnlCompareHtml(comparePts, st)) + drawdownBlockHtml + weeklyHtml + '</div>';
     wirePnlChartFilterControls(cardsList, store);
     wireCompareConsole(el, cardsList, store);
@@ -13422,6 +13428,8 @@ installPolyV2Compat(window);
         });
       });
       wireDrawdownTooltip(box);
+      var ddBox = box.querySelector("details.pnl-chart-drawdown"); // stays open across redraws
+      if (ddBox) ddBox.addEventListener("toggle", function () { st.drawdownOpen = ddBox.open; });
       wireSnapPnlChartClicks(box, store);
     }
   }
@@ -15995,15 +16003,16 @@ installPolyV2Compat(window);
       '<text x="' + (padL - 8) + '" y="' + (y(min) + 3).toFixed(2) + '" font-size="10" fill="var(--text-dim)" text-anchor="end">' + esc(fmtUSDSigned(min)) + '</text>' +
       '</svg>';
   }
-  function drawdownHtml(series) {
+  function drawdownHtml(series, open) {
     var dd = computeDrawdown(series);
     var svg = buildDrawdownSvg(dd.points);
     if (!svg) return "";
-    return '<div class="pnl-chart-drawdown">' +
-      '<div class="pnl-chart-weekly-label">Drawdown</div>' +
+    // Folded (on request, 2026-12-26): one line with the figures, the curve on click.
+    return '<details class="pnl-chart-drawdown"' + (open ? ' open' : '') + '>' +
+      '<summary title="Afficher / masquer la courbe de drawdown"><span class="pnl-chart-weekly-label">Drawdown</span>' +
+      '<span class="drawdown-stats"><span>Actuel : <b class="' + (dd.current < 0 ? "pnl-neg" : "") + '">' + esc(fmtUSDSigned(dd.current)) + '</b></span><span>Pire : <b class="pnl-neg">' + esc(fmtUSDSigned(dd.maxDD)) + '</b></span></span></summary>' +
       svg +
-      '<div class="drawdown-stats"><span>Actuel : <b class="' + (dd.current < 0 ? "pnl-neg" : "") + '">' + esc(fmtUSDSigned(dd.current)) + '</b></span><span>Pire : <b class="pnl-neg">' + esc(fmtUSDSigned(dd.maxDD)) + '</b></span></div>' +
-      '</div>';
+      '</details>';
   }
   // Longest win/loss runs + the run currently in progress — the recent dot
   // row is oldest-first (left to right), matching the evolution chart above.
