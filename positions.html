@@ -3351,6 +3351,8 @@
   .tr-pf { margin-top: -4px; }
   .tr-pbox { font-size: 12.5px; color: var(--text-dim); display: inline-flex; gap: 5px; align-items: center; margin-left: 6px; }
   .tr-pbox input { font: inherit; width: 58px; padding: 3px 6px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
+  .tr-ord { display: inline-flex; gap: 5px; align-items: center; margin-left: 8px; }
+  .tr-chip .w-badge { font-size: 10px; padding: 0 4px; }
   .tr-sel { font: inherit; font-size: 12.5px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
   .q9-matches { display: flex; flex-direction: column; gap: 8px; }
   .q9-match { border: 1px solid var(--panel-border); border-radius: 12px; background: var(--panel); overflow: hidden; }
@@ -23744,20 +23746,29 @@ installPolyV2Compat(window);
     });
     return out;
   }
+  function trChipSort(list, how) {
+    return list.slice().sort(function (a, b) {
+      if (how === "name") return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0;
+      if (how === "gain") return b.last - a.last;
+      return (WEIGHT_BY_NAME[b.name] || 0) - (WEIGHT_BY_NAME[a.name] || 0) || b.last - a.last;
+    });
+  }
   function trChartHtml() {
     var all = trChartSeries(), C = TR.chart;
     var vis = all.filter(function (s) { return !C.hidden[s.name]; });
     function chip(val, label, on, attr) { return '<button type="button" class="al-chip' + (on ? ' on' : '') + '" ' + attr + '="' + val + '">' + label + '</button>'; }
     var ctl = '<div class="gt-filters"><div class="grp">' + chip("1m", "1 mois", C.period === "1m", "data-tr-period") + chip("3m", "3 mois", C.period === "3m", "data-tr-period") + chip("all", "Tout (depuis le 27/08)", C.period === "all", "data-tr-period") + '</div>' +
       '<div class="grp">' + chip("usd", "Gain en $", C.mode === "usd", "data-tr-mode") + chip("roi", "ROI %", C.mode === "roi", "data-tr-mode") + chip("copy", "🎯 Possible en copie", C.mode === "copy", "data-tr-mode") + '</div>' +
-      (C.mode !== "roi" ? '<label class="tr-chk"><input type="checkbox" data-tr-total' + (C.total ? ' checked' : '') + '> Total de la sélection</label>' : '') + '</div>';
+      (C.mode !== "roi" ? '<label class="tr-chk"><input type="checkbox" data-tr-total' + (C.total ? ' checked' : '') + '> Total de la sélection</label>' : '<div class="grp"><span class="dim">Échelle :</span> ' + [[5, "± 5 %"], [10, "± 10 %"], [25, "± 25 %"], [-1, "auto"]].map(function (o) { return chip(o[0], o[1], (C.roiScale || 10) === o[0], "data-tr-scale"); }).join("") + '</div>') + '</div>';
     var q = (C.q || "").toLowerCase();
-    var sorted = all.slice().sort(function (a, b) { return b.last - a.last; });
+    // chips ordered by rating (default), name or gain — on request
+    var sorted = trChipSort(all, C.order || "w");
     var pick = '<div class="tr-pick"><div class="tr-pick-tools"><input type="search" class="tr-q" data-tr-q placeholder="Chercher un trader…" value="' + esc(C.q || "") + '">' +
-      chip("all", "Tous", false, "data-tr-show") + chip("none", "Aucun", false, "data-tr-show") + chip("top5", "5 meilleurs", false, "data-tr-show") + chip("flop5", "5 pires", false, "data-tr-show") +
+      chip("all", "Tous", false, "data-tr-show") + chip("none", "Aucun", false, "data-tr-show") + chip("wtop5", "5 mieux notés", false, "data-tr-show") + chip("top5", "5 plus gros gains", false, "data-tr-show") + chip("flop5", "5 pires", false, "data-tr-show") +
+      '<span class="tr-ord"><span class="dim">Trier :</span> ' + chip("w", "Note", (C.order || "w") === "w", "data-tr-order") + chip("name", "Nom", C.order === "name", "data-tr-order") + chip("gain", "Gain", C.order === "gain", "data-tr-order") + '</span>' +
       '<span class="dim">' + vis.length + ' / ' + all.length + ' affichés · clic = afficher / masquer, double-clic = lui seul</span></div><div class="tr-chips">' +
       sorted.filter(function (s) { return !q || s.name.toLowerCase().indexOf(q) !== -1; }).map(function (s) {
-        return '<button type="button" class="tr-chip' + (C.hidden[s.name] ? '' : ' on') + '" data-tr-tog="' + esc(s.name) + '"><i style="background:' + s.color + '"></i>' + esc(s.name) + ' <span class="' + trTone(s.last) + '">' + (C.mode === "roi" ? trPct(s.last / 100) : trUsd(s.last)) + '</span></button>';
+        return '<button type="button" class="tr-chip' + (C.hidden[s.name] ? '' : ' on') + '" data-tr-tog="' + esc(s.name) + '"><i style="background:' + s.color + '"></i>' + esc(s.name) + ' ' + weightBadge(WEIGHT_BY_NAME[s.name]) + ' <span class="' + trTone(s.last) + '">' + (C.mode === "roi" ? trPct(s.last / 100) : trUsd(s.last)) + '</span></button>';
       }).join("") + '</div></div>';
     if (!all.length) return ctl + '<div class="gt-box empty-note">' + (TR.loading ? 'Lecture des courbes Polymarket… ' + TR.done + ' / ' + TR.total : 'Aucune courbe.') + '</div>';
     // geometry
@@ -23779,12 +23790,16 @@ installPolyV2Compat(window);
     var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     if (y1 - y0 < 1e-9) { y1 += 1; y0 -= 1; }
     var pad = (y1 - y0) * 0.06; y0 -= pad; y1 += pad;
+    // ROI: fixed scale (on request: what matters is 0–10 %, not the +50 % outliers); lines beyond are cut at the edge
+    var roiScale = C.mode === "roi" ? (C.roiScale || 10) : 0;
+    if (roiScale > 0) { y0 = -roiScale; y1 = roiScale; }
     function X(t) { return L + (t - from) / Math.max(1, to - from) * (W - L - R); }
     function Y(v) { return T + (y1 - v) / (y1 - y0) * (H - T - B); }
     var step = Math.pow(10, Math.floor(Math.log10((y1 - y0) / 5))), ticks = [];
     [1, 2, 2.5, 5, 10].some(function (m) { if ((y1 - y0) / (step * m) <= 6) { step *= m; return true; } return false; });
+    if (roiScale > 0) step = roiScale / 5; // ± 10 % → a line every 2 %
     for (var v = Math.ceil(y0 / step) * step; v <= y1; v += step) ticks.push(v);
-    var svg = '<svg class="tr-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" data-tr-from="' + from + '" data-tr-to="' + to + '">';
+    var svg = '<svg class="tr-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" data-tr-from="' + from + '" data-tr-to="' + to + '"><defs><clipPath id="trClip"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
     ticks.forEach(function (v) { svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="tr-grid' + (Math.abs(v) < step / 1000 ? ' zero' : '') + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" class="tr-ax" text-anchor="end">' + (C.mode === "roi" ? trPct(v / 100) : trUsd(v)) + '</text>'; });
     var mStart = new Date(from * 1000); mStart.setDate(1); mStart.setHours(0, 0, 0, 0);
     var spanM = (to - from) / (30 * 86400), every = spanM > 14 ? 3 : spanM > 7 ? 2 : 1;
@@ -23795,7 +23810,7 @@ installPolyV2Compat(window);
     }
     if (C.period === "1m") for (var d2 = Math.ceil(from / 86400 / 7) * 7; d2 * 86400 <= to; d2 += 7) svg += '<text x="' + X(d2 * 86400).toFixed(1) + '" y="' + (H - 9) + '" class="tr-ax" text-anchor="middle">' + new Date(d2 * 86400000).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + '</text>';
     lines.forEach(function (s) {
-      svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="' + (s.total ? 2.6 : vis.length > 12 ? 1.4 : 2) + '"' + (s.total ? ' stroke-dasharray="6 4"' : '') + ' vector-effect="non-scaling-stroke" points="' + s.pts.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ") + '"><title>' + esc(s.name) + '</title></polyline>';
+      svg += '<polyline clip-path="url(#trClip)" fill="none" stroke="' + s.color + '" stroke-width="' + (s.total ? 2.6 : vis.length > 12 ? 1.4 : 2) + '"' + (s.total ? ' stroke-dasharray="6 4"' : '') + ' vector-effect="non-scaling-stroke" points="' + s.pts.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ") + '"><title>' + esc(s.name) + '</title></polyline>';
     });
     svg += '<line class="tr-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" style="display:none"/></svg>';
     TR.chartLines = lines; TR.chartFmt = C.mode;
@@ -23900,7 +23915,7 @@ installPolyV2Compat(window);
   document.addEventListener("click", function (e) {
     var root = document.getElementById("trRoot");
     if (!root || !e.target.closest || !root.contains(e.target)) return;
-    var el = e.target.closest("[data-tr-view],[data-tr-sort],[data-tr-solo],[data-tr-period],[data-tr-mode],[data-tr-show],[data-tr-tog],[data-tr-kind],[data-tr-min],[data-tr-lsort],[data-tr-more],[data-tr-pp]");
+    var el = e.target.closest("[data-tr-view],[data-tr-sort],[data-tr-solo],[data-tr-period],[data-tr-mode],[data-tr-show],[data-tr-tog],[data-tr-kind],[data-tr-min],[data-tr-lsort],[data-tr-more],[data-tr-pp],[data-tr-order],[data-tr-scale]");
     if (!el) return;
     var C = TR.chart, L = TR.live;
     if (el.hasAttribute("data-tr-view")) TR.view = el.getAttribute("data-tr-view");
@@ -23908,8 +23923,11 @@ installPolyV2Compat(window);
     else if (el.hasAttribute("data-tr-solo")) { var n = el.getAttribute("data-tr-solo"); C.hidden = {}; trPolyTraders().forEach(function (t) { if (t.name !== n) C.hidden[t.name] = true; }); TR.view = "chart"; }
     else if (el.hasAttribute("data-tr-period")) C.period = el.getAttribute("data-tr-period");
     else if (el.hasAttribute("data-tr-mode")) C.mode = el.getAttribute("data-tr-mode");
+    else if (el.hasAttribute("data-tr-order")) C.order = el.getAttribute("data-tr-order");
+    else if (el.hasAttribute("data-tr-scale")) C.roiScale = Number(el.getAttribute("data-tr-scale"));
     else if (el.hasAttribute("data-tr-show")) {
-      var how = el.getAttribute("data-tr-show"), ser = trChartSeries().sort(function (a, b) { return b.last - a.last; });
+      var how = el.getAttribute("data-tr-show"), ser = how === "wtop5" ? trChipSort(trChartSeries(), "w") : trChartSeries().sort(function (a, b) { return b.last - a.last; });
+      if (how === "wtop5") how = "top5";
       C.hidden = {};
       if (how === "none") ser.forEach(function (s) { C.hidden[s.name] = true; });
       if (how === "top5" || how === "flop5") { var keep = (how === "top5" ? ser.slice(0, 5) : ser.slice(-5)).map(function (s) { return s.name; }); ser.forEach(function (s) { if (keep.indexOf(s.name) === -1) C.hidden[s.name] = true; }); }
