@@ -3353,6 +3353,10 @@
   .tr-pbox input { font: inherit; width: 58px; padding: 3px 6px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
   .tr-ord { display: inline-flex; gap: 5px; align-items: center; margin-left: 8px; }
   .tr-chip .w-badge { font-size: 10px; padding: 0 4px; }
+  .tr-chip-go { color: var(--text-dim); text-decoration: none; font-weight: 700; padding: 0 2px; margin-left: 1px; border-radius: 4px; }
+  .tr-chip-go:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .tr-svg.tr-focus polyline[data-tr-line] { opacity: .12; }
+  .tr-svg.tr-focus polyline.tr-hot { opacity: 1; stroke-width: 3.4px; }
   .tr-sel { font: inherit; font-size: 12.5px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
   .q9-matches { display: flex; flex-direction: column; gap: 8px; }
   .q9-match { border: 1px solid var(--panel-border); border-radius: 12px; background: var(--panel); overflow: hidden; }
@@ -23768,7 +23772,9 @@ installPolyV2Compat(window);
       '<span class="tr-ord"><span class="dim">Trier :</span> ' + chip("w", "Note", (C.order || "w") === "w", "data-tr-order") + chip("name", "Nom", C.order === "name", "data-tr-order") + chip("gain", "Gain", C.order === "gain", "data-tr-order") + '</span>' +
       '<span class="dim">' + vis.length + ' / ' + all.length + ' affichés · clic = afficher / masquer, double-clic = lui seul</span></div><div class="tr-chips">' +
       sorted.filter(function (s) { return !q || s.name.toLowerCase().indexOf(q) !== -1; }).map(function (s) {
-        return '<button type="button" class="tr-chip' + (C.hidden[s.name] ? '' : ' on') + '" data-tr-tog="' + esc(s.name) + '"><i style="background:' + s.color + '"></i>' + esc(s.name) + ' ' + weightBadge(WEIGHT_BY_NAME[s.name]) + ' <span class="' + trTone(s.last) + '">' + (C.mode === "roi" ? trPct(s.last / 100) : trUsd(s.last)) + '</span></button>';
+        var prof = traderProfileUrl(s.name);
+        return '<span class="tr-chip' + (C.hidden[s.name] ? '' : ' on') + '" role="button" tabindex="0" data-tr-tog="' + esc(s.name) + '"><i style="background:' + s.color + '"></i>' + esc(s.name) + ' ' + weightBadge(WEIGHT_BY_NAME[s.name]) + ' <span class="' + trTone(s.last) + '">' + (C.mode === "roi" ? trPct(s.last / 100) : trUsd(s.last)) + '</span>' +
+          (prof ? '<a class="tr-chip-go" href="' + esc(prof) + '" target="_blank" rel="noopener" title="Ouvrir son profil Polymarket">↗</a>' : '') + '</span>';
       }).join("") + '</div></div>';
     if (!all.length) return ctl + '<div class="gt-box empty-note">' + (TR.loading ? 'Lecture des courbes Polymarket… ' + TR.done + ' / ' + TR.total : 'Aucune courbe.') + '</div>';
     // geometry
@@ -23810,7 +23816,7 @@ installPolyV2Compat(window);
     }
     if (C.period === "1m") for (var d2 = Math.ceil(from / 86400 / 7) * 7; d2 * 86400 <= to; d2 += 7) svg += '<text x="' + X(d2 * 86400).toFixed(1) + '" y="' + (H - 9) + '" class="tr-ax" text-anchor="middle">' + new Date(d2 * 86400000).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + '</text>';
     lines.forEach(function (s) {
-      svg += '<polyline clip-path="url(#trClip)" fill="none" stroke="' + s.color + '" stroke-width="' + (s.total ? 2.6 : vis.length > 12 ? 1.4 : 2) + '"' + (s.total ? ' stroke-dasharray="6 4"' : '') + ' vector-effect="non-scaling-stroke" points="' + s.pts.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ") + '"><title>' + esc(s.name) + '</title></polyline>';
+      svg += '<polyline data-tr-line="' + esc(s.name) + '" clip-path="url(#trClip)" fill="none" stroke="' + s.color + '" stroke-width="' + (s.total ? 2.6 : vis.length > 12 ? 1.4 : 2) + '"' + (s.total ? ' stroke-dasharray="6 4"' : '') + ' vector-effect="non-scaling-stroke" points="' + s.pts.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ") + '"><title>' + esc(s.name) + '</title></polyline>';
     });
     svg += '<line class="tr-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" style="display:none"/></svg>';
     TR.chartLines = lines; TR.chartFmt = C.mode;
@@ -23915,6 +23921,7 @@ installPolyV2Compat(window);
   document.addEventListener("click", function (e) {
     var root = document.getElementById("trRoot");
     if (!root || !e.target.closest || !root.contains(e.target)) return;
+    if (e.target.closest("a")) return; // a link (profile ↗) opens, nothing else
     var el = e.target.closest("[data-tr-view],[data-tr-sort],[data-tr-solo],[data-tr-period],[data-tr-mode],[data-tr-show],[data-tr-tog],[data-tr-kind],[data-tr-min],[data-tr-lsort],[data-tr-more],[data-tr-pp],[data-tr-order],[data-tr-scale]");
     if (!el) return;
     var C = TR.chart, L = TR.live;
@@ -23962,6 +23969,18 @@ installPolyV2Compat(window);
     var el = e.target;
     if (!el || !el.hasAttribute || !el.hasAttribute("data-tr-q")) return;
     TR.chart.q = el.value; trRender();
+  });
+  // hovering a trader's chip brings his line forward, the others fade
+  document.addEventListener("mouseover", function (e) {
+    var chip = e.target && e.target.closest ? e.target.closest(".tr-chip") : null;
+    var box = document.querySelector("#trRoot .tr-chart");
+    if (!box) return;
+    var svg = box.querySelector(".tr-svg");
+    if (!svg) return;
+    var name = chip ? chip.getAttribute("data-tr-tog") : null;
+    svg.classList.toggle("tr-focus", !!name);
+    svg.querySelectorAll("polyline[data-tr-line]").forEach(function (pl) { pl.classList.toggle("tr-hot", pl.getAttribute("data-tr-line") === name); });
+    if (name) { var hot = svg.querySelector('polyline.tr-hot'); if (hot) hot.parentNode.insertBefore(hot, svg.querySelector(".tr-cross")); }
   });
   // crosshair + values of the shown traders at that day
   document.addEventListener("mousemove", function (e) {
