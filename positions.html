@@ -3320,6 +3320,10 @@
   .tr-tbl tfoot td { border-top: 2px solid var(--panel-border); }
   .tr-tbl tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
   .tr-tbl td.tr-bet { min-width: 340px; }
+  .tr-tbl th.tr-grp-copy { color: var(--accent); }
+  .tr-copy-c { border-left: 1px solid var(--panel-border); }
+  .tr-spark { display: block; }
+  .tr-spark-0 { stroke: var(--panel-border); stroke-width: 1; stroke-dasharray: 2 2; }
   .tr-name { font-weight: 700; color: var(--text); text-decoration: none; }
   .tr-name:hover { color: var(--accent); text-decoration: underline; }
   .tr-pos { color: var(--green); }
@@ -3344,6 +3348,9 @@
   .tr-chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .tr-chip { font: inherit; font-size: 12px; display: inline-flex; gap: 6px; align-items: center; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text-dim); cursor: pointer; opacity: .55; }
   .tr-chip.on { color: var(--text); opacity: 1; border-color: color-mix(in srgb, var(--accent) 45%, var(--panel-border)); }
+  .tr-pf { margin-top: -4px; }
+  .tr-pbox { font-size: 12.5px; color: var(--text-dim); display: inline-flex; gap: 5px; align-items: center; margin-left: 6px; }
+  .tr-pbox input { font: inherit; width: 58px; padding: 3px 6px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
   .tr-sel { font: inherit; font-size: 12.5px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
   .q9-matches { display: flex; flex-direction: column; gap: 8px; }
   .q9-match { border: 1px solid var(--panel-border); border-radius: 12px; background: var(--panel); overflow: hidden; }
@@ -23566,14 +23573,14 @@ installPolyV2Compat(window);
   // period. Nothing stored (the curves are re-read once per visit, ~5 s).
   // SIMULATED / READ ONLY: no order is ever placed.
   var TR_PERIODS_OK = { "1m": 1, "3m": 1, all: 1 };
-  var TR = { view: "list", data: {}, loading: false, at: 0, done: 0, total: 0, sort: { k: "all:pnl", dir: -1 }, chart: { period: "3m", mode: "usd", hidden: {}, q: "", total: false }, live: { kind: "match", trader: "", min: 100, sort: "stake", dir: -1, shown: 100 } };
+  var TR = { view: "list", data: {}, loading: false, at: 0, done: 0, total: 0, sort: { k: "all:pnl", dir: -1 }, chart: { period: "3m", mode: "usd", hidden: {}, q: "", total: false }, live: { kind: "match", trader: "", min: 100, pmin: null, pmax: null, sort: "stake", dir: -1, shown: 100 } };
   (function () {
     try {
       var s = JSON.parse(localStorage.getItem("trPrefs") || "null");
       if (s) { TR.view = s.view || TR.view; Object.assign(TR.chart, s.chart || {}); if (!TR_PERIODS_OK[TR.chart.period]) TR.chart.period = "3m"; Object.assign(TR.live, s.live || {}, { shown: 100 }); if (s.sort) TR.sort = s.sort; }
     } catch (e) { /* defaults */ }
   })();
-  function trSave() { try { localStorage.setItem("trPrefs", JSON.stringify({ view: TR.view, chart: TR.chart, live: { kind: TR.live.kind, trader: TR.live.trader, min: TR.live.min, sort: TR.live.sort, dir: TR.live.dir }, sort: TR.sort })); } catch (e) { /* convenience only */ } }
+  function trSave() { try { localStorage.setItem("trPrefs", JSON.stringify({ view: TR.view, chart: TR.chart, live: { kind: TR.live.kind, trader: TR.live.trader, min: TR.live.min, pmin: TR.live.pmin, pmax: TR.live.pmax, sort: TR.live.sort, dir: TR.live.dir }, sort: TR.sort })); } catch (e) { /* convenience only */ } }
   function trPolyTraders() { return TRADERS_BY_WEIGHT.filter(function (t) { return t.platform === "polymarket"; }); }
   function trUsd(v) {
     if (v == null || isNaN(v)) return "—";
@@ -23605,7 +23612,28 @@ installPolyV2Compat(window);
     }
     Promise.all([one(), one(), one(), one(), one()]).then(function () { TR.loading = false; TR.at = Date.now(); trRender(); });
   }
-  function trOpen() { if (!TR.at || Date.now() - TR.at > 30 * 60000) trLoad(); trRender(); }
+  // What copying him gives: bets taken before the event, 100 $ each, price
+  // 10 min after him, fees, held (tracking-whales-bot/copy-curves.mjs, from
+  // the 2026-12-26 bank audit; static file on the site's bucket).
+  function trLoadCopy() {
+    if (TR.copy || TR.copyLoading) return;
+    TR.copyLoading = true;
+    var url = /cloudfront\.net$/.test(location.hostname) ? "copy-curves.json" : "tracking-whales-bot/reports/copy-curves.json"; // local preview: the file next to the repo (no CORS on the bucket)
+    fetch(url, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { TR.copy = j || { traders: {} }; TR.copyLoading = false; trRender(); })
+      .catch(function () { TR.copy = { traders: {}, err: true }; TR.copyLoading = false; trRender(); });
+  }
+  function trSpark(c) {
+    if (!c || !c.pts || c.pts.length < 2) return "";
+    var W = 120, H = 26, p = c.pts, t0 = p[0][0], t1 = p[p.length - 1][0], ys = p.map(function (x) { return x[1]; }).concat([0]);
+    var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+    if (hi - lo < 1) hi = lo + 1;
+    function X(t) { return (t - t0) / Math.max(1, t1 - t0) * (W - 2) + 1; }
+    function Y(v) { return H - 2 - (v - lo) / (hi - lo) * (H - 4); }
+    var col = c.roi > 0 ? "var(--green)" : "var(--red)";
+    return '<svg class="tr-spark" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><line x1="0" x2="' + W + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" class="tr-spark-0"/><polyline fill="none" stroke="' + col + '" stroke-width="1.6" points="' + p.map(function (x) { return X(x[0]).toFixed(1) + "," + Y(x[1]).toFixed(1); }).join(" ") + '"/></svg>';
+  }
+  function trCopyOf(name) { return TR.copy && TR.copy.traders ? TR.copy.traders[name] || null : null; }
+  function trOpen() { trLoadCopy(); if (!TR.at || Date.now() - TR.at > 30 * 60000) trLoad(); trRender(); }
   // PnL / $ traded since `from` (epoch s); from = 0 → all time. Base = last
   // point at or before `from` (none: the account started later → 0).
   function trPeriod(pts, from) {
@@ -23633,6 +23661,7 @@ installPolyV2Compat(window);
     function v(r) {
       if (f[0] === "name") return r.name.toLowerCase();
       if (f[0] === "w") return r.w;
+      if (f[0] === "copy") { var c = trCopyOf(r.name); return c ? c.roi : null; }
       var p = r[f[0]];
       return p ? (f[1] === "roi" ? p.roi : p.pnl) : null;
     }
@@ -23643,6 +23672,13 @@ installPolyV2Compat(window);
       if (y == null) return -1;
       return (x < y ? -1 : x > y ? 1 : 0) * dir;
     });
+  }
+  function trCopyTotal(rows) {
+    if (!TR.copy) return '<td></td><td></td>';
+    var S = 0, P = 0, n = 0;
+    rows.forEach(function (r) { var c = trCopyOf(r.name); if (c) { S += 100 * c.n; P += c.roi * 100 * c.n; n += c.n; } });
+    var roi = S ? P / S : null;
+    return '<td class="dim">' + n + ' paris</td><td class="num"><b class="' + trTone(roi) + '">' + trPct(roi) + '</b></td>';
   }
   function trListHtml() {
     var rows = trSortRows(trRows());
@@ -23661,22 +23697,36 @@ installPolyV2Compat(window);
       var name = link ? '<a class="tr-name" href="' + esc(link) + '" target="_blank" rel="noopener" title="Ouvrir son profil ' + (r.poly ? "Polymarket" : "predict.fun") + '">' + esc(r.name) + ' <span class="dim">↗</span></a>' : esc(r.name);
       var tags = (COPY_PROFILES[r.name] ? ' <span title="Profil copiable (onglet 🎯 Copiables)">🎯</span>' : '') + (r.poly ? '' : ' <span class="dim" title="predict.fun : pas de courbe de gains publique">predict</span>');
       var data = r.poly ? (TR.data[r.name] ? (r.err ? '<td colspan="6" class="dim">courbe illisible</td>' : cell(r.m1) + cell(r.m6) + cell(r.all)) : '<td colspan="6" class="dim">lecture…</td>') : '<td colspan="6" class="dim">—</td>';
-      return '<tr><td class="num dim">' + (i + 1) + '</td><td class="nw">' + name + tags + '</td><td class="num">' + weightBadge(r.w) + '</td>' + data +
+      var cp = trCopyOf(r.name), cpCells = !TR.copy ? '<td class="dim">…</td><td></td>' : !cp ? '<td class="dim tr-copy-c">pas mesuré</td><td></td>' :
+        '<td class="tr-copy-c" title="' + esc(cp.n + " paris copiés" + (cp.nLt ? " dont " + cp.nLt + " long terme" : "") + " · " + (cp.pts[cp.pts.length - 1][1] >= 0 ? "+" : "−") + trStake(Math.abs(cp.pts[cp.pts.length - 1][1])) + " pour 100 $ par pari") + '">' + trSpark(cp) + '</td>' +
+        '<td class="num nw"><b class="' + trTone(cp.roi) + '">' + trPct(cp.roi) + '</b> <span class="dim">± ' + (cp.m * 100).toFixed(1).replace(".", ",") + ' · ' + cp.n + '</span></td>';
+      return '<tr><td class="num dim">' + (i + 1) + '</td><td class="nw">' + name + tags + '</td><td class="num">' + weightBadge(r.w) + '</td>' + data + cpCells +
         '<td class="nw dim">' + (r.since && r.since > TR_DATA_START + 2 * 86400 ? new Date(r.since * 1000).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "") + '</td>' +
         '<td>' + (r.poly && r.since ? '<button type="button" class="seb-btn tr-solo" data-tr-solo="' + esc(r.name) + '" title="Voir sa courbe seule">📈</button>' : '') + '</td></tr>';
     }).join("");
     function totCell(p) { var roi = p.vol > 0 ? p.pnl / p.vol : null; return '<td class="num ' + trTone(p.pnl) + '"><b>' + trUsd(p.pnl) + '</b></td><td class="num ' + trTone(roi) + '"><b>' + trPct(roi) + '</b></td>'; }
     return '<div class="gt-box"><table class="gt-tbl tr-tbl"><thead>' +
-      '<tr><th></th><th></th><th></th><th colspan="2" class="tr-grp">1 mois</th><th colspan="2" class="tr-grp">3 mois</th><th colspan="2" class="tr-grp" title="Les courbes de Polymarket ne remontent pas plus loin que le 27/08/26">Tout (depuis le 27/08)</th><th></th><th></th></tr>' +
+      '<tr><th></th><th></th><th></th><th colspan="2" class="tr-grp">1 mois</th><th colspan="2" class="tr-grp">3 mois</th><th colspan="2" class="tr-grp" title="Les courbes de Polymarket ne remontent pas plus loin que le 27/08/26">Tout (depuis le 27/08)</th><th colspan="2" class="tr-grp tr-grp-copy" title="Ce que tu aurais gagné en copiant ses paris pris avant l\'événement">🎯 Possible en copie</th><th></th><th></th></tr>' +
       '<tr><th>#</th><th class="tr-sort' + (TR.sort.k === "name" ? ' on' : '') + '" data-tr-sort="name">Trader</th>' + th("w", "Note", "Note du trader sur la plateforme") +
-      th("m1:pnl", "Gain") + th("m1:roi", "ROI", "Gain ÷ volume échangé sur la période") + th("m6:pnl", "Gain") + th("m6:roi", "ROI", "Gain ÷ volume échangé sur la période") + th("all:pnl", "Gain") + th("all:roi", "ROI", "Gain ÷ volume échangé depuis le 27/08/26") +
+      th("m1:pnl", "Gain") + th("m1:roi", "ROI", "Gain ÷ volume échangé sur la période") + th("m6:pnl", "Gain") + th("m6:roi", "ROI", "Gain ÷ volume échangé sur la période") + th("all:pnl", "Gain") + th("all:roi", "ROI", "Gain ÷ volume échangé depuis le 27/08/26") + '<th class="tr-copy-h">Courbe (100 $ / pari)</th>' + th("copy", "ROI copie", "Paris pris avant le début de l\'événement (match, ou marché long terme), copiés 10 min après lui, 100 $ chacun, frais déduits, gardés jusqu\'au résultat. ± = marge d\'erreur") +
       '<th title="Premier pari, s\'il est postérieur au 27/08/26">Débute</th><th></th></tr></thead><tbody>' + body + '</tbody>' +
-      '<tfoot><tr><td></td><td><b>Toute la banque</b></td><td></td>' + totCell(tot.m1) + totCell(tot.m6) + totCell(tot.all) + '<td></td><td></td></tr></tfoot></table>' +
-      '<div class="tr-note">Gain = courbe Polymarket du trader (gains encaissés + latents, frais et récompenses de market maker compris). ROI = gain ÷ argent échangé sur la période. Polymarket ne fournit ces courbes que depuis le 27/08/26 : « Tout » s\'arrête là, et 6 mois n\'est pas encore possible. <sup>*</sup> = compte ouvert après le début de la période. Ce sont <b>ses</b> résultats, à <b>son</b> prix : copier 10 min après lui donne moins (voir 🧮 Recensement). Cliquer un nom ouvre son profil.</div></div>';
+      '<tfoot><tr><td></td><td><b>Toute la banque</b></td><td></td>' + totCell(tot.m1) + totCell(tot.m6) + totCell(tot.all) + trCopyTotal(rows) + '<td></td><td></td></tr></tfoot></table>' +
+      '<div class="tr-note">Gain = courbe Polymarket du trader (gains encaissés + latents, frais et récompenses de market maker compris). ROI = gain ÷ argent échangé sur la période. Polymarket ne fournit ces courbes que depuis le 27/08/26 : « Tout » s\'arrête là, et 6 mois n\'est pas encore possible. <sup>*</sup> = compte ouvert après le début de la période. Ce sont <b>ses</b> résultats, à <b>son</b> prix. <b>🎯 Possible en copie</b> = ses paris pris avant le début de l\'événement, copiés 10 min après lui à 100 $ chacun, frais déduits, gardés jusqu\'au résultat' + (TR.copy && TR.copy.from ? ' (du ' + new Date(TR.copy.from * 1000).toLocaleDateString("fr-FR") + ' au ' + new Date(TR.copy.end * 1000).toLocaleDateString("fr-FR") + ', jusqu\'à 1 000 matchs et 400 paris long terme par trader, tirés au hasard)' : '') + ' ; ± = marge d\'erreur, un ROI dont la marge passe sous zéro n\'est pas prouvé. Cliquer un nom ouvre son profil.</div></div>';
   }
   // ---------- chart ----------
   function trChartSeries() {
     var from = trFrom(TR.chart.period), out = [];
+    if (TR.chart.mode === "copy") {
+      // gain of copying his pre-event bets, 100 $ each, rebased at the period start
+      trPolyTraders().forEach(function (t, idx) {
+        var c = trCopyOf(t.name);
+        if (!c || !c.pts.length) return;
+        var base = 0, s = [];
+        c.pts.forEach(function (p) { if (from && p[0] < from) base = p[1]; else s.push([p[0], p[1] - base]); });
+        if (s.length) out.push({ name: t.name, color: trColor(idx), pts: s, last: s[s.length - 1][1] });
+      });
+      return out;
+    }
     trPolyTraders().forEach(function (t, idx) {
       var d = TR.data[t.name];
       if (!d || !d.pts || !d.pts.length) return;
@@ -23699,8 +23749,8 @@ installPolyV2Compat(window);
     var vis = all.filter(function (s) { return !C.hidden[s.name]; });
     function chip(val, label, on, attr) { return '<button type="button" class="al-chip' + (on ? ' on' : '') + '" ' + attr + '="' + val + '">' + label + '</button>'; }
     var ctl = '<div class="gt-filters"><div class="grp">' + chip("1m", "1 mois", C.period === "1m", "data-tr-period") + chip("3m", "3 mois", C.period === "3m", "data-tr-period") + chip("all", "Tout (depuis le 27/08)", C.period === "all", "data-tr-period") + '</div>' +
-      '<div class="grp">' + chip("usd", "Gain en $", C.mode === "usd", "data-tr-mode") + chip("roi", "ROI %", C.mode === "roi", "data-tr-mode") + '</div>' +
-      (C.mode === "usd" ? '<label class="tr-chk"><input type="checkbox" data-tr-total' + (C.total ? ' checked' : '') + '> Total de la sélection</label>' : '') + '</div>';
+      '<div class="grp">' + chip("usd", "Gain en $", C.mode === "usd", "data-tr-mode") + chip("roi", "ROI %", C.mode === "roi", "data-tr-mode") + chip("copy", "🎯 Possible en copie", C.mode === "copy", "data-tr-mode") + '</div>' +
+      (C.mode !== "roi" ? '<label class="tr-chk"><input type="checkbox" data-tr-total' + (C.total ? ' checked' : '') + '> Total de la sélection</label>' : '') + '</div>';
     var q = (C.q || "").toLowerCase();
     var sorted = all.slice().sort(function (a, b) { return b.last - a.last; });
     var pick = '<div class="tr-pick"><div class="tr-pick-tools"><input type="search" class="tr-q" data-tr-q placeholder="Chercher un trader…" value="' + esc(C.q || "") + '">' +
@@ -23714,7 +23764,7 @@ installPolyV2Compat(window);
     var W = 1100, H = 430, L = 74, R = 16, T = 14, B = 30;
     var from = trFrom(C.period) || Math.min.apply(null, all.map(function (s) { return s.pts[0][0]; }));
     var to = Math.floor(Date.now() / 1000), lines = vis.slice();
-    if (C.total && C.mode === "usd" && vis.length > 1) {
+    if (C.total && C.mode !== "roi" && vis.length > 1) {
       var days = {}, idx = vis.map(function () { return 0; }), grid = [];
       vis.forEach(function (s) { s.pts.forEach(function (p) { days[Math.floor(p[0] / 86400)] = 1; }); });
       Object.keys(days).map(Number).sort(function (a, b) { return a - b; }).forEach(function (d) {
@@ -23775,21 +23825,27 @@ installPolyV2Compat(window);
     });
     return rows;
   }
+  // [min ¢, max ¢, label] — null = open end
+  var TR_PRICE_PRESETS = [[null, null, "toutes"], [93, null, "≥ 93 ¢"], [90, null, "≥ 90 ¢"], [80, 90, "80–90 ¢"], [70, 85, "70–85 ¢"], [50, 70, "50–70 ¢"], [null, 50, "< 50 ¢"]];
   function trLiveHtml() {
     var L = TR.live, all = trLiveRows();
-    var nM = all.filter(function (r) { return r.kind === "match" && r.stake >= L.min; }).length, nP = all.filter(function (r) { return r.kind === "props" && r.stake >= L.min; }).length;
+    // price filter on the current price (what a copy would pay now), in ¢
+    function inPrice(r) { var c = r.p.curPrice != null ? r.p.curPrice * 100 : null; if (L.pmin == null && L.pmax == null) return true; if (c == null) return false; return (L.pmin == null || c >= L.pmin) && (L.pmax == null || c <= L.pmax); }
+    var nM = all.filter(function (r) { return r.kind === "match" && r.stake >= L.min && inPrice(r); }).length, nP = all.filter(function (r) { return r.kind === "props" && r.stake >= L.min && inPrice(r); }).length;
     var views = '<div class="q9-views">' + [["match", "⚽ Matchs · " + nM, "paris sur un événement d'un jour (match, course, combat…) pas encore joué ou en cours"], ["props", "⏳ Props · " + nP, "long terme : vainqueur de championnat, de coupe, saison, élection…"]].map(function (o) {
       return '<button type="button" class="q9-view' + (L.kind === o[0] ? ' on' : '') + '" data-tr-kind="' + o[0] + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>';
     }).join("") + '</div>';
-    var rows = all.filter(function (r) { return r.kind === L.kind && r.stake >= L.min; });
+    var rows = all.filter(function (r) { return r.kind === L.kind && r.stake >= L.min && inPrice(r); });
     var byTr = {};
     rows.forEach(function (r) { byTr[r.tr] = (byTr[r.tr] || 0) + 1; });
     if (L.trader) rows = rows.filter(function (r) { return r.tr === L.trader; });
     var dir = L.dir;
     rows.sort(function (a, b) {
-      if (L.sort === "trader") return (a.tr.toLowerCase() < b.tr.toLowerCase() ? -1 : a.tr.toLowerCase() > b.tr.toLowerCase() ? 1 : 0) * (dir < 0 ? 1 : -1) || b.stake - a.stake;
+      // Trader column: by rating, best first (on request), then name, then stake
+      if (L.sort === "trader") return ((a.w || 0) - (b.w || 0)) * dir || (a.tr.toLowerCase() < b.tr.toLowerCase() ? -1 : a.tr.toLowerCase() > b.tr.toLowerCase() ? 1 : 0) || b.stake - a.stake;
+      if (L.sort === "cur") return ((a.p.curPrice == null ? -1 : a.p.curPrice) - (b.p.curPrice == null ? -1 : b.p.curPrice)) * dir || b.stake - a.stake;
       if (L.sort === "when") return ((a.day == null ? 9e15 : a.day) - (b.day == null ? 9e15 : b.day)) * (dir < 0 ? 1 : -1) || b.stake - a.stake;
-      if (L.sort === "price") return (a.p.avgPrice - b.p.avgPrice) * dir;
+      if (L.sort === "price") return (a.p.avgPrice - b.p.avgPrice) * dir || b.stake - a.stake;
       if (L.sort === "w") return ((a.w || 0) - (b.w || 0)) * dir || b.stake - a.stake;
       return (a.stake - b.stake) * dir;
     });
@@ -23799,7 +23855,12 @@ installPolyV2Compat(window);
     var filters = '<div class="gt-filters"><div class="grp"><select class="tr-sel" data-tr-trader><option value="">Tous les traders · ' + Object.keys(byTr).reduce(function (s, k) { return s + byTr[k]; }, 0) + '</option>' +
       trs.map(function (n) { return '<option value="' + esc(n) + '"' + (L.trader === n ? ' selected' : '') + '>' + esc(n) + ' · ' + byTr[n] + '</option>'; }).join("") + '</select></div>' +
       '<div class="grp"><span class="dim">Mise ≥</span> ' + [[1, "toutes"], [100, "100 $"], [1000, "1 k$"], [5000, "5 k$"], [10000, "10 k$"]].map(function (o) { return chip(o[0], o[1], L.min === o[0], "data-tr-min"); }).join("") + '</div>' +
-      '<span class="dim">' + rows.length + ' paris · ' + trStake(total) + ' misés</span></div>';
+      '<span class="dim">' + rows.length + ' paris · ' + trStake(total) + ' misés</span></div>' +
+      // price filter (on request): presets + free « de … à … » boxes, on the current price
+      '<div class="gt-filters tr-pf"><span class="dim">Cote actuelle</span> ' + TR_PRICE_PRESETS.map(function (o) {
+        var on = L.pmin === o[0] && L.pmax === o[1];
+        return '<button type="button" class="al-chip' + (on ? ' on' : '') + '" data-tr-pp="' + o[0] + ',' + o[1] + '">' + o[2] + '</button>';
+      }).join("") + ' <span class="tr-pbox">de <input type="number" min="0" max="100" step="1" data-tr-pmin value="' + (L.pmin == null ? '' : L.pmin) + '" placeholder="0"> à <input type="number" min="0" max="100" step="1" data-tr-pmax value="' + (L.pmax == null ? '' : L.pmax) + '" placeholder="100"> ¢</span></div>';
     function th(k, label, cls) { var on = L.sort === k; return '<th class="tr-sort' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" data-tr-lsort="' + k + '">' + label + (on ? (L.dir < 0 ? ' ▾' : ' ▴') : '') + '</th>'; }
     var shown = rows.slice(0, L.shown);
     var body = shown.map(function (r) {
@@ -23819,7 +23880,7 @@ installPolyV2Compat(window);
     }).join("");
     var more = rows.length > shown.length ? '<button type="button" class="seb-btn" data-tr-more>Voir ' + Math.min(100, rows.length - shown.length) + ' de plus (' + (rows.length - shown.length) + ' restants)</button>' : '';
     if (!hasLoadedOnce) return views + '<div class="gt-box empty-note">Lecture des positions des traders…</div>';
-    return views + filters + '<div class="gt-box"><table class="gt-tbl tr-tbl"><thead><tr>' + th("trader", "Trader") + '<th>Pari</th>' + th("when", "Quand") + th("stake", "Sa mise", "num") + th("price", "Son prix", "num") + '<th class="num">Cote actuelle</th><th class="num">Si gagné</th><th>Avec / contre lui</th></tr></thead><tbody>' +
+    return views + filters + '<div class="gt-box"><table class="gt-tbl tr-tbl"><thead><tr>' + th("trader", "Trader") + '<th>Pari</th>' + th("when", "Quand") + th("stake", "Sa mise", "num") + th("price", "Son prix", "num") + th("cur", "Cote actuelle", "num") + '<th class="num">Si gagné</th><th>Avec / contre lui</th></tr></thead><tbody>' +
       (body || '<tr><td colspan="8" class="empty-note">Aucun pari avec ces filtres.</td></tr>') + '</tbody></table>' + more +
       '<div class="tr-note">Mises réelles (sans le multiplicateur de simulation). « Si gagné » = gain d\'un pari copié maintenant à la cote actuelle, frais déduits. 👥 = autres traders de la banque du même côté, ⚠ = de l\'autre côté. Copie à la main uniquement : aucun ordre n\'est passé par le site.</div></div>';
   }
@@ -23839,7 +23900,7 @@ installPolyV2Compat(window);
   document.addEventListener("click", function (e) {
     var root = document.getElementById("trRoot");
     if (!root || !e.target.closest || !root.contains(e.target)) return;
-    var el = e.target.closest("[data-tr-view],[data-tr-sort],[data-tr-solo],[data-tr-period],[data-tr-mode],[data-tr-show],[data-tr-tog],[data-tr-kind],[data-tr-min],[data-tr-lsort],[data-tr-more]");
+    var el = e.target.closest("[data-tr-view],[data-tr-sort],[data-tr-solo],[data-tr-period],[data-tr-mode],[data-tr-show],[data-tr-tog],[data-tr-kind],[data-tr-min],[data-tr-lsort],[data-tr-more],[data-tr-pp]");
     if (!el) return;
     var C = TR.chart, L = TR.live;
     if (el.hasAttribute("data-tr-view")) TR.view = el.getAttribute("data-tr-view");
@@ -23862,6 +23923,7 @@ installPolyV2Compat(window);
     else if (el.hasAttribute("data-tr-min")) { L.min = Number(el.getAttribute("data-tr-min")); L.shown = 100; }
     else if (el.hasAttribute("data-tr-lsort")) { var s2 = el.getAttribute("data-tr-lsort"); L.dir = L.sort === s2 ? -L.dir : -1; L.sort = s2; }
     else if (el.hasAttribute("data-tr-more")) L.shown += 100;
+    else if (el.hasAttribute("data-tr-pp")) { var pp = el.getAttribute("data-tr-pp").split(","); L.pmin = pp[0] === "null" ? null : Number(pp[0]); L.pmax = pp[1] === "null" ? null : Number(pp[1]); L.shown = 100; }
     trSave();
     trRender();
   });
@@ -23870,6 +23932,11 @@ installPolyV2Compat(window);
     if (!el || !el.closest || !el.closest("#trRoot")) return;
     if (el.hasAttribute("data-tr-trader")) { TR.live.trader = el.value; TR.live.shown = 100; }
     else if (el.hasAttribute("data-tr-total")) TR.chart.total = el.checked;
+    else if (el.hasAttribute("data-tr-pmin") || el.hasAttribute("data-tr-pmax")) {
+      var v = el.value === "" ? null : Math.max(0, Math.min(100, Number(el.value)));
+      if (el.hasAttribute("data-tr-pmin")) TR.live.pmin = v; else TR.live.pmax = v;
+      TR.live.shown = 100;
+    }
     else return;
     trSave(); trRender();
   });
