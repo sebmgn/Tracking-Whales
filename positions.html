@@ -3357,6 +3357,17 @@
   .tr-chip-go:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .tr-svg.tr-focus polyline[data-tr-line] { opacity: .12; }
   .tr-svg.tr-focus polyline.tr-hot { opacity: 1; stroke-width: 3.4px; }
+  .fo-filters .gt-filters { margin-bottom: 8px; gap: 6px 8px; }
+  .fo-lbl { font-size: 12px; font-weight: 700; color: var(--text-dim); min-width: 92px; }
+  .fo-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .fo-tile { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .fo-tile small { font-size: 11.5px; color: var(--text-dim); }
+  .fo-tile b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .fo-tile span { font-size: 11px; color: var(--text-dim); }
+  .fo-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; margin-bottom: 6px; align-items: center; }
+  .fo-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .fo-svg { height: 300px; }
+  .fo-sub { font-size: 11px; }
   .tr-sel { font: inherit; font-size: 12.5px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
   .q9-matches { display: flex; flex-direction: column; gap: 8px; }
   .q9-match { border: 1px solid var(--panel-border); border-radius: 12px; background: var(--panel); overflow: hidden; }
@@ -23905,15 +23916,173 @@ installPolyV2Compat(window);
       (body || '<tr><td colspan="8" class="empty-note">Aucun pari avec ces filtres.</td></tr>') + '</tbody></table>' + more +
       '<div class="tr-note">Mises réelles (sans le multiplicateur de simulation). « Si gagné » = gain d\'un pari copié maintenant à la cote actuelle, frais déduits. 👥 = autres traders de la banque du même côté, ⚠ = de l\'autre côté. Copie à la main uniquement : aucun ordre n\'est passé par le site.</div></div>';
   }
+  // ---------- 🔎 Focus trmc / beautifulobsession (on request, 2026-12-27) ----------
+  // Every bet they take BEFORE the event (match with a known kickoff): only
+  // what they put in before kickoff, how long before kickoff they first
+  // bought, and our price = the market 10 min after that first buy (« trop
+  // tard » when that is at/after kickoff). Copy = 100 $ per bet at our price,
+  // fee 5 % × (1 − p), held to the result. Data: notify Lambda runFocus
+  // (GET /census?focus=1), 110 days back + every 15 min since 2026-12-27.
+  var FO = { data: null, loading: false, at: 0, f: { tr: "", sport: "", pmin: null, pmax: null, smin: 0, lead: 600, late: false, per: "all", basis: "ours" }, sort: "t", dir: -1, shown: 100 };
+  try { var foS = JSON.parse(localStorage.getItem("foPrefs") || "null"); if (foS) { Object.assign(FO.f, foS.f || {}); FO.sort = foS.sort || FO.sort; FO.dir = foS.dir || FO.dir; } } catch (e) { /* defaults */ }
+  function foSave() { try { localStorage.setItem("foPrefs", JSON.stringify({ f: FO.f, sort: FO.sort, dir: FO.dir })); } catch (e) { /* convenience only */ } }
+  function foLoad() {
+    if (FO.loading) return;
+    FO.loading = true;
+    csJson(AWS_NOTIFY_URL + "/census?focus=1").then(function (j) {
+      FO.data = (j.b || []).map(function (x) {
+        return { tr: j.traders[x[0]], ti: x[1], o: x[2], ev: x[3], ko: x[4], t0: x[5], pre: x[6], sh: x[7], nf: x[8], p: x[9], res: x[10], mt: x[11], al: x[12], avg: x[7] > 0 ? x[6] / x[7] : null };
+      });
+      FO.traders = j.traders; FO.alertUsd = j.alertUsd; FO.last = j.last;
+      FO.loading = false; FO.at = Date.now(); trRender();
+    }).catch(function (e) { FO.loading = false; FO.err = e.message; trRender(); });
+  }
+  function foLeadTxt(s) {
+    if (s < 3600) return Math.round(s / 60) + " min";
+    if (s < 48 * 3600) { var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h + " h" + (m ? (" " + (m < 10 ? "0" : "") + m) : ""); }
+    return Math.round(s / 86400) + " j";
+  }
+  // gain of 100 $ at price p, held: res 1 / 0 / 0.5
+  function foPnl(p, res) { return 100 * (res / p - 1) - 5 * (1 - p); }
+  function foStats(rows, priceOf) {
+    var S = 0, P = 0, n = 0, won = 0, v = 0, pts = [];
+    rows.forEach(function (r) { var p = priceOf(r); if (r.res == null || !(p > 0.005 && p < 0.995)) return; r._g = foPnl(p, r.res); S += 100; P += r._g; n++; if (r.res >= 0.99) won++; });
+    var roi = S ? P / S : null;
+    rows.forEach(function (r) { if (r._g != null && r.res != null) v += Math.pow(r._g - roi * 100, 2); });
+    return { n: n, won: won, roi: roi, m: S ? 2 * Math.sqrt(v) / S : null, gain: P };
+  }
+  function foFiltered() {
+    var f = FO.f, now = Date.now() / 1000, from = f.per === "1m" ? now - 30 * 86400 : f.per === "3m" ? now - 91 * 86400 : 0;
+    return (FO.data || []).filter(function (r) {
+      if (f.tr && r.tr !== f.tr) return false;
+      if (from && r.t0 < from) return false;
+      if (f.sport && sportEmojiFor(r.ti, r.ev) !== f.sport) return false;
+      if (r.ko - r.t0 < f.lead) return false;
+      if (r.p === -1 && !f.late) return false;
+      if (r.pre < f.smin) return false;
+      var pc = f.basis === "his" ? r.avg : (r.p > 0 ? r.p : null);
+      if (f.pmin != null || f.pmax != null) { if (pc == null) return false; if (f.pmin != null && pc * 100 < f.pmin) return false; if (f.pmax != null && pc * 100 > f.pmax) return false; }
+      return true;
+    });
+  }
+  function foChart(rows) {
+    // cumulative gain of 100 $ per bet, at our price and at his, by date of the bet
+    var done = rows.filter(function (r) { return r.res != null; }).sort(function (a, b) { return a.t0 - b.t0; });
+    var ours = [], his = [], co = 0, ch = 0;
+    done.forEach(function (r) {
+      if (r.p > 0.005 && r.p < 0.995) { co += foPnl(r.p, r.res); ours.push([r.t0, co]); }
+      if (r.avg > 0.005 && r.avg < 0.995) { ch += foPnl(r.avg, r.res); his.push([r.t0, ch]); }
+    });
+    if (ours.length < 2 && his.length < 2) return '<div class="empty-note">Pas assez de paris terminés pour tracer une courbe.</div>';
+    var W = 1100, H = 300, L = 70, R = 14, T = 12, B = 26, all = ours.concat(his);
+    var t0 = Math.min.apply(null, all.map(function (p) { return p[0]; })), t1 = Math.max.apply(null, all.map(function (p) { return p[0]; }));
+    var ys = all.map(function (p) { return p[1]; }).concat([0]), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    if (y1 - y0 < 1) y1 = y0 + 1;
+    var pad = (y1 - y0) * 0.08; y0 -= pad; y1 += pad;
+    function X(t) { return L + (t - t0) / Math.max(1, t1 - t0) * (W - L - R); }
+    function Y(v) { return T + (y1 - v) / (y1 - y0) * (H - T - B); }
+    var step = Math.pow(10, Math.floor(Math.log10((y1 - y0) / 5)));
+    [1, 2, 2.5, 5, 10].some(function (m) { if ((y1 - y0) / (step * m) <= 6) { step *= m; return true; } return false; });
+    var svg = '<svg class="tr-svg fo-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">';
+    for (var v = Math.ceil(y0 / step) * step; v <= y1; v += step) svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="tr-grid' + (Math.abs(v) < step / 1000 ? ' zero' : '') + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" class="tr-ax" text-anchor="end">' + trUsd(v) + '</text>';
+    for (var m = new Date(t0 * 1000), k = 0; m.getTime() / 1000 <= t1; k++) { m.setDate(1); m.setMonth(m.getMonth() + (k ? 1 : 0)); m.setHours(0, 0, 0, 0); var tt = m.getTime() / 1000; if (tt >= t0 && tt <= t1) svg += '<text x="' + X(tt).toFixed(1) + '" y="' + (H - 8) + '" class="tr-ax" text-anchor="middle">' + m.toLocaleDateString("fr-FR", { month: "short" }) + '</text>'; if (k > 24) break; }
+    function line(pts, col, dash) { return pts.length > 1 ? '<polyline fill="none" stroke="' + col + '" stroke-width="2.2"' + (dash ? ' stroke-dasharray="6 4"' : '') + ' vector-effect="non-scaling-stroke" points="' + pts.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ") + '"/>' : ''; }
+    svg += line(his, "var(--text-dim)", true) + line(ours, "var(--accent)", false) + '</svg>';
+    return '<div class="fo-legend"><span><i style="background:var(--accent)"></i>Copie à notre prix (10 min après lui) : ' + trUsd(co) + '</span><span><i style="background:var(--text-dim)"></i>À son prix à lui : ' + trUsd(ch) + '</span><span class="dim">100 $ par pari, frais déduits, gardé jusqu\'au résultat</span></div>' + svg;
+  }
+  function foHtml() {
+    if (!FO.data) { if (!FO.loading) foLoad(); return '<div class="gt-box empty-note">' + (FO.err ? 'Lecture impossible : ' + esc(FO.err) : 'Lecture des paris de trmc et beautifulobsession…') + '</div>'; }
+    var f = FO.f, rows = foFiltered();
+    function chip(attr, val, label, on, tip) { return '<button type="button" class="al-chip' + (on ? ' on' : '') + '" ' + attr + '="' + val + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + label + '</button>'; }
+    var sports = {};
+    (FO.data || []).forEach(function (r) { var e = sportEmojiFor(r.ti, r.ev); sports[e] = (sports[e] || 0) + 1; });
+    var filters = '<div class="gt-box fo-filters">' +
+      '<div class="gt-filters"><span class="fo-lbl">Trader</span>' + chip("data-fo-tr", "", "Les deux", !f.tr) + (FO.traders || []).map(function (n) { var w = WEIGHT_BY_NAME[n]; return chip("data-fo-tr", n, esc(n) + (w != null ? ' <span class="dim">' + w + '</span>' : ''), f.tr === n); }).join("") +
+      ' <span class="fo-lbl">Période</span>' + chip("data-fo-per", "1m", "1 mois", f.per === "1m") + chip("data-fo-per", "3m", "3 mois", f.per === "3m") + chip("data-fo-per", "all", "Tout (110 j +)", f.per === "all") + '</div>' +
+      '<div class="gt-filters"><span class="fo-lbl">Sport</span>' + chip("data-fo-sport", "", "Tous", !f.sport) + Object.keys(sports).sort(function (a, b) { return sports[b] - sports[a]; }).map(function (e) { return chip("data-fo-sport", e, e + ' <span class="dim">' + sports[e] + '</span>', f.sport === e); }).join("") + '</div>' +
+      '<div class="gt-filters"><span class="fo-lbl">Cote</span>' + chip("data-fo-basis", "ours", "la nôtre", f.basis !== "his", "Prix du marché 10 min après son premier achat") + chip("data-fo-basis", "his", "la sienne", f.basis === "his", "Son prix moyen avant le match") + ' ' +
+      TR_PRICE_PRESETS.map(function (o) { return chip("data-fo-pp", o[0] + "," + o[1], o[2], f.pmin === o[0] && f.pmax === o[1]); }).join("") +
+      ' <span class="tr-pbox">de <input type="number" min="0" max="100" data-fo-pmin value="' + (f.pmin == null ? '' : f.pmin) + '" placeholder="0"> à <input type="number" min="0" max="100" data-fo-pmax value="' + (f.pmax == null ? '' : f.pmax) + '" placeholder="100"> ¢</span></div>' +
+      '<div class="gt-filters"><span class="fo-lbl">Sa mise avant le match ≥</span>' + [[0, "toutes"], [100, "100 $"], [500, "500 $"], [1000, "1 k$"], [5000, "5 k$"], [10000, "10 k$"]].map(function (o) { return chip("data-fo-smin", o[0], o[1], f.smin === o[0]); }).join("") +
+      ' <span class="tr-pbox"><input type="number" min="0" step="100" data-fo-sminx value="' + (f.smin || '') + '" placeholder="libre"> $</span></div>' +
+      '<div class="gt-filters"><span class="fo-lbl">Pris au moins</span>' + [[600, "10 min avant"], [3600, "1 h avant"], [6 * 3600, "6 h avant"], [86400, "24 h avant"], [0, "tous"]].map(function (o) { return chip("data-fo-lead", o[0], o[1], f.lead === o[0]); }).join("") +
+      '<label class="tr-chk"><input type="checkbox" data-fo-late' + (f.late ? ' checked' : '') + '> montrer aussi les « trop tard » (premier achat à moins de 10 min du coup d\'envoi : pas copiable)</label></div></div>';
+    var priceOf = function (r) { return r.p; }, st = foStats(rows, priceOf), sh = foStats(rows, function (r) { return r.avg; });
+    var open = rows.filter(function (r) { return r.res == null; }).length, leads = rows.map(function (r) { return r.ko - r.t0; }).sort(function (a, b) { return a - b; });
+    var stake = rows.reduce(function (s, r) { return s + r.pre; }, 0);
+    function tile(label, val, sub, cls) { return '<div class="fo-tile"><small>' + label + '</small><b class="' + (cls || '') + '">' + val + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>'; }
+    var tiles = '<div class="fo-tiles">' +
+      tile("Paris", String(rows.length), st.n + " terminés · " + open + " en cours") +
+      tile("ROI en copie", st.roi == null ? "—" : trPct(st.roi), st.m == null ? "" : "± " + (st.m * 100).toFixed(1).replace(".", ",") + " %" + (st.roi != null && st.roi - st.m > 0 ? " · positif même au pire" : " · pas prouvé"), trTone(st.roi)) +
+      tile("Gain en copie", trUsd(st.gain), "100 $ par pari, à notre prix", trTone(st.gain)) +
+      tile("Gagnés", st.n ? Math.round(st.won / st.n * 100) + " %" : "—", st.won + " / " + st.n) +
+      tile("ROI à son prix", sh.roi == null ? "—" : trPct(sh.roi), "ce qu'il fait, lui", trTone(sh.roi)) +
+      tile("Avance médiane", leads.length ? foLeadTxt(leads[Math.floor(leads.length / 2)]) : "—", "entre son 1er achat et le coup d'envoi") +
+      tile("Ses mises", trStake(stake), "avant le match, au total") + '</div>';
+    // table
+    var dir = FO.dir;
+    rows.sort(function (a, b) {
+      var k = FO.sort;
+      var va = k === "pre" ? a.pre : k === "lead" ? a.ko - a.t0 : k === "p" ? (a.p > 0 ? a.p : -1) : k === "avg" ? a.avg : k === "g" ? (a._g == null ? -999 : a._g) : k === "tr" ? (WEIGHT_BY_NAME[a.tr] || 0) : a.t0;
+      var vb = k === "pre" ? b.pre : k === "lead" ? b.ko - b.t0 : k === "p" ? (b.p > 0 ? b.p : -1) : k === "avg" ? b.avg : k === "g" ? (b._g == null ? -999 : b._g) : k === "tr" ? (WEIGHT_BY_NAME[b.tr] || 0) : b.t0;
+      return ((va || 0) - (vb || 0)) * dir || b.t0 - a.t0;
+    });
+    function th(k, label, cls) { var on = FO.sort === k; return '<th class="tr-sort' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" data-fo-sort="' + k + '">' + label + (on ? (dir < 0 ? ' ▾' : ' ▴') : '') + '</th>'; }
+    var body = rows.slice(0, FO.shown).map(function (r) {
+      var res = r.res == null ? '<span class="dim">en cours</span>' : r.res >= 0.99 ? '<span class="tr-pos">✅ gagné</span>' : r.res <= 0.01 ? '<span class="tr-neg">❌ perdu</span>' : '½';
+      var ours = r.p === -1 ? '<span class="dim" title="Son premier achat est à moins de 10 min du coup d\'envoi">trop tard</span>' : r.p > 0 ? (Math.round(r.p * 1000) / 10) + ' ¢' : '—';
+      var g = r.res != null && r.p > 0.005 && r.p < 0.995 ? foPnl(r.p, r.res) : null;
+      return '<tr><td class="nw dim">' + new Date(r.ko * 1000).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + ' ' + new Date(r.ko * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + '</td>' +
+        '<td class="nw"><b>' + esc(r.tr) + '</b>' + (r.al ? ' <span title="Alerte e-mail envoyée">✉️</span>' : '') + '</td>' +
+        '<td class="tr-bet">' + esc(sportEmojiFor(r.ti, r.ev)) + ' <a href="https://polymarket.com/fr/event/' + esc(r.ev) + '" target="_blank" rel="noopener">' + esc(r.mt && r.mt !== r.ti ? r.mt : r.ti) + '</a>' + (r.mt && r.mt !== r.ti ? '<div class="dim fo-sub">' + esc(r.ti) + '</div>' : '') + ' <span class="dim">→</span> <b>' + esc(r.o) + '</b></td>' +
+        '<td class="num"><b>' + trStake(r.pre) + '</b>' + (r.nf > 1 ? '<div class="dim fo-sub">' + r.nf + ' achats</div>' : '') + '</td>' +
+        '<td class="num">' + (r.avg != null ? (Math.round(r.avg * 1000) / 10) + ' ¢' : '—') + '</td>' +
+        '<td class="num nw">' + foLeadTxt(r.ko - r.t0) + '</td>' +
+        '<td class="num">' + ours + '</td><td class="nw">' + res + '</td>' +
+        '<td class="num ' + trTone(g) + '">' + (g == null ? '' : (g >= 0 ? '+' : '−') + trStake(Math.abs(g))) + '</td></tr>';
+    }).join("");
+    var more = rows.length > FO.shown ? '<button type="button" class="seb-btn" data-fo-more>Voir 100 de plus (' + (rows.length - FO.shown) + ' restants)</button>' : '';
+    var table = '<div class="gt-box"><table class="gt-tbl tr-tbl"><thead><tr>' + th("t", "Match") + th("tr", "Trader") + '<th>Pari</th>' + th("pre", "Sa mise avant le match", "num") + th("avg", "Son prix", "num") + th("lead", "Pris avant le match", "num") + th("p", "Notre prix", "num") + '<th>Résultat</th>' + th("g", "Copie 100 $", "num") + '</tr></thead><tbody>' +
+      (body || '<tr><td colspan="9" class="empty-note">Aucun pari avec ces filtres.</td></tr>') + '</tbody></table>' + more +
+      '<div class="tr-note">Seuls comptent les paris sur un événement daté (match, course…) et seulement les achats faits <b>avant le coup d\'envoi</b> : ce qu\'il rajoute pendant le match est ignoré. « Pris avant le match » = entre son premier achat et le coup d\'envoi. « Notre prix » = prix du marché 10 min après son premier achat. Copie = 100 $ par pari à notre prix, frais Polymarket déduits, gardé jusqu\'au résultat. ± = marge d\'erreur : un ROI n\'est prouvé que si sa marge ne passe pas sous zéro. Mis à jour toutes les 15 min' + (FO.last && FO.last.at ? ' (dernier passage ' + new Date(FO.last.at * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ')' : '') + '. ✉️ = alerte e-mail envoyée (foot, ≥ ' + trStake(FO.alertUsd || 5000) + ' avant le match).</div></div>';
+    return filters + tiles + '<div class="gt-box">' + foChart(rows) + '</div>' + table;
+  }
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("[data-fo-tr],[data-fo-per],[data-fo-sport],[data-fo-basis],[data-fo-pp],[data-fo-smin],[data-fo-lead],[data-fo-sort],[data-fo-more]") : null;
+    if (!el || !el.closest("#trRoot")) return;
+    var f = FO.f;
+    if (el.hasAttribute("data-fo-tr")) f.tr = el.getAttribute("data-fo-tr");
+    else if (el.hasAttribute("data-fo-per")) f.per = el.getAttribute("data-fo-per");
+    else if (el.hasAttribute("data-fo-sport")) f.sport = el.getAttribute("data-fo-sport");
+    else if (el.hasAttribute("data-fo-basis")) f.basis = el.getAttribute("data-fo-basis");
+    else if (el.hasAttribute("data-fo-pp")) { var pp = el.getAttribute("data-fo-pp").split(","); f.pmin = pp[0] === "null" ? null : Number(pp[0]); f.pmax = pp[1] === "null" ? null : Number(pp[1]); }
+    else if (el.hasAttribute("data-fo-smin")) f.smin = Number(el.getAttribute("data-fo-smin"));
+    else if (el.hasAttribute("data-fo-lead")) f.lead = Number(el.getAttribute("data-fo-lead"));
+    else if (el.hasAttribute("data-fo-sort")) { var k = el.getAttribute("data-fo-sort"); FO.dir = FO.sort === k ? -FO.dir : -1; FO.sort = k; }
+    else if (el.hasAttribute("data-fo-more")) FO.shown += 100;
+    if (!el.hasAttribute("data-fo-more")) FO.shown = 100;
+    foSave(); trRender();
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (!el || !el.closest || !el.closest("#trRoot")) return;
+    var f = FO.f, num = el.value === "" ? null : Number(el.value);
+    if (el.hasAttribute("data-fo-pmin")) f.pmin = num == null ? null : Math.max(0, Math.min(100, num));
+    else if (el.hasAttribute("data-fo-pmax")) f.pmax = num == null ? null : Math.max(0, Math.min(100, num));
+    else if (el.hasAttribute("data-fo-sminx")) f.smin = num == null ? 0 : Math.max(0, num);
+    else if (el.hasAttribute("data-fo-late")) f.late = el.checked;
+    else return;
+    FO.shown = 100; foSave(); trRender();
+  });
   function trRender() {
     var root = document.getElementById("trRoot"), tab = document.getElementById("tab-traders");
     if (!root || !tab || !tab.classList.contains("active")) return;
     var active = document.activeElement, refocus = active && active.hasAttribute && active.hasAttribute("data-tr-q") ? active.selectionStart : null;
-    var views = '<div class="q9-views">' + [["list", "📋 Classement", "note, gain et ROI sur 1 mois, 3 mois et depuis le 27/08"], ["chart", "📈 Courbes", "le gain de chacun dans le temps, filtrable par trader"], ["live", "🎯 Paris en cours", "ce qu'ils ont joué et qui n'est pas fini : matchs / props"]].map(function (o) {
+    var views = '<div class="q9-views">' + [["list", "📋 Classement", "note, gain et ROI sur 1 mois, 3 mois et depuis le 27/08"], ["chart", "📈 Courbes", "le gain de chacun dans le temps, filtrable par trader"], ["live", "🎯 Paris en cours", "ce qu'ils ont joué et qui n'est pas fini : matchs / props"], ["focus", "🔎 Focus", "trmc · beautifulobsession : tous leurs paris d'avant-match, filtrables"]].map(function (o) {
       return '<button type="button" class="q9-view' + (TR.view === o[0] ? ' on' : '') + '" data-tr-view="' + o[0] + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>';
     }).join("") + '</div>';
     var status = TR.loading ? '<div class="tr-status">Lecture des courbes Polymarket… ' + TR.done + ' / ' + TR.total + '</div>' : '';
-    root.innerHTML = views + status + (TR.view === "chart" ? trChartHtml() : TR.view === "live" ? trLiveHtml() : trListHtml());
+    root.innerHTML = views + (TR.view === "focus" ? "" : status) + (TR.view === "chart" ? trChartHtml() : TR.view === "live" ? trLiveHtml() : TR.view === "focus" ? foHtml() : trListHtml());
     var cnt = document.getElementById("trCount");
     if (cnt) cnt.textContent = TRADERS.length + " traders";
     if (refocus != null) { var q = root.querySelector("[data-tr-q]"); if (q) { q.focus(); try { q.setSelectionRange(refocus, refocus); } catch (e) { /* ok */ } } }
