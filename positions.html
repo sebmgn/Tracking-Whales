@@ -23597,7 +23597,7 @@ installPolyV2Compat(window);
       if (s) { TR.view = s.view || TR.view; Object.assign(TR.chart, s.chart || {}); if (!TR_PERIODS_OK[TR.chart.period]) TR.chart.period = "3m"; Object.assign(TR.live, s.live || {}, { shown: 100 }); if (s.sort) TR.sort = s.sort; }
     } catch (e) { /* defaults */ }
   })();
-  function trSave() { try { localStorage.setItem("trPrefs", JSON.stringify({ view: TR.view, chart: TR.chart, live: { kind: TR.live.kind, trader: TR.live.trader, min: TR.live.min, pmin: TR.live.pmin, pmax: TR.live.pmax, sort: TR.live.sort, dir: TR.live.dir }, sort: TR.sort })); } catch (e) { /* convenience only */ } }
+  function trSave() { try { localStorage.setItem("trPrefs", JSON.stringify({ view: TR.view, chart: TR.chart, live: { kind: TR.live.kind, trader: TR.live.trader, flaz: !!TR.live.flaz, min: TR.live.min, pmin: TR.live.pmin, pmax: TR.live.pmax, sort: TR.live.sort, dir: TR.live.dir }, sort: TR.sort })); } catch (e) { /* convenience only */ } }
   function trPolyTraders() { return TRADERS_BY_WEIGHT.filter(function (t) { return t.platform === "polymarket"; }); }
   function trUsd(v) {
     if (v == null || isNaN(v)) return "—";
@@ -23859,7 +23859,8 @@ installPolyV2Compat(window);
   }
   // [min ¢, max ¢, label] — null = open end
   var TR_PRICE_PRESETS = [[null, null, "toutes"], [93, null, "≥ 93 ¢"], [90, null, "≥ 90 ¢"], [80, 90, "80–90 ¢"], [70, 85, "70–85 ¢"], [50, 70, "50–70 ¢"], [null, 50, "< 50 ¢"]];
-  var TR_FOCUS_SET = ["trmc", "beautifulobsession", "flaznorp"];
+  var TR_FOCUS_SET = ["trmc", "beautifulobsession"];
+  function trInFocus(tr) { return TR_FOCUS_SET.indexOf(tr) >= 0 || (TR.live.flaz && tr === "flaznorp"); }
   function trLiveHtml() {
     var L = TR.live, all = trLiveRows();
     // price filter on the current price (what a copy would pay now), in ¢
@@ -23871,9 +23872,9 @@ installPolyV2Compat(window);
     var rows = all.filter(function (r) { return r.kind === L.kind && r.stake >= L.min && inPrice(r); });
     var byTr = {};
     rows.forEach(function (r) { byTr[r.tr] = (byTr[r.tr] || 0) + 1; });
-    // « 🔎 Focus + flaznorp » (on request): one click = only trmc, beautifulobsession and flaznorp
-    var nFocus = rows.filter(function (r) { return TR_FOCUS_SET.indexOf(r.tr) >= 0; }).length;
-    if (L.trader === "__focus") rows = rows.filter(function (r) { return TR_FOCUS_SET.indexOf(r.tr) >= 0; });
+    // « 🔎 Focus » (on request): one click = only trmc and beautifulobsession; « + flaznorp » adds him
+    var nFocus = rows.filter(function (r) { return TR_FOCUS_SET.indexOf(r.tr) >= 0; }).length, nFlaz = rows.filter(function (r) { return r.tr === "flaznorp"; }).length;
+    if (L.trader === "__focus") rows = rows.filter(function (r) { return trInFocus(r.tr); });
     else if (L.trader) rows = rows.filter(function (r) { return r.tr === L.trader; });
     var dir = L.dir;
     rows.sort(function (a, b) {
@@ -23890,7 +23891,8 @@ installPolyV2Compat(window);
     var trs = Object.keys(byTr).sort(function (a, b) { return byTr[b] - byTr[a]; });
     var filters = '<div class="gt-filters"><div class="grp"><select class="tr-sel" data-tr-trader><option value="">Tous les traders · ' + Object.keys(byTr).reduce(function (s, k) { return s + byTr[k]; }, 0) + '</option>' +
       trs.map(function (n) { return '<option value="' + esc(n) + '"' + (L.trader === n ? ' selected' : '') + '>' + esc(n) + ' · ' + byTr[n] + '</option>'; }).join("") + '</select> ' +
-      '<button type="button" class="al-chip' + (L.trader === "__focus" ? ' on' : '') + '" data-tr-focus title="Seulement trmc, beautifulobsession et flaznorp — re-cliquer pour revenir à tous">🔎 Focus + flaznorp · ' + nFocus + '</button></div>' +
+      '<button type="button" class="al-chip' + (L.trader === "__focus" ? ' on' : '') + '" data-tr-focus title="Seulement trmc et beautifulobsession — re-cliquer pour revenir à tous">🔎 Focus · ' + nFocus + '</button>' +
+      '<button type="button" class="al-chip' + (L.trader === "__focus" && L.flaz ? ' on' : '') + '" data-tr-flaz title="Ajouter (ou retirer) flaznorp au Focus">+ flaznorp · ' + nFlaz + '</button></div>' +
       '<div class="grp"><span class="dim">Mise ≥</span> ' + [[1, "toutes"], [100, "100 $"], [1000, "1 k$"], [5000, "5 k$"], [10000, "10 k$"]].map(function (o) { return chip(o[0], o[1], L.min === o[0], "data-tr-min"); }).join("") + '</div>' +
       '<span class="dim">' + rows.length + ' paris · ' + trStake(total) + ' misés</span></div>' +
       // price filter (on request): presets + free « de … à … » boxes, on the current price
@@ -24096,7 +24098,7 @@ installPolyV2Compat(window);
     var root = document.getElementById("trRoot");
     if (!root || !e.target.closest || !root.contains(e.target)) return;
     if (e.target.closest("a")) return; // a link (profile ↗) opens, nothing else
-    var el = e.target.closest("[data-tr-view],[data-tr-sort],[data-tr-solo],[data-tr-period],[data-tr-mode],[data-tr-show],[data-tr-tog],[data-tr-kind],[data-tr-min],[data-tr-lsort],[data-tr-more],[data-tr-pp],[data-tr-order],[data-tr-scale],[data-tr-focus]");
+    var el = e.target.closest("[data-tr-view],[data-tr-sort],[data-tr-solo],[data-tr-period],[data-tr-mode],[data-tr-show],[data-tr-tog],[data-tr-kind],[data-tr-min],[data-tr-lsort],[data-tr-more],[data-tr-pp],[data-tr-order],[data-tr-scale],[data-tr-focus],[data-tr-flaz]");
     if (!el) return;
     var C = TR.chart, L = TR.live;
     if (el.hasAttribute("data-tr-view")) TR.view = el.getAttribute("data-tr-view");
@@ -24123,6 +24125,7 @@ installPolyV2Compat(window);
     else if (el.hasAttribute("data-tr-lsort")) { var s2 = el.getAttribute("data-tr-lsort"); L.dir = L.sort === s2 ? -L.dir : -1; L.sort = s2; }
     else if (el.hasAttribute("data-tr-more")) L.shown += 100;
     else if (el.hasAttribute("data-tr-focus")) { L.trader = L.trader === "__focus" ? "" : "__focus"; L.shown = 100; }
+    else if (el.hasAttribute("data-tr-flaz")) { if (L.trader !== "__focus") { L.trader = "__focus"; L.flaz = true; } else L.flaz = !L.flaz; L.shown = 100; }
     else if (el.hasAttribute("data-tr-pp")) { var pp = el.getAttribute("data-tr-pp").split(","); L.pmin = pp[0] === "null" ? null : Number(pp[0]); L.pmax = pp[1] === "null" ? null : Number(pp[1]); L.shown = 100; }
     trSave();
     trRender();
