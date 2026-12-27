@@ -4637,6 +4637,12 @@ installPolyV2Compat(window);
     { name: "davbsm", platform: "polymarket", address: "0x9c4fe54fac3952bbced1da8b3c5301fe6fc20b9e", weight: copyAutoRating(COPY_PROFILES.davbsm), stakeMultiplier: 5 },
     { name: "bbtb293md", platform: "polymarket", address: "0x383ff37bbebdb7cd92a8837f430e3320bf693b23", weight: copyAutoRating(COPY_PROFILES.bbtb293md), stakeMultiplier: 30 },
     { name: "njia", platform: "polymarket", address: "0x9b205e7282770e4f35e471ae55b67166ff83de61", weight: copyAutoRating(COPY_PROFILES.njia), stakeMultiplier: 3 },
+    // Removed 2026-12-26 then put back 2026-12-27: their bets on long-term markets
+    // (no kickoff: league / cup winners…), missed by the first pass, make copying
+    // them positive overall (aHjCz +2,0 % on 215 bets, rushiya +2,0 % on 57) —
+    // trader-audit-lt.mjs. Same rating and multiplier as before.
+    { name: "aHjCz", platform: "polymarket", address: "0x2b5920274740ca61745eeb077587bf5bb4ff9db6", weight: 7, stakeMultiplier: 5 },
+    { name: "rushiya", platform: "polymarket", address: "0xf64745161e46cbd2143f021edd92cf6bed850ccb", weight: 6.5, stakeMultiplier: 4 },
     // Added 2026-12-26 (« propose des nouveaux traders qui soient rentables ») —
     // found on Polymarket's sports leaderboard and kept only if copying their
     // pre-match bets 10 min after them, net of fees and held to the end, was
@@ -4739,7 +4745,7 @@ installPolyV2Compat(window);
     { name: "sainttroplay", platform: "polymarket", address: "0x9319a045cdd0c2180e5eb7ad44374383db9a6410", added: "2026-09-09", removed: "2026-12-26" },
     { name: "stable-winner", platform: "polymarket", address: "0xdfae74e98792d986aa36484de45b99441fa7155e", added: "2026-09-09", removed: "2026-12-26" },
     { name: "vito3corleone", platform: "polymarket", address: "0x34dd4a4b70eaf79a17878f7938263c801d4dfd83", added: "2026-09-09", removed: "2026-12-26" },
-    { name: "aHjCz", platform: "polymarket", address: "0x2b5920274740ca61745eeb077587bf5bb4ff9db6", added: "2026-09-10", removed: "2026-12-26" },
+    { name: "aHjCz", platform: "polymarket", address: "0x2b5920274740ca61745eeb077587bf5bb4ff9db6", added: "2026-09-10", removed: null },
     { name: "thefakenick", platform: "polymarket", address: "0x85b9e9226c56d4f2a3ff92c56b745f42498f906d", added: "2026-12-06", removed: "2026-12-26" },
     { name: "LeLynxMalynx", platform: "polymarket", address: "0x200ffb575b936d297fcf39076ddf2b476ae07a96", added: "2026-12-06", removed: "2026-12-26" },
     { name: "ZetaKappaEpsilon", platform: "polymarket", address: "0xf9dcbb0a9b740625738cdd7cf83db99c7deaaba7", added: "2026-12-06", removed: "2026-12-26" },
@@ -4761,7 +4767,7 @@ installPolyV2Compat(window);
     { name: "mrf", platform: "polymarket", address: "0x16cbe223607a6513ae76d1e3751c78e4eabc2704", added: "2026-10-04", removed: "2026-12-26" },
     { name: "mmaker1", platform: "polymarket", address: "0x81954ba9d2695c473ecfd644e778953d55063fed", added: "2026-10-04", removed: "2026-12-26" },
     { name: "manuel9009", platform: "polymarket", address: "0x310188b28701d6492cf2b9b4341215ac2eeee57f", added: "2026-10-04", removed: "2026-12-26" },
-    { name: "rushiya", platform: "polymarket", address: "0xf64745161e46cbd2143f021edd92cf6bed850ccb", added: "2026-10-04", removed: "2026-12-26" },
+    { name: "rushiya", platform: "polymarket", address: "0xf64745161e46cbd2143f021edd92cf6bed850ccb", added: "2026-10-04", removed: null },
     { name: "0x00000000000000000000000000000000000000", platform: "polymarket", address: "0xbe9fd078456503f1a5d9115d1ac6d9a7eb42014a", added: "2026-10-04", removed: "2026-12-26" },
     { name: "leectram", platform: "polymarket", address: "0xc185f496c90d72e28131f58a980416e22d317020", added: "2026-10-03", removed: null },
     { name: "zaeda", platform: "polymarket", address: "0x124b68288c3b8346883028481101477bdea2bd60", added: "2026-10-04", removed: null },
