@@ -23597,7 +23597,7 @@ installPolyV2Compat(window);
       if (s) { TR.view = s.view || TR.view; Object.assign(TR.chart, s.chart || {}); if (!TR_PERIODS_OK[TR.chart.period]) TR.chart.period = "3m"; Object.assign(TR.live, s.live || {}, { shown: 100 }); if (s.sort) TR.sort = s.sort; }
     } catch (e) { /* defaults */ }
   })();
-  function trSave() { try { localStorage.setItem("trPrefs", JSON.stringify({ view: TR.view, chart: TR.chart, live: { kind: TR.live.kind, trader: TR.live.trader, flaz: !!TR.live.flaz, min: TR.live.min, pmin: TR.live.pmin, pmax: TR.live.pmax, sort: TR.live.sort, dir: TR.live.dir }, sort: TR.sort })); } catch (e) { /* convenience only */ } }
+  function trSave() { try { localStorage.setItem("trPrefs", JSON.stringify({ view: TR.view, chart: TR.chart, live: { kind: TR.live.kind, trader: TR.live.trader, flaz: !!TR.live.flaz, sport: TR.live.sport || "", min: TR.live.min, pmin: TR.live.pmin, pmax: TR.live.pmax, sort: TR.live.sort, dir: TR.live.dir }, sort: TR.sort })); } catch (e) { /* convenience only */ } }
   function trPolyTraders() { return TRADERS_BY_WEIGHT.filter(function (t) { return t.platform === "polymarket"; }); }
   function trUsd(v) {
     if (v == null || isNaN(v)) return "—";
@@ -23845,7 +23845,8 @@ installPolyV2Compat(window);
         if (!(stake >= 1)) return;
         var props = isLongTermSlug(p.slug), m = !props && /(\d{4})-(\d{2})-(\d{2})/.exec(p.slug || ""), day = m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null;
         if (day != null && day < yday) return; // game already played, not yet settled
-        var r = { p: p, tr: t.name, w: t.weight, stake: stake, kind: props ? "props" : "match", day: day, key: p.marketKey || p.slug };
+        var r = { p: p, tr: t.name, w: t.weight, stake: stake, kind: props ? "props" : "match", day: day, key: p.marketKey || p.slug, sp: sportEmojiFor(p.question, p.slug) };
+        r.top = trTopLeague(p);
         rows.push(r);
         (byMkt[r.key] = byMkt[r.key] || []).push(r);
       });
@@ -23859,17 +23860,32 @@ installPolyV2Compat(window);
   }
   // [min ¢, max ¢, label] — null = open end
   var TR_PRICE_PRESETS = [[null, null, "toutes"], [93, null, "≥ 93 ¢"], [90, null, "≥ 90 ¢"], [80, 90, "80–90 ¢"], [70, 85, "70–85 ¢"], [50, 70, "50–70 ¢"], [null, 50, "< 50 ¢"]];
+  // « ⭐ Top ligues » (on request) = Ligue 1, Premier League, Champions / Europa / Conference League —
+  // by the market's slug prefix, or by name for long-term markets (« … Premier League winner »)
+  var TR_TOP_KEYS = { ligue1: 1, epl: 1, ucl: 1, uel: 1, uecl: 1 };
+  var TR_TOP_RE = /\bligue 1\b|premier league|champions league|europa league|conference league/i;
+  function trTopLeague(p) {
+    var i = leagueInfoForPosition(p);
+    if (i) return !!TR_TOP_KEYS[i.key];
+    return isFootball(p.question, p.slug) && TR_TOP_RE.test((p.question || "") + " " + (p.eventTitle || p.title || ""));
+  }
+  function trSportOk(r, sp) { return !sp || (sp === "top" ? r.top : r.sp === sp); }
   var TR_FOCUS_SET = ["trmc", "beautifulobsession"];
   function trInFocus(tr) { return TR_FOCUS_SET.indexOf(tr) >= 0 || (TR.live.flaz && tr === "flaznorp"); }
   function trLiveHtml() {
     var L = TR.live, all = trLiveRows();
     // price filter on the current price (what a copy would pay now), in ¢
     function inPrice(r) { var c = r.p.curPrice != null ? r.p.curPrice * 100 : null; if (L.pmin == null && L.pmax == null) return true; if (c == null) return false; return (L.pmin == null || c >= L.pmin) && (L.pmax == null || c <= L.pmax); }
-    var nM = all.filter(function (r) { return r.kind === "match" && r.stake >= L.min && inPrice(r); }).length, nP = all.filter(function (r) { return r.kind === "props" && r.stake >= L.min && inPrice(r); }).length;
+    var nM = all.filter(function (r) { return r.kind === "match" && r.stake >= L.min && inPrice(r) && trSportOk(r, L.sport); }).length, nP = all.filter(function (r) { return r.kind === "props" && r.stake >= L.min && inPrice(r) && trSportOk(r, L.sport); }).length;
     var views = '<div class="q9-views">' + [["match", "⚽ Matchs · " + nM, "paris sur un événement d'un jour (match, course, combat…) pas encore joué ou en cours"], ["props", "⏳ Props · " + nP, "long terme : vainqueur de championnat, de coupe, saison, élection…"]].map(function (o) {
       return '<button type="button" class="q9-view' + (L.kind === o[0] ? ' on' : '') + '" data-tr-kind="' + o[0] + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>';
     }).join("") + '</div>';
     var rows = all.filter(function (r) { return r.kind === L.kind && r.stake >= L.min && inPrice(r); });
+    // sport chips (on request): counts before the sport filter, after the others (kind, stake, price, trader)
+    var spBase = rows.filter(function (r) { return L.trader === "__focus" ? trInFocus(r.tr) : !L.trader || r.tr === L.trader; });
+    var spN = {}, nTop = 0;
+    spBase.forEach(function (r) { spN[r.sp] = (spN[r.sp] || 0) + 1; if (r.top) nTop++; });
+    rows = rows.filter(function (r) { return trSportOk(r, L.sport); });
     var byTr = {};
     rows.forEach(function (r) { byTr[r.tr] = (byTr[r.tr] || 0) + 1; });
     // « 🔎 Focus » (on request): one click = only trmc and beautifulobsession; « + flaznorp » adds him
@@ -23895,6 +23911,10 @@ installPolyV2Compat(window);
       '<button type="button" class="al-chip' + (L.trader === "__focus" && L.flaz ? ' on' : '') + '" data-tr-flaz title="Ajouter (ou retirer) flaznorp au Focus">+ flaznorp · ' + nFlaz + '</button></div>' +
       '<div class="grp"><span class="dim">Mise ≥</span> ' + [[1, "toutes"], [100, "100 $"], [1000, "1 k$"], [5000, "5 k$"], [10000, "10 k$"]].map(function (o) { return chip(o[0], o[1], L.min === o[0], "data-tr-min"); }).join("") + '</div>' +
       '<span class="dim">' + rows.length + ' paris · ' + trStake(total) + ' misés</span></div>' +
+      '<div class="gt-filters"><span class="dim">Sport</span> ' + chip("", "Tous · " + spBase.length, !L.sport, "data-tr-sport") +
+        chip("top", "⭐ Top ligues · " + nTop, L.sport === "top", "data-tr-sport").replace('data-tr-sport="top"', 'data-tr-sport="top" title="Ligue 1, Premier League, Champions League, Europa League, Conference League"') +
+        Object.keys(spN).sort(function (a, b) { return spN[b] - spN[a]; }).map(function (e) { return chip(e, e + ' ' + spN[e], L.sport === e, "data-tr-sport"); }).join("") +
+        (L.sport && L.sport !== "top" && !spN[L.sport] ? chip(L.sport, L.sport + ' 0', true, "data-tr-sport") : '') + '</div>' +
       // price filter (on request): presets + free « de … à … » boxes, on the current price
       '<div class="gt-filters tr-pf"><span class="dim">Cote actuelle</span> ' + TR_PRICE_PRESETS.map(function (o) {
         var on = L.pmin === o[0] && L.pmax === o[1];
@@ -24098,7 +24118,7 @@ installPolyV2Compat(window);
     var root = document.getElementById("trRoot");
     if (!root || !e.target.closest || !root.contains(e.target)) return;
     if (e.target.closest("a")) return; // a link (profile ↗) opens, nothing else
-    var el = e.target.closest("[data-tr-view],[data-tr-sort],[data-tr-solo],[data-tr-period],[data-tr-mode],[data-tr-show],[data-tr-tog],[data-tr-kind],[data-tr-min],[data-tr-lsort],[data-tr-more],[data-tr-pp],[data-tr-order],[data-tr-scale],[data-tr-focus],[data-tr-flaz]");
+    var el = e.target.closest("[data-tr-view],[data-tr-sort],[data-tr-solo],[data-tr-period],[data-tr-mode],[data-tr-show],[data-tr-tog],[data-tr-kind],[data-tr-min],[data-tr-lsort],[data-tr-more],[data-tr-pp],[data-tr-order],[data-tr-scale],[data-tr-focus],[data-tr-flaz],[data-tr-sport]");
     if (!el) return;
     var C = TR.chart, L = TR.live;
     if (el.hasAttribute("data-tr-view")) TR.view = el.getAttribute("data-tr-view");
@@ -24125,6 +24145,7 @@ installPolyV2Compat(window);
     else if (el.hasAttribute("data-tr-lsort")) { var s2 = el.getAttribute("data-tr-lsort"); L.dir = L.sort === s2 ? -L.dir : -1; L.sort = s2; }
     else if (el.hasAttribute("data-tr-more")) L.shown += 100;
     else if (el.hasAttribute("data-tr-focus")) { L.trader = L.trader === "__focus" ? "" : "__focus"; L.shown = 100; }
+    else if (el.hasAttribute("data-tr-sport")) { L.sport = el.getAttribute("data-tr-sport"); L.shown = 100; }
     else if (el.hasAttribute("data-tr-flaz")) { if (L.trader !== "__focus") { L.trader = "__focus"; L.flaz = true; } else L.flaz = !L.flaz; L.shown = 100; }
     else if (el.hasAttribute("data-tr-pp")) { var pp = el.getAttribute("data-tr-pp").split(","); L.pmin = pp[0] === "null" ? null : Number(pp[0]); L.pmax = pp[1] === "null" ? null : Number(pp[1]); L.shown = 100; }
     trSave();
