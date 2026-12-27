@@ -3312,6 +3312,39 @@
   .q9-view b { font-size: 18px; }
   .q9-view small { font-size: 12px; color: var(--text-dim); }
   .q9-view.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  /* 👥 Traders & copie */
+  .tr-tbl td.num, .tr-tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tr-tbl th.tr-grp { text-align: center; border-bottom: 1px solid var(--panel-border); color: var(--text); }
+  .tr-tbl th.tr-sort { cursor: pointer; user-select: none; }
+  .tr-tbl th.tr-sort.on { color: var(--accent); }
+  .tr-tbl tfoot td { border-top: 2px solid var(--panel-border); }
+  .tr-tbl tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .tr-tbl td.tr-bet { min-width: 340px; }
+  .tr-name { font-weight: 700; color: var(--text); text-decoration: none; }
+  .tr-name:hover { color: var(--accent); text-decoration: underline; }
+  .tr-pos { color: var(--green); }
+  .tr-neg { color: var(--red); }
+  .tr-solo { padding: 1px 7px; }
+  .tr-note { font-size: 12px; color: var(--text-dim); margin-top: 10px; line-height: 1.45; }
+  .tr-status { font-size: 12.5px; color: var(--text-dim); margin: -4px 0 10px; }
+  .tr-chk { font-size: 12.5px; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .tr-chart-wrap { position: relative; }
+  .tr-svg { width: 100%; height: 430px; display: block; }
+  .tr-grid { stroke: color-mix(in srgb, var(--panel-border) 70%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .tr-grid.zero { stroke: var(--text-dim); }
+  .tr-ax { fill: var(--text-dim); font-size: 11px; }
+  .tr-cross { stroke: var(--text-dim); stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  .tr-tip { position: absolute; z-index: 5; pointer-events: none; background: var(--panel); border: 1px solid var(--panel-border); border-radius: 8px; padding: 7px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.18); min-width: 170px; }
+  .tr-tip div { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+  .tr-tip i, .tr-chip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .tr-tip span { margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; }
+  .tr-pick { margin-top: 12px; }
+  .tr-pick-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .tr-q { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); width: 190px; }
+  .tr-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tr-chip { font: inherit; font-size: 12px; display: inline-flex; gap: 6px; align-items: center; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text-dim); cursor: pointer; opacity: .55; }
+  .tr-chip.on { color: var(--text); opacity: 1; border-color: color-mix(in srgb, var(--accent) 45%, var(--panel-border)); }
+  .tr-sel { font: inherit; font-size: 12.5px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
   .q9-matches { display: flex; flex-direction: column; gap: 8px; }
   .q9-match { border: 1px solid var(--panel-border); border-radius: 12px; background: var(--panel); overflow: hidden; }
   .q9-match.open { border-color: var(--accent); }
@@ -3573,6 +3606,7 @@
     <button class="tab-btn tab-btn-primary" data-tab="sandbox" type="button"><span class="tab-btn-icon">📝</span>Test</button>
     <button class="tab-btn tab-btn-primary tab-btn-seb" data-tab="ea" type="button"><span class="tab-btn-icon">💰</span>Épargne Avenir</button>
     <button class="tab-btn tab-btn-primary" data-tab="bk" type="button"><span class="tab-btn-icon">🧪</span>Test 10 k$</button>
+    <button class="tab-btn tab-btn-primary" data-tab="traders" type="button"><span class="tab-btn-icon">👥</span>Traders & copie</button>
     <button class="tab-btn tab-btn-primary tab-btn-seb" data-tab="seb" type="button"><span class="tab-btn-icon">👤</span>Seb</button>
     <button class="tab-btn tab-btn-primary tab-btn-seb" data-tab="seb2" type="button"><span class="tab-btn-icon">👤</span>Seb 2.0</button>
     <span class="tab-break" aria-hidden="true"></span>
@@ -3870,6 +3904,11 @@
     <div id="eaTraderTableContent"></div>
     <div id="eaExtra"></div>
     <div id="eaContent" class="value-trades-box"></div>
+  </div>
+
+  <div class="tab-panel" id="tab-traders">
+    <h2 class="section-title">👥 Traders &amp; copie <span class="count-pill" id="trCount">—</span></h2>
+    <div id="trRoot"><div class="loading-state">Chargement…</div></div>
   </div>
 
   <div class="tab-panel" id="tab-bk">
@@ -16402,6 +16441,7 @@ installPolyV2Compat(window);
       if (btn.getAttribute("data-tab") === "seb2") SEB2_TAB.open();
       if (btn.getAttribute("data-tab") === "ea") EA_TAB.open();
       if (btn.getAttribute("data-tab") === "bk") bkOpen();
+      if (btn.getAttribute("data-tab") === "traders") trOpen();
       if (btn.getAttribute("data-tab") === "recent-trades") ensureRecentMatchesFresh();
       if (btn.getAttribute("data-tab") === "trades-profiles") renderTraderSections();
       if (btn.getAttribute("data-tab") === "by-match") renderByMatch();
@@ -16754,6 +16794,7 @@ installPolyV2Compat(window);
         if (autoBigTradeTab && autoBigTradeTab.classList.contains("active")) renderAutoBigTrade();
         var copiablesTab = document.getElementById("tab-copiables");
         if (copiablesTab && copiablesTab.classList.contains("active")) renderCopiables();
+        if (TR.view === "live") trRender();
         var homeTab = document.getElementById("tab-home");
         if (homeTab && homeTab.classList.contains("active")) renderHome();
         lastUpdateEl.textContent = new Date().toLocaleTimeString("fr-FR");
@@ -23513,6 +23554,355 @@ installPolyV2Compat(window);
     q9Render();
   });
 
+  // ---------- 👥 Traders & copie (on request, 2026-12-27) ----------
+  // « une fenêtre trader, une fenêtre copie » : every trader of the bank with
+  // his rating, his PnL and ROI over 1 month / 6 months / all time (click =
+  // his Polymarket profile), a chart of everybody's PnL with a quick filter
+  // per person, and the bets they hold right now — games of one day apart
+  // from props (long term) — sortable by trader and by stake, to copy by hand.
+  // PnL source: Polymarket's own curve of each wallet (GET /v2/user-pnl,
+  // one call per trader, daily points: economic_pnl = realised + latent,
+  // volume_usdc = $ traded, both cumulative). ROI = PnL ÷ $ traded over the
+  // period. Nothing stored (the curves are re-read once per visit, ~5 s).
+  // SIMULATED / READ ONLY: no order is ever placed.
+  var TR_PERIODS_OK = { "1m": 1, "3m": 1, all: 1 };
+  var TR = { view: "list", data: {}, loading: false, at: 0, done: 0, total: 0, sort: { k: "all:pnl", dir: -1 }, chart: { period: "3m", mode: "usd", hidden: {}, q: "", total: false }, live: { kind: "match", trader: "", min: 100, sort: "stake", dir: -1, shown: 100 } };
+  (function () {
+    try {
+      var s = JSON.parse(localStorage.getItem("trPrefs") || "null");
+      if (s) { TR.view = s.view || TR.view; Object.assign(TR.chart, s.chart || {}); if (!TR_PERIODS_OK[TR.chart.period]) TR.chart.period = "3m"; Object.assign(TR.live, s.live || {}, { shown: 100 }); if (s.sort) TR.sort = s.sort; }
+    } catch (e) { /* defaults */ }
+  })();
+  function trSave() { try { localStorage.setItem("trPrefs", JSON.stringify({ view: TR.view, chart: TR.chart, live: { kind: TR.live.kind, trader: TR.live.trader, min: TR.live.min, sort: TR.live.sort, dir: TR.live.dir }, sort: TR.sort })); } catch (e) { /* convenience only */ } }
+  function trPolyTraders() { return TRADERS_BY_WEIGHT.filter(function (t) { return t.platform === "polymarket"; }); }
+  function trUsd(v) {
+    if (v == null || isNaN(v)) return "—";
+    var a = Math.abs(v), s = v > 0 ? "+" : (v < 0 ? "−" : "");
+    if (a >= 1e6) return s + (a / 1e6).toFixed(a >= 1e7 ? 1 : 2).replace(".", ",") + " M$";
+    if (a >= 1e4) return s + Math.round(a / 1e3) + " k$";
+    return s + String(Math.round(a)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $";
+  }
+  function trStake(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " $"; }
+  function trPct(v) { return v == null || isNaN(v) ? "—" : (v > 0 ? "+" : (v < 0 ? "−" : "")) + Math.abs(v * 100).toFixed(1).replace(".", ",") + " %"; }
+  function trTone(v) { return v == null || isNaN(v) ? "" : v > 0 ? "tr-pos" : v < 0 ? "tr-neg" : ""; }
+  function trColor(i) { return "hsl(" + Math.round((i * 137.508) % 360) + ",68%,52%)"; }
+  function trLoad() {
+    if (TR.loading) return;
+    var list = trPolyTraders();
+    TR.loading = true; TR.done = 0; TR.total = list.length;
+    var i = 0, lastPaint = 0;
+    function one() {
+      if (i >= list.length) return Promise.resolve();
+      var t = list[i++];
+      return fetch("https://data-api.polymarket.com/v2/user-pnl?user=" + t.address.toLowerCase() + "&interval=all&fidelity=1d")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var pts = (j && j.data && j.data.points) || [];
+          TR.data[t.name] = { pts: pts.map(function (p) { return [p.timestamp, p.economic_pnl != null ? p.economic_pnl : (p.settled_pnl || 0), p.volume_usdc || 0]; }).filter(function (p) { return isFinite(p[0]) && isFinite(p[1]); }).sort(function (a, b) { return a[0] - b[0]; }) };
+        })
+        .catch(function () { TR.data[t.name] = { pts: [], err: true }; })
+        .then(function () { TR.done++; if (Date.now() - lastPaint > 700) { lastPaint = Date.now(); trRender(); } return one(); });
+    }
+    Promise.all([one(), one(), one(), one(), one()]).then(function () { TR.loading = false; TR.at = Date.now(); trRender(); });
+  }
+  function trOpen() { if (!TR.at || Date.now() - TR.at > 30 * 60000) trLoad(); trRender(); }
+  // PnL / $ traded since `from` (epoch s); from = 0 → all time. Base = last
+  // point at or before `from` (none: the account started later → 0).
+  function trPeriod(pts, from) {
+    if (!pts || !pts.length) return null;
+    var last = pts[pts.length - 1], base = [0, 0, 0];
+    if (from) for (var i = pts.length - 1; i >= 0; i--) if (pts[i][0] <= from) { base = pts[i]; break; }
+    var pnl = last[1] - base[1], vol = last[2] - base[2];
+    return { pnl: pnl, vol: vol, roi: vol > 0 ? pnl / vol : null, partial: !!from && pts[0][0] > from && pts[0][0] > TR_DATA_START + 2 * 86400 };
+  }
+  // Polymarket's PnL curves (Data API v2) all start on 2026-08-27: nothing
+  // older can be read, so « 6 mois » is not possible yet — 3 months instead,
+  // and « Tout » = since that date.
+  var TR_DATA_START = Date.UTC(2026, 7, 27) / 1000;
+  var TR_PERIODS = { "1m": 30, "3m": 91, all: 0 };
+  function trFrom(p) { return TR_PERIODS[p] ? Math.floor(Date.now() / 1000) - TR_PERIODS[p] * 86400 : 0; }
+  function trRows() {
+    return TRADERS_BY_WEIGHT.map(function (t) {
+      var d = TR.data[t.name], pts = d && d.pts;
+      return { name: t.name, t: t, w: t.weight, poly: t.platform === "polymarket", err: d && d.err, since: pts && pts.length ? pts[0][0] : null,
+        m1: trPeriod(pts, trFrom("1m")), m6: trPeriod(pts, trFrom("3m")), all: trPeriod(pts, 0) };
+    });
+  }
+  function trSortRows(rows) {
+    var k = TR.sort.k, dir = TR.sort.dir, f = k.split(":");
+    function v(r) {
+      if (f[0] === "name") return r.name.toLowerCase();
+      if (f[0] === "w") return r.w;
+      var p = r[f[0]];
+      return p ? (f[1] === "roi" ? p.roi : p.pnl) : null;
+    }
+    return rows.slice().sort(function (a, b) {
+      var x = v(a), y = v(b);
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return (x < y ? -1 : x > y ? 1 : 0) * dir;
+    });
+  }
+  function trListHtml() {
+    var rows = trSortRows(trRows());
+    function th(k, label, tip) {
+      var on = TR.sort.k === k;
+      return '<th class="num tr-sort' + (on ? ' on' : '') + '" data-tr-sort="' + k + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + label + (on ? (TR.sort.dir < 0 ? ' ▾' : ' ▴') : '') + '</th>';
+    }
+    function cell(p) {
+      if (!p) return '<td class="num dim">—</td><td class="num dim">—</td>';
+      return '<td class="num ' + trTone(p.pnl) + '">' + trUsd(p.pnl) + (p.partial ? '<sup title="Compte plus récent que la période : depuis son premier pari">*</sup>' : '') + '</td><td class="num ' + trTone(p.roi) + '" title="' + esc(trStake(p.vol) + " échangés sur la période") + '">' + trPct(p.roi) + '</td>';
+    }
+    var tot = { m1: { pnl: 0, vol: 0 }, m6: { pnl: 0, vol: 0 }, all: { pnl: 0, vol: 0 } };
+    var body = rows.map(function (r, i) {
+      ["m1", "m6", "all"].forEach(function (k) { if (r[k]) { tot[k].pnl += r[k].pnl; tot[k].vol += r[k].vol; } });
+      var link = traderProfileUrl(r.name);
+      var name = link ? '<a class="tr-name" href="' + esc(link) + '" target="_blank" rel="noopener" title="Ouvrir son profil ' + (r.poly ? "Polymarket" : "predict.fun") + '">' + esc(r.name) + ' <span class="dim">↗</span></a>' : esc(r.name);
+      var tags = (COPY_PROFILES[r.name] ? ' <span title="Profil copiable (onglet 🎯 Copiables)">🎯</span>' : '') + (r.poly ? '' : ' <span class="dim" title="predict.fun : pas de courbe de gains publique">predict</span>');
+      var data = r.poly ? (TR.data[r.name] ? (r.err ? '<td colspan="6" class="dim">courbe illisible</td>' : cell(r.m1) + cell(r.m6) + cell(r.all)) : '<td colspan="6" class="dim">lecture…</td>') : '<td colspan="6" class="dim">—</td>';
+      return '<tr><td class="num dim">' + (i + 1) + '</td><td class="nw">' + name + tags + '</td><td class="num">' + weightBadge(r.w) + '</td>' + data +
+        '<td class="nw dim">' + (r.since && r.since > TR_DATA_START + 2 * 86400 ? new Date(r.since * 1000).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "") + '</td>' +
+        '<td>' + (r.poly && r.since ? '<button type="button" class="seb-btn tr-solo" data-tr-solo="' + esc(r.name) + '" title="Voir sa courbe seule">📈</button>' : '') + '</td></tr>';
+    }).join("");
+    function totCell(p) { var roi = p.vol > 0 ? p.pnl / p.vol : null; return '<td class="num ' + trTone(p.pnl) + '"><b>' + trUsd(p.pnl) + '</b></td><td class="num ' + trTone(roi) + '"><b>' + trPct(roi) + '</b></td>'; }
+    return '<div class="gt-box"><table class="gt-tbl tr-tbl"><thead>' +
+      '<tr><th></th><th></th><th></th><th colspan="2" class="tr-grp">1 mois</th><th colspan="2" class="tr-grp">3 mois</th><th colspan="2" class="tr-grp" title="Les courbes de Polymarket ne remontent pas plus loin que le 27/08/26">Tout (depuis le 27/08)</th><th></th><th></th></tr>' +
+      '<tr><th>#</th><th class="tr-sort' + (TR.sort.k === "name" ? ' on' : '') + '" data-tr-sort="name">Trader</th>' + th("w", "Note", "Note du trader sur la plateforme") +
+      th("m1:pnl", "Gain") + th("m1:roi", "ROI", "Gain ÷ volume échangé sur la période") + th("m6:pnl", "Gain") + th("m6:roi", "ROI", "Gain ÷ volume échangé sur la période") + th("all:pnl", "Gain") + th("all:roi", "ROI", "Gain ÷ volume échangé depuis le 27/08/26") +
+      '<th title="Premier pari, s\'il est postérieur au 27/08/26">Débute</th><th></th></tr></thead><tbody>' + body + '</tbody>' +
+      '<tfoot><tr><td></td><td><b>Toute la banque</b></td><td></td>' + totCell(tot.m1) + totCell(tot.m6) + totCell(tot.all) + '<td></td><td></td></tr></tfoot></table>' +
+      '<div class="tr-note">Gain = courbe Polymarket du trader (gains encaissés + latents, frais et récompenses de market maker compris). ROI = gain ÷ argent échangé sur la période. Polymarket ne fournit ces courbes que depuis le 27/08/26 : « Tout » s\'arrête là, et 6 mois n\'est pas encore possible. <sup>*</sup> = compte ouvert après le début de la période. Ce sont <b>ses</b> résultats, à <b>son</b> prix : copier 10 min après lui donne moins (voir 🧮 Recensement). Cliquer un nom ouvre son profil.</div></div>';
+  }
+  // ---------- chart ----------
+  function trChartSeries() {
+    var from = trFrom(TR.chart.period), out = [];
+    trPolyTraders().forEach(function (t, idx) {
+      var d = TR.data[t.name];
+      if (!d || !d.pts || !d.pts.length) return;
+      var pts = d.pts, base = [0, 0, 0], s = [];
+      if (from) for (var i = pts.length - 1; i >= 0; i--) if (pts[i][0] <= from) { base = pts[i]; break; }
+      var endVol = pts[pts.length - 1][2] - base[2];
+      pts.forEach(function (p) {
+        if (from && p[0] < from) return;
+        var dv = p[2] - base[2], y;
+        if (TR.chart.mode === "roi") { if (!(dv > 0) || dv < Math.max(1000, endVol * 0.03)) return; y = (p[1] - base[1]) / dv * 100; }
+        else y = p[1] - base[1];
+        s.push([p[0], y]);
+      });
+      if (s.length) out.push({ name: t.name, color: trColor(idx), pts: s, last: s[s.length - 1][1] });
+    });
+    return out;
+  }
+  function trChartHtml() {
+    var all = trChartSeries(), C = TR.chart;
+    var vis = all.filter(function (s) { return !C.hidden[s.name]; });
+    function chip(val, label, on, attr) { return '<button type="button" class="al-chip' + (on ? ' on' : '') + '" ' + attr + '="' + val + '">' + label + '</button>'; }
+    var ctl = '<div class="gt-filters"><div class="grp">' + chip("1m", "1 mois", C.period === "1m", "data-tr-period") + chip("3m", "3 mois", C.period === "3m", "data-tr-period") + chip("all", "Tout (depuis le 27/08)", C.period === "all", "data-tr-period") + '</div>' +
+      '<div class="grp">' + chip("usd", "Gain en $", C.mode === "usd", "data-tr-mode") + chip("roi", "ROI %", C.mode === "roi", "data-tr-mode") + '</div>' +
+      (C.mode === "usd" ? '<label class="tr-chk"><input type="checkbox" data-tr-total' + (C.total ? ' checked' : '') + '> Total de la sélection</label>' : '') + '</div>';
+    var q = (C.q || "").toLowerCase();
+    var sorted = all.slice().sort(function (a, b) { return b.last - a.last; });
+    var pick = '<div class="tr-pick"><div class="tr-pick-tools"><input type="search" class="tr-q" data-tr-q placeholder="Chercher un trader…" value="' + esc(C.q || "") + '">' +
+      chip("all", "Tous", false, "data-tr-show") + chip("none", "Aucun", false, "data-tr-show") + chip("top5", "5 meilleurs", false, "data-tr-show") + chip("flop5", "5 pires", false, "data-tr-show") +
+      '<span class="dim">' + vis.length + ' / ' + all.length + ' affichés · clic = afficher / masquer, double-clic = lui seul</span></div><div class="tr-chips">' +
+      sorted.filter(function (s) { return !q || s.name.toLowerCase().indexOf(q) !== -1; }).map(function (s) {
+        return '<button type="button" class="tr-chip' + (C.hidden[s.name] ? '' : ' on') + '" data-tr-tog="' + esc(s.name) + '"><i style="background:' + s.color + '"></i>' + esc(s.name) + ' <span class="' + trTone(s.last) + '">' + (C.mode === "roi" ? trPct(s.last / 100) : trUsd(s.last)) + '</span></button>';
+      }).join("") + '</div></div>';
+    if (!all.length) return ctl + '<div class="gt-box empty-note">' + (TR.loading ? 'Lecture des courbes Polymarket… ' + TR.done + ' / ' + TR.total : 'Aucune courbe.') + '</div>';
+    // geometry
+    var W = 1100, H = 430, L = 74, R = 16, T = 14, B = 30;
+    var from = trFrom(C.period) || Math.min.apply(null, all.map(function (s) { return s.pts[0][0]; }));
+    var to = Math.floor(Date.now() / 1000), lines = vis.slice();
+    if (C.total && C.mode === "usd" && vis.length > 1) {
+      var days = {}, idx = vis.map(function () { return 0; }), grid = [];
+      vis.forEach(function (s) { s.pts.forEach(function (p) { days[Math.floor(p[0] / 86400)] = 1; }); });
+      Object.keys(days).map(Number).sort(function (a, b) { return a - b; }).forEach(function (d) {
+        var t = d * 86400 + 86399, sum = 0;
+        vis.forEach(function (s, k) { while (idx[k] + 1 < s.pts.length && s.pts[idx[k] + 1][0] <= t) idx[k]++; if (s.pts[idx[k]][0] <= t) sum += s.pts[idx[k]][1]; });
+        grid.push([d * 86400, sum]);
+      });
+      lines.push({ name: "Total de la sélection", color: "var(--text)", pts: grid, last: grid.length ? grid[grid.length - 1][1] : 0, total: true });
+    }
+    var ys = [0];
+    lines.forEach(function (s) { s.pts.forEach(function (p) { ys.push(p[1]); }); });
+    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    if (y1 - y0 < 1e-9) { y1 += 1; y0 -= 1; }
+    var pad = (y1 - y0) * 0.06; y0 -= pad; y1 += pad;
+    function X(t) { return L + (t - from) / Math.max(1, to - from) * (W - L - R); }
+    function Y(v) { return T + (y1 - v) / (y1 - y0) * (H - T - B); }
+    var step = Math.pow(10, Math.floor(Math.log10((y1 - y0) / 5))), ticks = [];
+    [1, 2, 2.5, 5, 10].some(function (m) { if ((y1 - y0) / (step * m) <= 6) { step *= m; return true; } return false; });
+    for (var v = Math.ceil(y0 / step) * step; v <= y1; v += step) ticks.push(v);
+    var svg = '<svg class="tr-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" data-tr-from="' + from + '" data-tr-to="' + to + '">';
+    ticks.forEach(function (v) { svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="tr-grid' + (Math.abs(v) < step / 1000 ? ' zero' : '') + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" class="tr-ax" text-anchor="end">' + (C.mode === "roi" ? trPct(v / 100) : trUsd(v)) + '</text>'; });
+    var mStart = new Date(from * 1000); mStart.setDate(1); mStart.setHours(0, 0, 0, 0);
+    var spanM = (to - from) / (30 * 86400), every = spanM > 14 ? 3 : spanM > 7 ? 2 : 1;
+    for (var m = new Date(mStart), k = 0; m.getTime() / 1000 <= to; m.setMonth(m.getMonth() + 1), k++) {
+      var tt = m.getTime() / 1000;
+      if (tt < from || k % every) continue;
+      svg += '<text x="' + X(tt).toFixed(1) + '" y="' + (H - 9) + '" class="tr-ax" text-anchor="middle">' + m.toLocaleDateString("fr-FR", { month: "short", year: spanM > 11 ? "2-digit" : undefined }) + '</text>';
+    }
+    if (C.period === "1m") for (var d2 = Math.ceil(from / 86400 / 7) * 7; d2 * 86400 <= to; d2 += 7) svg += '<text x="' + X(d2 * 86400).toFixed(1) + '" y="' + (H - 9) + '" class="tr-ax" text-anchor="middle">' + new Date(d2 * 86400000).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + '</text>';
+    lines.forEach(function (s) {
+      svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="' + (s.total ? 2.6 : vis.length > 12 ? 1.4 : 2) + '"' + (s.total ? ' stroke-dasharray="6 4"' : '') + ' vector-effect="non-scaling-stroke" points="' + s.pts.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ") + '"><title>' + esc(s.name) + '</title></polyline>';
+    });
+    svg += '<line class="tr-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" style="display:none"/></svg>';
+    TR.chartLines = lines; TR.chartFmt = C.mode;
+    return ctl + '<div class="gt-box tr-chart"><div class="tr-chart-wrap">' + svg + '<div class="tr-tip" hidden></div></div>' + pick + '</div>';
+  }
+  // ---------- bets held right now ----------
+  function trLiveRows() {
+    var rows = [], byMkt = {}, today = new Date(); today.setHours(0, 0, 0, 0);
+    var yday = today.getTime() - 86400000;
+    TRADERS.forEach(function (t) {
+      var mult = STAKE_MULTIPLIER_BY_NAME[t.name] || 1;
+      (tradersData[t.name] || []).forEach(function (p) {
+        if (isPriceDecided(p.curPrice) || !(p.shares > 0)) return;
+        var stake = p.shares / mult * p.avgPrice;
+        if (!(stake >= 1)) return;
+        var props = isLongTermSlug(p.slug), m = !props && /(\d{4})-(\d{2})-(\d{2})/.exec(p.slug || ""), day = m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null;
+        if (day != null && day < yday) return; // game already played, not yet settled
+        var r = { p: p, tr: t.name, w: t.weight, stake: stake, kind: props ? "props" : "match", day: day, key: p.marketKey || p.slug };
+        rows.push(r);
+        (byMkt[r.key] = byMkt[r.key] || []).push(r);
+      });
+    });
+    rows.forEach(function (r) {
+      var o = byMkt[r.key] || [];
+      r.withN = o.filter(function (x) { return x !== r && x.tr !== r.tr && x.p.outcomeName === r.p.outcomeName; });
+      r.vsN = o.filter(function (x) { return x.tr !== r.tr && x.p.outcomeName !== r.p.outcomeName; });
+    });
+    return rows;
+  }
+  function trLiveHtml() {
+    var L = TR.live, all = trLiveRows();
+    var nM = all.filter(function (r) { return r.kind === "match" && r.stake >= L.min; }).length, nP = all.filter(function (r) { return r.kind === "props" && r.stake >= L.min; }).length;
+    var views = '<div class="q9-views">' + [["match", "⚽ Matchs · " + nM, "paris sur un événement d'un jour (match, course, combat…) pas encore joué ou en cours"], ["props", "⏳ Props · " + nP, "long terme : vainqueur de championnat, de coupe, saison, élection…"]].map(function (o) {
+      return '<button type="button" class="q9-view' + (L.kind === o[0] ? ' on' : '') + '" data-tr-kind="' + o[0] + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>';
+    }).join("") + '</div>';
+    var rows = all.filter(function (r) { return r.kind === L.kind && r.stake >= L.min; });
+    var byTr = {};
+    rows.forEach(function (r) { byTr[r.tr] = (byTr[r.tr] || 0) + 1; });
+    if (L.trader) rows = rows.filter(function (r) { return r.tr === L.trader; });
+    var dir = L.dir;
+    rows.sort(function (a, b) {
+      if (L.sort === "trader") return (a.tr.toLowerCase() < b.tr.toLowerCase() ? -1 : a.tr.toLowerCase() > b.tr.toLowerCase() ? 1 : 0) * (dir < 0 ? 1 : -1) || b.stake - a.stake;
+      if (L.sort === "when") return ((a.day == null ? 9e15 : a.day) - (b.day == null ? 9e15 : b.day)) * (dir < 0 ? 1 : -1) || b.stake - a.stake;
+      if (L.sort === "price") return (a.p.avgPrice - b.p.avgPrice) * dir;
+      if (L.sort === "w") return ((a.w || 0) - (b.w || 0)) * dir || b.stake - a.stake;
+      return (a.stake - b.stake) * dir;
+    });
+    var total = rows.reduce(function (s, r) { return s + r.stake; }, 0);
+    function chip(val, label, on, attr) { return '<button type="button" class="al-chip' + (on ? ' on' : '') + '" ' + attr + '="' + val + '">' + label + '</button>'; }
+    var trs = Object.keys(byTr).sort(function (a, b) { return byTr[b] - byTr[a]; });
+    var filters = '<div class="gt-filters"><div class="grp"><select class="tr-sel" data-tr-trader><option value="">Tous les traders · ' + Object.keys(byTr).reduce(function (s, k) { return s + byTr[k]; }, 0) + '</option>' +
+      trs.map(function (n) { return '<option value="' + esc(n) + '"' + (L.trader === n ? ' selected' : '') + '>' + esc(n) + ' · ' + byTr[n] + '</option>'; }).join("") + '</select></div>' +
+      '<div class="grp"><span class="dim">Mise ≥</span> ' + [[1, "toutes"], [100, "100 $"], [1000, "1 k$"], [5000, "5 k$"], [10000, "10 k$"]].map(function (o) { return chip(o[0], o[1], L.min === o[0], "data-tr-min"); }).join("") + '</div>' +
+      '<span class="dim">' + rows.length + ' paris · ' + trStake(total) + ' misés</span></div>';
+    function th(k, label, cls) { var on = L.sort === k; return '<th class="tr-sort' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" data-tr-lsort="' + k + '">' + label + (on ? (L.dir < 0 ? ' ▾' : ' ▴') : '') + '</th>'; }
+    var shown = rows.slice(0, L.shown);
+    var body = shown.map(function (r) {
+      var p = r.p, cur = p.curPrice, when = '<span class="dim">Long terme</span>';
+      if (r.kind === "match") { try { when = bigLiveWhenHtml(bigLiveTiming(p)); } catch (e) { when = r.day ? esc(new Date(r.day).toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" })) : "—"; } }
+      var gain = cur > 0 && cur < 1 ? 1 / cur - 1 - 0.05 * (1 - cur) / cur : null;
+      var link = traderProfileUrl(r.tr);
+      function names(list) { return list.map(function (x) { return x.tr + " (" + trStake(x.stake) + ")"; }).join(", "); }
+      return '<tr><td class="nw">' + (link ? '<a class="tr-name" href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(r.tr) + '</a>' : esc(r.tr)) + ' ' + weightBadge(r.w) + '</td>' +
+        '<td class="tr-bet">' + esc(sportEmojiFor(p.question, p.slug)) + ' <a href="' + esc(p.marketUrl) + '" target="_blank" rel="noopener">' + esc(p.question) + '</a> <span class="dim">→</span> <b>' + esc(p.outcomeName) + '</b></td>' +
+        '<td class="nw">' + when + '</td>' +
+        '<td class="num"><b>' + trStake(r.stake) + '</b></td>' +
+        '<td class="num">' + Math.round(p.avgPrice * 1000) / 10 + ' ¢</td>' +
+        '<td class="num">' + (cur != null ? Math.round(cur * 1000) / 10 + ' ¢' : '—') + '</td>' +
+        '<td class="num ' + trTone(gain) + '" title="Ce que rapporte un pari copié maintenant s\'il gagne (frais Polymarket déduits)">' + trPct(gain) + '</td>' +
+        '<td class="nw">' + (r.withN.length ? '<span class="tr-pos" title="' + esc(names(r.withN)) + '">👥 ' + r.withN.length + '</span>' : '') + (r.vsN.length ? ' <span class="tr-neg" title="' + esc(names(r.vsN)) + '">⚠ ' + r.vsN.length + ' en face</span>' : '') + '</td></tr>';
+    }).join("");
+    var more = rows.length > shown.length ? '<button type="button" class="seb-btn" data-tr-more>Voir ' + Math.min(100, rows.length - shown.length) + ' de plus (' + (rows.length - shown.length) + ' restants)</button>' : '';
+    if (!hasLoadedOnce) return views + '<div class="gt-box empty-note">Lecture des positions des traders…</div>';
+    return views + filters + '<div class="gt-box"><table class="gt-tbl tr-tbl"><thead><tr>' + th("trader", "Trader") + '<th>Pari</th>' + th("when", "Quand") + th("stake", "Sa mise", "num") + th("price", "Son prix", "num") + '<th class="num">Cote actuelle</th><th class="num">Si gagné</th><th>Avec / contre lui</th></tr></thead><tbody>' +
+      (body || '<tr><td colspan="8" class="empty-note">Aucun pari avec ces filtres.</td></tr>') + '</tbody></table>' + more +
+      '<div class="tr-note">Mises réelles (sans le multiplicateur de simulation). « Si gagné » = gain d\'un pari copié maintenant à la cote actuelle, frais déduits. 👥 = autres traders de la banque du même côté, ⚠ = de l\'autre côté. Copie à la main uniquement : aucun ordre n\'est passé par le site.</div></div>';
+  }
+  function trRender() {
+    var root = document.getElementById("trRoot"), tab = document.getElementById("tab-traders");
+    if (!root || !tab || !tab.classList.contains("active")) return;
+    var active = document.activeElement, refocus = active && active.hasAttribute && active.hasAttribute("data-tr-q") ? active.selectionStart : null;
+    var views = '<div class="q9-views">' + [["list", "📋 Classement", "note, gain et ROI sur 1 mois, 3 mois et depuis le 27/08"], ["chart", "📈 Courbes", "le gain de chacun dans le temps, filtrable par trader"], ["live", "🎯 Paris en cours", "ce qu'ils ont joué et qui n'est pas fini : matchs / props"]].map(function (o) {
+      return '<button type="button" class="q9-view' + (TR.view === o[0] ? ' on' : '') + '" data-tr-view="' + o[0] + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>';
+    }).join("") + '</div>';
+    var status = TR.loading ? '<div class="tr-status">Lecture des courbes Polymarket… ' + TR.done + ' / ' + TR.total + '</div>' : '';
+    root.innerHTML = views + status + (TR.view === "chart" ? trChartHtml() : TR.view === "live" ? trLiveHtml() : trListHtml());
+    var cnt = document.getElementById("trCount");
+    if (cnt) cnt.textContent = TRADERS.length + " traders";
+    if (refocus != null) { var q = root.querySelector("[data-tr-q]"); if (q) { q.focus(); try { q.setSelectionRange(refocus, refocus); } catch (e) { /* ok */ } } }
+  }
+  document.addEventListener("click", function (e) {
+    var root = document.getElementById("trRoot");
+    if (!root || !e.target.closest || !root.contains(e.target)) return;
+    var el = e.target.closest("[data-tr-view],[data-tr-sort],[data-tr-solo],[data-tr-period],[data-tr-mode],[data-tr-show],[data-tr-tog],[data-tr-kind],[data-tr-min],[data-tr-lsort],[data-tr-more]");
+    if (!el) return;
+    var C = TR.chart, L = TR.live;
+    if (el.hasAttribute("data-tr-view")) TR.view = el.getAttribute("data-tr-view");
+    else if (el.hasAttribute("data-tr-sort")) { var k = el.getAttribute("data-tr-sort"); TR.sort = { k: k, dir: TR.sort.k === k ? -TR.sort.dir : (k === "name" ? 1 : -1) }; }
+    else if (el.hasAttribute("data-tr-solo")) { var n = el.getAttribute("data-tr-solo"); C.hidden = {}; trPolyTraders().forEach(function (t) { if (t.name !== n) C.hidden[t.name] = true; }); TR.view = "chart"; }
+    else if (el.hasAttribute("data-tr-period")) C.period = el.getAttribute("data-tr-period");
+    else if (el.hasAttribute("data-tr-mode")) C.mode = el.getAttribute("data-tr-mode");
+    else if (el.hasAttribute("data-tr-show")) {
+      var how = el.getAttribute("data-tr-show"), ser = trChartSeries().sort(function (a, b) { return b.last - a.last; });
+      C.hidden = {};
+      if (how === "none") ser.forEach(function (s) { C.hidden[s.name] = true; });
+      if (how === "top5" || how === "flop5") { var keep = (how === "top5" ? ser.slice(0, 5) : ser.slice(-5)).map(function (s) { return s.name; }); ser.forEach(function (s) { if (keep.indexOf(s.name) === -1) C.hidden[s.name] = true; }); }
+    }
+    else if (el.hasAttribute("data-tr-tog")) {
+      var t = el.getAttribute("data-tr-tog");
+      if (e.detail === 2) { C.hidden = {}; trChartSeries().forEach(function (s) { if (s.name !== t) C.hidden[s.name] = true; }); }
+      else if (C.hidden[t]) delete C.hidden[t]; else C.hidden[t] = true;
+    }
+    else if (el.hasAttribute("data-tr-kind")) { L.kind = el.getAttribute("data-tr-kind"); L.shown = 100; }
+    else if (el.hasAttribute("data-tr-min")) { L.min = Number(el.getAttribute("data-tr-min")); L.shown = 100; }
+    else if (el.hasAttribute("data-tr-lsort")) { var s2 = el.getAttribute("data-tr-lsort"); L.dir = L.sort === s2 ? -L.dir : -1; L.sort = s2; }
+    else if (el.hasAttribute("data-tr-more")) L.shown += 100;
+    trSave();
+    trRender();
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (!el || !el.closest || !el.closest("#trRoot")) return;
+    if (el.hasAttribute("data-tr-trader")) { TR.live.trader = el.value; TR.live.shown = 100; }
+    else if (el.hasAttribute("data-tr-total")) TR.chart.total = el.checked;
+    else return;
+    trSave(); trRender();
+  });
+  document.addEventListener("input", function (e) {
+    var el = e.target;
+    if (!el || !el.hasAttribute || !el.hasAttribute("data-tr-q")) return;
+    TR.chart.q = el.value; trRender();
+  });
+  // crosshair + values of the shown traders at that day
+  document.addEventListener("mousemove", function (e) {
+    var svg = e.target && e.target.closest ? e.target.closest(".tr-svg") : null;
+    var wrap = svg ? svg.parentNode : null, tip = wrap ? wrap.querySelector(".tr-tip") : null;
+    document.querySelectorAll(".tr-tip").forEach(function (t) { if (t !== tip) t.hidden = true; });
+    if (!svg || !tip || !TR.chartLines) return;
+    var rc = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (e.clientX - rc.left) / rc.width * vb.width;
+    var from = +svg.getAttribute("data-tr-from"), to = +svg.getAttribute("data-tr-to"), L0 = 74, R0 = 16;
+    if (x < L0 || x > vb.width - R0) { tip.hidden = true; return; }
+    var t = from + (x - L0) / (vb.width - L0 - R0) * (to - from);
+    var vals = TR.chartLines.map(function (s) { var v = null; for (var i = 0; i < s.pts.length && s.pts[i][0] <= t; i++) v = s.pts[i][1]; return { s: s, v: v }; }).filter(function (o) { return o.v != null; }).sort(function (a, b) { return b.v - a.v; });
+    var cross = svg.querySelector(".tr-cross");
+    cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.style.display = "";
+    tip.innerHTML = '<b>' + esc(new Date(t * 1000).toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "short", year: "numeric" })) + '</b>' + vals.slice(0, 14).map(function (o) {
+      return '<div><i style="background:' + o.s.color + '"></i>' + esc(o.s.name) + ' <span class="' + trTone(o.v) + '">' + (TR.chartFmt === "roi" ? trPct(o.v / 100) : trUsd(o.v)) + '</span></div>';
+    }).join("") + (vals.length > 14 ? '<div class="dim">+ ' + (vals.length - 14) + ' autres</div>' : '');
+    tip.hidden = false;
+    var px = e.clientX - rc.left;
+    tip.style.left = (px > rc.width * 0.6 ? px - tip.offsetWidth - 14 : px + 14) + "px";
+    tip.style.top = Math.max(4, e.clientY - rc.top - 20) + "px";
+  });
+  document.addEventListener("mouseleave", function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains("tr-svg")) { var w = e.target.parentNode, tp = w.querySelector(".tr-tip"), c = e.target.querySelector(".tr-cross"); if (tp) tp.hidden = true; if (c) c.style.display = "none"; }
+  }, true);
+
   // ---------- Rubriques (on request, 2026-10-31) ----------
   // The 15 tabs sorted into 5 groups: the group row on top, the active
   // group's tabs as pills underneath (the .tab-btn buttons themselves, so
@@ -23520,6 +23910,7 @@ installPolyV2Compat(window);
   var TAB_GROUPS = [
     { id: "epargne", label: "💰 Épargne Avenir", tabs: ["ea"] },
     { id: "test10k", label: "🧪 Test 10 k$", tabs: ["bk"] },
+    { id: "traders", label: "👥 Traders & copie", tabs: ["traders"] },
     // Every former « Mes paris » tab, still read and synced as before
     // (Seb's background load included), plus the archived blocks.
     { id: "archives", label: "🗄️ Archives", tabs: ["seb2", "seb", "snapshots", "test", "manuel", "archives"] },
