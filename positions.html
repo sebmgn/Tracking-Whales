@@ -1380,6 +1380,8 @@
   summary.snap-row::-webkit-details-marker { display: none; }
   summary.snap-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .snap-row-head { font-size: 12px; color: var(--text-dim); padding: 4px 15px 4px 17px; }
+  .snap-row-head .sr-hsort { cursor: pointer; user-select: none; }
+  .snap-row-head .sr-hsort:hover, .snap-row-head .sr-hsort.on { color: var(--accent); }
   .snap-item.snap-rowcard { margin: 0; border-radius: 0; border-width: 0 1px 1px 7px; box-shadow: none; }
   .value-trades-box:has(> .snap-row-head) { gap: 0; }
   .value-trades-box > .snap-row-head { margin-bottom: 4px; }
@@ -14246,7 +14248,15 @@ installPolyV2Compat(window);
         '<span class="sr-num' + cls + '">' + (roi != null ? (roi >= 0 ? "+" : "-") + Math.abs(roi).toFixed(1).replace(".", ",") + " %" : "") + '</span>' + snapRowLetterHtml(snap.confidence) + '</summary>' +
       '<div class="snap-row-body">' + body + '</div>' + (detail ? '<div class="vt-detail">' + detail + '</div>' : '') + '</details>';
   }
-  var SNAP_ROW_HEAD = '<div class="snap-row snap-row-head"><span>N°</span><span>Pari</span><span class="sr-num">Cote</span><span class="sr-num">Mise</span><span class="sr-num">Résultat</span><span class="sr-num">ROI</span><span class="sr-lh">Note</span></div>';
+  // Column heads sort the list (on request, 2026-12-28): click = sort by that
+  // column, click again = reverse. Same state as the « Trier » menu (cardSort "h:<col>").
+  var SNAP_HEAD_COLS = [["no", "N°", ""], ["bet", "Pari", ""], ["price", "Cote", "sr-num"], ["stake", "Mise", "sr-num"], ["res", "Résultat", "sr-num"], ["roi", "ROI", "sr-num"], ["note", "Note", "sr-lh"]];
+  function snapRowHead(store) {
+    var k = String(store.state.cardSort || ""), on = k.indexOf("h:") === 0 ? k.slice(2) : "", dir = store.state.cardSortDir || -1;
+    return '<div class="snap-row snap-row-head">' + SNAP_HEAD_COLS.map(function (c) {
+      return '<span class="sr-hsort' + (c[2] ? " " + c[2] : "") + (on === c[0] ? " on" : "") + '" data-hsort="' + c[0] + '" title="Trier par ' + c[1].toLowerCase() + ' — recliquer pour inverser">' + c[1] + (on === c[0] ? (dir < 0 ? " ▾" : " ▴") : "") + '</span>';
+    }).join("") + '</div>';
+  }
   function manualCardHtml(snap, isTrash, store) {
     var d = new Date(snap.savedAt);
     var dateLabel = isNaN(d.getTime()) ? snap.savedAt : d.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -14684,16 +14694,16 @@ installPolyV2Compat(window);
       var openCards = a.list.filter(function (s) { return s.sebOpen && snapOrigin(s) !== "props" && !smallStakeHidden(store.state, s); }).sort(function (x, y) { return (snapSortTime(y) || 0) - (snapSortTime(x) || 0); }); // settled last first: props on top (2026-11-11)
       if (openCards.length) {
         var restCards = cardsList.filter(function (s) { return !s.sebOpen; });
-        store.els.list.innerHTML = '<div class="open-cards-title">⏳ Paris en cours · ' + openCards.length + ' <span>celui qui se règle le plus tard en premier' + (store.name === "bk" ? '' : ' · les props sont sous le bouton ⏳ Props') + '</span></div>' + (store.rowCards ? SNAP_ROW_HEAD : "") +
+        store.els.list.innerHTML = '<div class="open-cards-title">⏳ Paris en cours · ' + openCards.length + ' <span>celui qui se règle le plus tard en premier' + (store.name === "bk" ? '' : ' · les props sont sous le bouton ⏳ Props') + '</span></div>' + (store.rowCards ? snapRowHead(store) : "") +
           openCards.map(function (snap) { return snapCardHtml(snap, false, store); }).join("") +
           '<div class="open-cards-title">Paris terminés · ' + restCards.length + (activeFilterLabels.length ? ' <span>selon les filtres</span>' : '') + '</div>' +
-          (restCards.length && store.rowCards ? SNAP_ROW_HEAD : "") + (restCards.length ? cut(restCards).map(function (snap) { return snapCardHtml(snap, false, store); }).join("") + more(restCards) : '<div class="empty-note">Aucun pari terminé sur cette sélection.</div>');
+          (restCards.length && store.rowCards ? snapRowHead(store) : "") + (restCards.length ? cut(restCards).map(function (snap) { return snapCardHtml(snap, false, store); }).join("") + more(restCards) : '<div class="empty-note">Aucun pari terminé sur cette sélection.</div>');
         return;
       }
     }
     store.els.list.innerHTML = store.name === "positions"
       ? renderPositionCardsWithOpposedGroups(cardsList, store)
-      : (store.rowCards ? SNAP_ROW_HEAD : "") + cut(cardsList).map(function (snap) { return snapCardHtml(snap, false, store); }).join("") + more(cardsList);
+      : (store.rowCards ? snapRowHead(store) : "") + cut(cardsList).map(function (snap) { return snapCardHtml(snap, false, store); }).join("") + more(cardsList);
   }
   // 🔎 Recherche (on request, 2026-11-06), under the title of every tab of
   // bets. It looks through the whole tab whatever the filters above say, and
@@ -14702,9 +14712,28 @@ installPolyV2Compat(window);
   // Tri de la liste (2026-11-11): date du match by default, or by gain,
   // loss, stake or price — bets without the value go last.
   var CARD_SORTS = [["", "Date du match, récent d'abord"], ["old", "Date du match, ancien d'abord"], ["gain", "Plus gros gains"], ["loss", "Plus grosses pertes"], ["stake", "Mise la plus forte"], ["priceHi", "Prix payé le plus haut"], ["priceLo", "Prix payé le plus bas"]];
+  var SNAP_NOTE_RANK = { "S": 5, "A+": 4, "A": 3, "A-": 2, "B": 1 };
   function snapSortCards(list, store) {
     var k = store.state.cardSort;
     if (!k) return list;
+    if (String(k).indexOf("h:") === 0) {
+      var c = k.slice(2), dir = store.state.cardSortDir || -1, nos = store.state.tradeNos || {};
+      var st = function (x) { return store.stakeFor(x) || HYPOTHETICAL_FLAT_STAKE; };
+      var hv = { no: function (x) { return nos[x.id] == null ? null : nos[x.id]; },
+        bet: function (x) { return betTitleFr(x.question, x.leaderName).toLowerCase(); },
+        price: snapLeaderPrice, stake: function (x) { return store.stakeFor(x) || null; },
+        res: function (x) { return hypotheticalFlatPnl(x, st(x)); },
+        roi: function (x) { var v = hypotheticalFlatPnl(x, st(x)); return v == null ? null : v / st(x); },
+        note: function (x) { return SNAP_NOTE_RANK[x.confidence] || null; } }[c];
+      if (!hv) return list;
+      // empty values (not rated, still running…) always last
+      return list.map(function (x) { return [hv(x), x]; }).sort(function (a, b) {
+        if (a[0] == null) return b[0] == null ? 0 : 1;
+        if (b[0] == null) return -1;
+        var d = typeof a[0] === "string" ? (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0) : a[0] - b[0];
+        return d * dir || (snapSortTime(b[1]) || 0) - (snapSortTime(a[1]) || 0);
+      }).map(function (x) { return x[1]; });
+    }
     var pnl = function (s) { return hypotheticalFlatPnl(s, store.stakeFor(s) || HYPOTHETICAL_FLAT_STAKE); };
     var val = k === "old" ? function (s) { return -snapSortTime(s); } : k === "gain" ? pnl : k === "loss" ? function (s) { var v = pnl(s); return v == null ? null : -v; }
       : k === "stake" ? snapRealStake : k === "priceHi" ? snapLeaderPrice : function (s) { var v = snapLeaderPrice(s); return v == null ? null : -v; };
@@ -14741,6 +14770,20 @@ installPolyV2Compat(window);
       input.addEventListener("keydown", function (e) { if (e.key === "Escape") { input.value = ""; apply(); } });
       var sortSel = box.querySelector(".snap-sort select");
       sortSel.addEventListener("change", function () { store.state.cardSort = sortSel.value; renderStoreCards(store); });
+      store.sortSel = sortSel;
+      // click on a column head of the one-line list = sort by it (on request)
+      list.addEventListener("click", function (e) {
+        var h = e.target.closest && e.target.closest("[data-hsort]");
+        if (!h || !list.contains(h)) return;
+        var key = "h:" + h.getAttribute("data-hsort"), st = store.state;
+        if (st.cardSort === key) st.cardSortDir = -(st.cardSortDir || -1);
+        else { st.cardSort = key; st.cardSortDir = h.getAttribute("data-hsort") === "bet" ? 1 : -1; }
+        var opt = sortSel.querySelector("option[data-hcol]");
+        if (!opt) { opt = document.createElement("option"); opt.setAttribute("data-hcol", "1"); sortSel.appendChild(opt); }
+        opt.value = key; opt.textContent = "Colonne : " + h.textContent.replace(/[▾▴]/g, "").trim() + (st.cardSortDir < 0 ? " ↓" : " ↑");
+        sortSel.value = key;
+        renderStoreCards(store);
+      });
       if (store.rowCards) { input.placeholder = "🔎 Pari…"; panel.insertBefore(box.querySelector(".snap-sort"), list); }
     }
     store.searchBox.hidden = !!store.state.trashMode;
