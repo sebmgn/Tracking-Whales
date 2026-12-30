@@ -21228,6 +21228,8 @@ installPolyV2Compat(window);
       keepCache = { bets: sebState.bets, meta: metaList, keys: keys };
       return keys;
     }
+    // a finished bet still missing its ampleur, as listed (props live in their own panel, tiny stakes are hidden)
+    function sebNeedsMag(r) { return !!r.winningSide && !r.magnitude && !r.deletedAt && snapOrigin(r) !== "props" && !smallStakeHidden(SEB_STORE.state, r); }
     function sebAllBets() {
       var kept = sebKept();
       return kept ? (sebState.bets || []).filter(function (b) { return kept[b.key]; }) : (sebState.bets || []);
@@ -21583,8 +21585,15 @@ installPolyV2Compat(window);
       var propsList = list.filter(isProps);
       var propsOpenN = propsList.filter(function (b) { return b.status === "open"; }).length;
       var noLetterN = list.filter(function (b) { var r = recByKey[b.key]; return r && !r.confidence && !r.deletedAt; }).length;
+      // 📏 Sans ampleur (on request, 2026-12-30): same reminder for the ampleur (++ / + / - / --) of the finished bets
+      var noMagN = list.filter(function (b) { var r = recByKey[b.key]; return r && sebNeedsMag(r); }).length;
       var noLetterAll = sebState.noLetter ? Object.keys(sebState.noLetter).length : 0;
-      var noLetterBtn = sebState.noLetter
+      var magMode = sebState.nlMode === "mag";
+      var noMagBtn = sebState.noLetter && magMode
+        ? '<button type="button" class="seb-btn seb-noletter-btn active" data-seb-nomag="1" title="Revenir à tous les paris">📏 Sans ampleur · ' + noMagN + ' restant' + (noMagN > 1 ? 's' : '') + ' sur ' + noLetterAll + ' ✕</button>'
+        : '<button type="button" class="seb-btn seb-noletter-btn" data-seb-nomag="1" title="Afficher seulement les paris terminés sans ampleur (++ / + / - / --)">📏 ' + noMagN + ' sans ampleur</button>';
+      if (sebState.noLetter && magMode) noLetterN = 0;
+      var noLetterBtn = sebState.noLetter && !magMode
         ? '<button type="button" class="seb-btn seb-noletter-btn active" data-seb-noletter="1" title="Revenir à tous les paris">🔤 Sans lettre · ' + noLetterN + ' restant' + (noLetterN > 1 ? 's' : '') + ' sur ' + noLetterAll + ' ✕</button>'
         : '<button type="button" class="seb-btn seb-noletter-btn" data-seb-noletter="1"' + (noLetterN ? ' title="Afficher seulement les paris sans lettre de confiance (S, A+, A, A-)"' : ' disabled title="Tous tes paris ont une lettre"') + '>🔤 ' + noLetterN + ' sans lettre</button>';
       var propsDoneN = propsList.length - propsOpenN;
@@ -21595,9 +21604,10 @@ installPolyV2Compat(window);
         (sebState.origin !== "all" && !cfg.noSportOrigin ? '<button type="button" class="seb-btn active" data-seb-origin="all" title="Revenir à toutes les origines">' + (sebState.origin === "site" ? "📌 Snapshot du site" : "Hors site") + ' ✕</button>' : '') +
         (propsList.length ? '<span class="seb-props-duo"><button type="button" class="seb-btn seb-props-btn' + (sebState.propsOpen && !sebState.propsShowDone ? ' active' : '') + '" data-seb-props="1" title="Tes paris long terme (saison, classement, relégation…)">⏳ ' + propsOpenN + ' props en cours</button>' +
           (propsDoneN ? '<button type="button" class="seb-btn seb-props-btn' + (sebState.propsOpen && sebState.propsShowDone ? ' active' : '') + '" data-seb-props-fin="1" title="Tes props déjà réglés : la liste, le gain et le ROI">✅ ' + propsDoneN + ' terminé' + (propsDoneN > 1 ? 's' : '') + '</button>' : '') + '</span>' : '') +
-        (noLetterN || sebState.noLetter ? noLetterBtn : '');
+        (noLetterN || (sebState.noLetter && !magMode) ? noLetterBtn : '') + (noMagN || (sebState.noLetter && magMode) ? noMagBtn : '');
       drawBar(filters, cfg.noSportOrigin ? '' : sebSeg("Origine", "data-seb-origin", [["all", "Tous"], ["site", "📌 Snapshot du site"], ["other", "Hors site"]], sebState.origin));
-      el.innerHTML = (sebState.noLetter ? '<div class="empty-note" style="padding:0 4px 8px;">Seulement les ' + noLetterAll + ' paris qui n\'avaient pas de lettre au clic (graphiques et cartes compris). Une carte notée reste affichée pour que tu puisses mettre l\'ampleur ; reclique sur le bouton pour tout revoir.</div>' : '') +
+      el.innerHTML = (sebState.noLetter && magMode ? '<div class="empty-note" style="padding:0 4px 8px;">Seulement les ' + noLetterAll + ' paris terminés qui n\'avaient pas d\'ampleur au clic : ouvre chaque ligne et choisis ++ / + / - / --. Reclique sur le bouton pour tout revoir.</div>' : '') +
+        (sebState.noLetter && !magMode ? '<div class="empty-note" style="padding:0 4px 8px;">Seulement les ' + noLetterAll + ' paris qui n\'avaient pas de lettre au clic (graphiques et cartes compris). Une carte notée reste affichée pour que tu puisses mettre l\'ampleur ; reclique sur le bouton pour tout revoir.</div>' : '') +
         (sebState.propsOpen ? sebPropsHtml(propsList) : '');
       renderStoreView(SEB_STORE);
       // Bets still running are always listed; finished ones only once
@@ -21982,9 +21992,19 @@ installPolyV2Compat(window);
       }
       var betRow = e.target.closest(".seb-list tr[data-seb-key]");
       if (betRow && !e.target.closest("a")) { sebJumpToCard(betRow.getAttribute("data-seb-key")); return; }
-      var el = e.target.closest("[data-seb-reload], [data-seb-period], [data-seb-sport], [data-seb-origin], [data-seb-more], [data-seb-sort], [data-seb-stake], [data-seb-showdone], [data-seb-props], [data-seb-props-fin], [data-seb-props-done], [data-seb-matrix], [data-seb-noletter]");
+      var el = e.target.closest("[data-seb-reload], [data-seb-period], [data-seb-sport], [data-seb-origin], [data-seb-more], [data-seb-sort], [data-seb-stake], [data-seb-showdone], [data-seb-props], [data-seb-props-fin], [data-seb-props-done], [data-seb-matrix], [data-seb-noletter], [data-seb-nomag]");
       if (!el) return;
+      if (el.hasAttribute("data-seb-nomag")) {
+        if (sebState.noLetter) { sebState.noLetter = null; sebState.showDone = !!sebState.prevShowDone; if (sebState.nlMode === "mag") { sebState.nlMode = null; sebState.limit = 40; renderSeb(); return; } }
+        var nm = {};
+        sebRecords(sebFiltered(true)).forEach(function (r) { if (sebNeedsMag(r)) nm[r.sebKey] = 1; });
+        sebState.noLetter = nm; sebState.nlMode = "mag"; sebState.prevShowDone = sebState.showDone; sebState.showDone = true;
+        sebState.limit = 40;
+        renderSeb();
+        return;
+      }
       if (el.hasAttribute("data-seb-noletter")) {
+        if (sebState.noLetter && sebState.nlMode === "mag") { sebState.noLetter = null; sebState.nlMode = null; sebState.showDone = !!sebState.prevShowDone; }
         if (sebState.noLetter) { sebState.noLetter = null; sebState.showDone = !!sebState.prevShowDone; }
         else {
           var nl = {};
