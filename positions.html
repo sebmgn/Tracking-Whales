@@ -5747,7 +5747,9 @@ installPolyV2Compat(window);
     est1: 1, fin1: 1, fr2: 1, fro1: 1, hr1: 1, hun: 1, irl1: 1, isl1: 1,
     j1100: 1, j2100: 1, jap: 1, lec: 1, ltu1: 1, mar1: 1, ned2: 1, nor2: 1,
     pol: 1, rus: 1, slo: 1, svk1: 1, swe2: 1, tur2: 1, ukr1: 1, uru1: 1,
-    uef: 1, usc: 1, argpn: 1, asean: 1, cof: 1, gtm: 1, nwsl: 1, ptc: 1
+    uef: 1, usc: 1, argpn: 1, asean: 1, cof: 1, gtm: 1, nwsl: 1, ptc: 1,
+    // 2026-12-31: DFB-Pokal (dfb-scp-stu) and Coppa Italia were falling to 🎲
+    dfb: 1, itc: 1
   };
   var NON_FOOTBALL_HINTS = /\bmlb\b|\bnba\b|\bwnba\b|\batp\b|\bwta\b|\bitf\b|\bnpb\b|\bkbo\b|\blol\b|\bdota ?2\b|\bcs2\b|valorant|\bufc\b|\bmma\b|grand prix|\bf1\b|\bnascar\b|drivers.? champion|open championship|\bgolf\b|world series|nba finals|nhl\b|nfl\b|\bcricket\b/i;
   var FOOTBALL_KEYWORDS = /\bfc\b|fifa world cup|world cup golden|world cup winner|champions league|europa league|premier league|\bla liga\b|bundesliga|\bserie a\b|ligue 1|copa america|\buefa\b|\bmls\b/i;
@@ -22067,13 +22069,19 @@ installPolyV2Compat(window);
   // bets added by hand with a card's 💰 button (rec.ea, on request 2026-12-16:
   // a bet at 91,4 ¢ had to count).
   var EA_MIN_PRICE = 0.92;
+  // 2026-12-31 (on request): « ≥ 92 ou S, mais QUE sur le football » — a
+  // non-football bet (basket, tennis…) never enters, whatever its price or
+  // letter. Props keep their own rule.
+  function eaIsFootball(rec, bet) { return rec.sebSport === "⚽" || (bet && bet.sport === "⚽") || isFootball(rec.question, rec.eventSlug); }
   function eaKeep(rec, bet) {
-    return !!rec.ea || snapOrigin(rec) === "props" || rec.confidence === "S" || (bet ? bet.avg : rec.leaderPriceAtSnapshot) >= EA_MIN_PRICE;
+    if (snapOrigin(rec) === "props") return true;
+    if (!eaIsFootball(rec, bet)) return false;
+    return !!rec.ea || rec.confidence === "S" || (bet ? bet.avg : rec.leaderPriceAtSnapshot) >= EA_MIN_PRICE;
   }
   var EA_TAB = makeSeb({
     p: "ea", metaPrefix: "sebmeta-", inherit: true, keep: eaKeep, showCashouts: true,
     accounts: [SEB_MAIN_ACCOUNT, Object.assign({ tag: "2.0", metaPrefix: "seb2meta-" }, SEB_PREDICT_ACCOUNT)],
-    intro: "Seulement trois sortes de paris, sur tes deux comptes : ceux notés S, ceux pris à 92 ¢ et plus, et les props (sous le bouton ⏳ Props) — plus ceux que tu ajoutes à la main avec le bouton 💰 Épargne Avenir de leur carte dans l'onglet Seb. Les notes sont celles de l'onglet Seb, rangé dans 🗄️ Archives avec tous tes autres paris : une lettre mise ici ou là-bas est la même. Un pari sous 92 ¢ n'apparaît ici qu'une fois noté S."
+    intro: "Seulement du football, sur tes deux comptes : les paris notés S ou pris à 92 ¢ et plus — et les props (sous le bouton ⏳ Props) — plus ceux que tu ajoutes à la main avec le bouton 💰 Épargne Avenir de leur carte dans l'onglet Seb. Les notes sont celles de l'onglet Seb, rangé dans 🗄️ Archives avec tous tes autres paris : une lettre mise ici ou là-bas est la même. Un pari sous 92 ¢ n'apparaît ici qu'une fois noté S."
   });
   var EA_STORE = EA_TAB.store;
 
