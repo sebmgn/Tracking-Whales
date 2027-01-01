@@ -3413,6 +3413,12 @@
   .ec-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--row-hover); color: var(--text-dim); }
   .ec-tag.near { color: var(--green); }
   .ec-cheap { color: var(--green); font-weight: 700; } .ec-dear { color: var(--text-dim); }
+  .ec-watch { background: var(--panel); border: 1px solid color-mix(in srgb, var(--green) 45%, var(--panel-border)); border-radius: 12px; padding: 10px 14px 12px; margin: 0 0 12px; }
+  .ec-watch-head { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: space-between; }
+  .ec-watch h3 { font-size: 15px; margin: 0; }
+  .ec-watch .ec-hint { color: var(--text-dim); font-size: 12px; margin: 4px 0 8px; }
+  .ec-watch-row { cursor: pointer; }
+  .ec-thr { color: var(--green); }
   .ec-good { color: color-mix(in srgb, var(--green) 65%, var(--text-dim)); font-weight: 600; }
   .ec-plot { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 10px 12px; }
   .ec-plot svg text { fill: var(--text-dim); font-size: 11px; font-family: inherit; }
@@ -24362,7 +24368,7 @@ installPolyV2Compat(window);
     { k: "O", x: 4.5, t: "Outsider +4,5", s: "ne perd pas de 5+" }
   ];
   var EC = { data: null, loadedAt: 0, loading: false, err: null, sel: null, timer: null,
-    ui: { lg: EC_BIG5.slice(), view: "table", by: "fav", step: 3, cap: "all", when: "all", px: "avg", liq: "1", line: 1, color: "goals", sort: "p", dir: 1 } };
+    ui: { lg: EC_BIG5.slice(), view: "table", by: "fav", step: 3, cap: "all", when: "all", px: "avg", liq: "1", line: 1, color: "goals", thr: 1, wmin: 92, sort: "p", dir: 1 } };
   try { var ecSaved = JSON.parse(localStorage.getItem("ecartsUi") || "null"); if (ecSaved) for (var ecK in ecSaved) if (ecK in EC.ui) EC.ui[ecK] = ecSaved[ecK]; } catch (e) { /* defaults */ }
   function ecSave() { try { localStorage.setItem("ecartsUi", JSON.stringify(EC.ui)); } catch (e) { /* convenience only */ } }
   function ecFmt(p) { return (p * 100).toFixed(1).replace(".", ","); }
@@ -24443,13 +24449,13 @@ installPolyV2Compat(window);
   }
   function ecLineOk(ln) { return !!ln && (EC.ui.liq === "0" || ln.ok); }
   function ecPrice(ln) { return EC.ui.px === "eff" ? ln.eff : ln.avg; }
-  function ecRows() {
+  function ecRows(allWhen) {
     var u = EC.ui, now = Date.now() / 1000;
     return ((EC.data && EC.data.m) || []).map(ecPrep).filter(function (r) {
       if (!r || u.lg.indexOf(r.m.lg) === -1) return false;
       if (u.cap === "near" && r.m.c !== 1) return false;
-      if (u.when === "next" && (r.m.sc || r.m.ko < now)) return false;
-      if (u.when === "done" && !r.m.sc) return false;
+      if (!allWhen && u.when === "next" && (r.m.sc || r.m.ko < now)) return false;
+      if (!allWhen && u.when === "done" && !r.m.sc) return false;
       return true;
     });
   }
@@ -24507,10 +24513,56 @@ installPolyV2Compat(window);
     var near = rows.filter(function (r) { return r.m.c === 1; }).length, played = rows.filter(function (r) { return r.m.sc; }).length;
     var last = EC.data.last;
     h += '<p class="ec-stats"><b>' + rows.length + '</b> matchs · <b>' + near + '</b> figés ≈ 1 h avant · <b>' + played + '</b> joués (résultat connu)' + (last ? ' · robot passé ' + esc(new Date(last.at * 1000).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" })) : "") + '</p>';
-    var bk = ecBuckets(rows);
+    var bk = ecBuckets(rows), ref = ecThrBuild();
+    h += ecWatchHtml(ref);
     h += u.view === "plot" ? ecPlotHtml(rows) : ecTableHtml(bk);
     h += ecDetailHtml(rows, bk);
     root.innerHTML = h;
+  }
+  // 🎯 « À regarder » (proposal 2027-01-02): a line of an UPCOMING match whose
+  // price is at least EC.ui.thr ¢ under the median of its cell (same line, same
+  // bracket, every match shown whatever played / upcoming, ≥ 3 matches) AND
+  // whose Valeur beats this line's usual Valeur by ≥ 0,5 ¢ (so it isn't cheap
+  // only because the match is expected open). « Intéressante » when, on top,
+  // the price is under the fair price (Valeur ≥ 0).
+  function ecThrBuild() {
+    var ref = ecRows(true), bk = ecBuckets(ref), T = {}, V = EC_COLS.map(function (c, ci) { return ecValMed(ref, ci); });
+    bk.keys.forEach(function (b) {
+      EC_COLS.forEach(function (c, ci) {
+        var v = bk.B[b].map(function (r) { return r.lines[ci]; }).filter(ecLineOk).map(ecPrice);
+        if (v.length >= 3) { var md = ecQ(v, 0.5); T[b + "|" + ci] = { md: md, thr: md - EC.ui.thr / 100, n: v.length }; }
+      });
+    });
+    EC.T = T; EC.V = V;
+    return ref;
+  }
+  function ecFlag(r, ci) {
+    var ln = r.lines[ci], now = Date.now() / 1000;
+    if (!ecLineOk(ln) || r.m.sc || r.m.ko <= now || !EC.T) return null;
+    var t = EC.T[ecBucket(r) + "|" + ci], vm = EC.V && EC.V[ci];
+    if (!t || ecPrice(ln) > t.thr + 1e-9 || ln.val == null || vm == null || ln.val - vm < 0.005) return null;
+    return { t: t, rel: ln.val - vm, good: ln.val >= 0 };
+  }
+  function ecWatchHtml(ref) {
+    var u = EC.ui, list = [];
+    ref.forEach(function (r) { EC_COLS.forEach(function (c, ci) { var f = ecFlag(r, ci); if (f && ecPrice(r.lines[ci]) >= u.wmin / 100 - 1e-9) list.push({ r: r, ci: ci, f: f }); }); });
+    list.sort(function (a, b) { return (b.f.good - a.f.good) || (b.f.rel - a.f.rel); });
+    var h = '<div class="ec-watch"><div class="ec-watch-head"><h3>🎯 À regarder <span class="ec-meta">' + list.length + ' ligne' + (list.length > 1 ? "s" : "") + ' de matchs à venir</span></h3>' +
+      '<div class="ec-grp"><b>Prix</b>' + ecChips("wmin", [[0, "Tous"], [85, "≥ 85 ¢"], [92, "≥ 92 ¢"]], u.wmin) + '<b style="margin-left:12px">Sous la médiane de sa case d\'au moins</b>' + ecChips("thr", [[0.5, "0,5 ¢"], [1, "1 ¢"], [1.5, "1,5 ¢"], [2, "2 ¢"]], u.thr) + '</div></div>' +
+      '<p class="ec-hint">Une ligne apparaît ici si son prix (1 000 $, ' + (u.px === "eff" ? "frais inclus" : "prix moyen") + ') est sous le <b>seuil</b> de sa case (médiane − ' + String(u.thr).replace(".", ",") + ' ¢) <b>et</b> si sa valeur bat d\'au moins 0,5 ¢ la valeur habituelle de cette ligne — pour écarter celles qui sont moins chères seulement parce que le match est attendu ouvert. <b>⭐ Intéressante</b> = en plus, prix payé sous le prix juste. Règle provisoire, à valider sur les résultats.</p>';
+    if (!list.length) return h + '<p class="ec-meta">Aucune ligne à venir ne passe les deux conditions avec ces filtres.</p></div>';
+    h += '<div class="ec-scroll"><table class="ec-dt"><thead><tr><th>Match</th><th>Date</th><th>Ligne</th><th>Prix</th><th>Seuil</th><th>vs médiane</th><th>Prix juste</th><th title="prix juste − prix payé ; entre parenthèses : écart à la valeur habituelle de cette ligne">Valeur</th><th>Relevé</th><th></th></tr></thead><tbody>';
+    var now = Date.now() / 1000;
+    list.forEach(function (x) {
+      var r = x.r, m = r.m, c = EC_COLS[x.ci], ln = r.lines[x.ci], d = new Date(m.ko * 1000), team = ln.side === "H" ? m.h : m.a;
+      h += '<tr class="ec-watch-row" data-ec-b="' + ecBucket(r) + '" data-ec-c="' + x.ci + '" data-ec-go="' + esc(m.s) + '" title="Cliquer : ouvre la case de cette ligne dans le tableau"><td class="ec-mt"><b>' + esc(m.t.replace(/ vs\.? /, " – ").replace(/\b(FC|CF|AC|SCO|SC|AFC|ACF|SS|AS|OGC|ES|RC|US)\b\.? ?/g, "").replace(/ ?\b(1901|1909|Balompié)\b/g, "").trim()) + '</b> <span class="ec-meta">' + esc(EC_LG[m.lg] || m.lg) + '</span></td>' +
+        '<td>' + esc(d.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })) + '</td>' +
+        '<td><b>' + esc(team.replace(/\b(FC|CF|AC|SCO|AFC|ACF|SS|AS|OGC|ES|RC)\b\.? ?/g, "").replace(/ ?\b(1901|1909|Balompié)\b/g, "").trim()) + ' +' + String(c.x).replace(".", ",") + '</b> <span class="ec-meta">' + (c.k === "F" ? "favori" : "outsider") + ' · fav. à ' + ecFmt(r.pf) + '</span></td>' +
+        '<td class="ec-num"><b>' + ecFmt(ecPrice(ln)) + '</b></td><td class="ec-num">≤ ' + ecFmt(x.f.t.thr) + ' <span class="ec-meta">(' + x.f.t.n + ')</span></td><td class="ec-num ec-cheap">−' + ecFmt(x.f.t.md - ecPrice(ln)) + ' ¢</td>' +
+        '<td class="ec-num">' + ecFmt(ln.fair) + '</td><td class="ec-num ' + (x.f.good ? "ec-cheap" : "ec-good") + '">' + (ln.val >= 0 ? "+" : "−") + ecFmt(Math.abs(ln.val)) + ' ¢ <span class="ec-meta" title="par rapport à la valeur habituelle de cette ligne">(+' + ecFmt(x.f.rel) + ')</span></td>' +
+        '<td><span class="ec-tag' + (m.c === 1 ? " near" : "") + '">' + (m.c === 1 ? "figé ≈ 1 h avant" : "il y a " + Math.max(1, Math.round((now - m.at) / 60)) + " min") + '</span></td><td>' + (x.f.good ? "⭐ intéressante" : "") + '</td></tr>';
+    });
+    return h + '</tbody></table></div></div>';
   }
   function ecValMed(rows, ci) {
     var v = rows.map(function (r) { return r.lines[ci]; }).filter(function (ln) { return ecLineOk(ln) && ln.val != null; }).map(function (ln) { return ln.val; });
@@ -24545,24 +24597,27 @@ installPolyV2Compat(window);
       EC_COLS.forEach(function (c, ci) {
         var v = rs.map(function (r) { return r.lines[ci]; }).filter(ecLineOk), sel = EC.sel && EC.sel.b === b && EC.sel.c === ci ? " ec-sel" : "";
         if (!v.length) { h += '<td class="ec-c' + sel + '" data-ec-b="' + b + '" data-ec-c="' + ci + '"><span class="ec-meta">—</span></td>'; return; }
-        var items = rs.filter(function (r) { return ecLineOk(r.lines[ci]); }).map(function (r) { return { p: ecPrice(r.lines[ci]), hl: ecHit(r) }; });
+        var items = rs.filter(function (r) { return ecLineOk(r.lines[ci]); }).map(function (r) { return { p: ecPrice(r.lines[ci]), hl: ecHit(r), fl: !!ecFlag(r, ci) }; });
+        var tc = EC.T && EC.T[b + "|" + ci];
         var anyHit = items.some(function (it) { return it.hl; });
         var ps = v.map(ecPrice), mn = Math.min.apply(null, ps), mx = Math.max.apply(null, ps), md = ecQ(ps, 0.5), n = v.length;
         var done = v.filter(function (ln) { return ln.res != null; }), won = done.reduce(function (s, ln) { return s + ln.res; }, 0);
         h += '<td class="ec-c' + sel + (anyHit ? " ec-hit" : "") + '" data-ec-b="' + b + '" data-ec-c="' + ci + '"><div class="ec-rng">' + (n > 1 ? ecFmt(mn) + " – " + ecFmt(mx) : ecFmt(mn)) + '<span class="ec-n ' + (n >= 20 ? "g" : n >= 5 ? "y" : "r") + '">' + n + '</span></div>' +
-          ecStrip(items, md - hw[ci], md + hw[ci]) + '<div class="ec-meta">méd ' + ecFmt(md) + '</div>' +
+          ecStrip(items, md - hw[ci], md + hw[ci], tc ? tc.thr : null) + '<div class="ec-meta">méd ' + ecFmt(md) + (tc ? ' · <span class="ec-thr">seuil ≤ ' + ecFmt(tc.thr) + '</span>' : "") + '</div>' +
           (done.length ? '<div class="ec-wr ' + (won / done.length >= md ? "ec-won" : "ec-lost") + '">' + Math.round(won / done.length * 100) + ' % gagnés sur ' + done.length + '</div>' : "") + '</td>';
       });
       h += '</tr>';
     });
     return h + '</tbody></table><div class="ec-legend"><span><span class="ec-dot" style="background:var(--accent)"></span>un match</span><span>trait = médiane</span><span><span class="ec-dot" style="background:color-mix(in srgb, var(--accent) 30%, transparent);border-radius:2px"></span>moitié centrale des matchs (dès 4)</span>' +
-      '<span>nombre de matchs : <span class="ec-n g">20+</span> fiable <span class="ec-n y">5-19</span> indicatif <span class="ec-n r">&lt;5</span> anecdotique</span><span>Même largeur d\'axe dans une colonne : l\'étalement se compare d\'une tranche à l\'autre.</span>' + (ecNorm(EC.q).trim() ? '<span><span class="ec-dot" style="background:var(--gold)"></span>prochain match de l\'équipe cherchée</span>' : "") + '</div>';
+      '<span><span style="display:inline-block;width:0;height:11px;border-left:2px dashed var(--green);margin:0 5px -1px 2px"></span>seuil (médiane − ' + String(EC.ui.thr).replace(".", ",") + ' ¢) · <span class="ec-dot" style="background:none;border:2px solid var(--green);width:7px;height:7px"></span>ligne à regarder</span><span>nombre de matchs : <span class="ec-n g">20+</span> fiable <span class="ec-n y">5-19</span> indicatif <span class="ec-n r">&lt;5</span> anecdotique</span><span>Même largeur d\'axe dans une colonne : l\'étalement se compare d\'une tranche à l\'autre.</span>' + (ecNorm(EC.q).trim() ? '<span><span class="ec-dot" style="background:var(--gold)"></span>prochain match de l\'équipe cherchée</span>' : "") + '</div>';
   }
-  function ecStrip(items, lo, hi) {
+  function ecStrip(items, lo, hi, thr) {
     var ps = items.map(function (it) { return it.p; });
     var W = 140, H = 28, X = function (v) { return 6 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (W - 12); };
     var g = '<svg class="ec-strip" width="' + W + '" height="' + H + '"><line x1="6" x2="' + (W - 6) + '" y1="16" y2="16" stroke="var(--panel-border)"/>';
     if (ps.length >= 4) { var q1 = ecQ(ps, 0.25), q3 = ecQ(ps, 0.75); g += '<rect x="' + X(q1) + '" y="9" width="' + Math.max(2, X(q3) - X(q1)) + '" height="14" rx="3" fill="var(--accent)" opacity=".22"/>'; }
+    if (thr != null && thr >= lo) g += '<line x1="' + X(thr) + '" x2="' + X(thr) + '" y1="4" y2="28" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="3 2"/>';
+    items.forEach(function (it, i) { if (it.fl && !it.hl) g += '<circle cx="' + X(it.p) + '" cy="' + (16 + ((i % 3) - 1) * 3) + '" r="6" fill="none" stroke="var(--green)" stroke-width="2"/>'; });
     items.forEach(function (it, i) { if (!it.hl) g += '<circle cx="' + X(it.p) + '" cy="' + (16 + ((i % 3) - 1) * 3) + '" r="3.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.5"/>'; });
     var md = ecQ(ps, 0.5);
     g += '<line x1="' + X(md) + '" x2="' + X(md) + '" y1="5" y2="27" stroke="var(--text)" stroke-width="2"/>';
@@ -24640,14 +24695,15 @@ installPolyV2Compat(window);
     list.forEach(function (r) {
       var m = r.m, ln = col ? r.lines[ci] : null, d = new Date(m.ko * 1000);
       var cap = m.c === 1 ? '<span class="ec-tag near">figé ≈ 1 h avant</span>' : '<span class="ec-tag">' + (m.ko > now ? "il y a " + Math.max(1, Math.round((now - m.at) / 60)) + " min" : Math.round((m.ko - m.at) / 3600) + " h avant") + '</span>';
-      var cls = (ln && !ecLineOk(ln) ? ' style="opacity:.45"' : "") + (sel.s === m.s || ecHit(r) ? ' class="ec-hl"' : "");
+      var cls = (ln && !ecLineOk(ln) ? ' style="opacity:.45"' : "") + (sel.s === m.s || sel.go === m.s || ecHit(r) ? ' class="ec-hl"' : "");
       h += '<tr' + cls + '><td>' + esc(d.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })) + '</td><td>' + esc(EC_LG[m.lg] || m.lg) + '</td>' +
         '<td class="ec-mt"><a href="https://polymarket.com/event/' + esc(m.s) + '" target="_blank" rel="noopener">' + esc(m.t) + '</a></td><td>' + esc((col && col.k === "O" ? r.fav !== "H" : r.fav === "H") ? m.h : m.a) + '</td>' +
         '<td class="ec-num">' + ecFmt(r.pf) + ' / ' + (m.ml.d != null ? ecFmt(m.ml.d) : "—") + ' / ' + ecFmt(r.pd) + '</td><td class="ec-num">' + (m.o25 != null ? Math.round(m.o25 * 100) + " %" : "—") + '</td>';
       if (col) {
         var dv = md != null ? ecPrice(ln) - md : null;
         var vv = ln.val, vcls = vv == null ? "ec-dear" : vv >= 0 ? "ec-cheap" : vmed != null && vv - vmed >= 0.005 ? "ec-good" : "ec-dear";
-        h += '<td class="ec-num"><b>' + ecFmt(ecPrice(ln)) + '</b></td><td class="ec-num ' + (dv != null && dv <= -0.01 ? "ec-cheap" : "ec-dear") + '">' + (dv == null ? "" : (dv > 0 ? "+" : dv < 0 ? "−" : "") + ecFmt(Math.abs(dv)) + " ¢") + '</td>' +
+        var fl = ecFlag(r, ci);
+        h += '<td class="ec-num"><b>' + ecFmt(ecPrice(ln)) + '</b>' + (fl ? (fl.good ? " ⭐" : " 🎯") : "") + '</td><td class="ec-num ' + (dv != null && dv <= -0.01 ? "ec-cheap" : "ec-dear") + '">' + (dv == null ? "" : (dv > 0 ? "+" : dv < 0 ? "−" : "") + ecFmt(Math.abs(dv)) + " ¢") + '</td>' +
           '<td class="ec-num">' + (ln.fair == null ? "—" : ecFmt(ln.fair)) + '</td><td class="ec-num ' + vcls + '"' + (vv != null && vmed != null ? ' title="' + (vv - vmed >= 0 ? "+" : "−") + ecFmt(Math.abs(vv - vmed)) + ' ¢ par rapport à la valeur habituelle de cette ligne (' + (vmed >= 0 ? "+" : "−") + ecFmt(Math.abs(vmed)) + ' ¢)"' : "") + '>' + (vv == null ? "—" : (vv >= 0 ? "+" : "−") + ecFmt(Math.abs(vv)) + " ¢") + '</td>' +
           '<td class="ec-num">' + ln.usd.toLocaleString("fr-FR") + ' $' + (!ln.sane ? ' <span class="ec-tag" title="Aucun acheteur à moins de 4 ¢ du prix payé">carnet creux</span>' : "") + '</td>';
       } else h += r.lines.map(function (l2) { return '<td class="ec-num"' + (l2 && !ecLineOk(l2) ? ' style="opacity:.45"' : "") + '>' + (l2 ? ecFmt(ecPrice(l2)) : "—") + '</td>'; }).join("");
@@ -24660,7 +24716,7 @@ installPolyV2Compat(window);
   document.addEventListener("click", function (e) {
     var root = document.getElementById("ecRoot");
     if (!root || !root.contains(e.target)) return;
-    var t = e.target.closest("[data-ec-view],[data-ec-when],[data-ec-by],[data-ec-step],[data-ec-cap],[data-ec-px],[data-ec-liq],[data-ec-line],[data-ec-color],[data-ec-lg],[data-ec-lgp],[data-ec-b],[data-ec-s],[data-ec-sort]");
+    var t = e.target.closest("[data-ec-view],[data-ec-when],[data-ec-by],[data-ec-step],[data-ec-cap],[data-ec-px],[data-ec-liq],[data-ec-line],[data-ec-color],[data-ec-thr],[data-ec-wmin],[data-ec-lg],[data-ec-go],[data-ec-lgp],[data-ec-b],[data-ec-s],[data-ec-sort]");
     if (!t) return;
     var u = EC.ui, d = t.dataset;
     if (d.ecView) { u.view = d.ecView; EC.sel = null; }
@@ -24671,6 +24727,9 @@ installPolyV2Compat(window);
     else if (d.ecPx) u.px = d.ecPx;
     else if (d.ecLiq) u.liq = d.ecLiq;
     else if (d.ecColor) u.color = d.ecColor;
+    else if (d.ecThr) u.thr = Number(d.ecThr);
+    else if (d.ecWmin != null) u.wmin = Number(d.ecWmin);
+    else if (d.ecGo) { u.view = "table"; EC.sel = { b: Number(d.ecB), c: Number(d.ecC), go: d.ecGo }; }
     else if (d.ecLine) { u.line = Number(d.ecLine); if (EC.sel && !EC.sel.s) EC.sel = null; }
     else if (d.ecLgp) u.lg = d.ecLgp === "big" ? EC_BIG5.slice() : Object.keys(EC_LG);
     else if (d.ecLg) u.lg = u.lg.indexOf(d.ecLg) !== -1 ? u.lg.filter(function (x) { return x !== d.ecLg; }) : u.lg.concat(d.ecLg);
@@ -24678,7 +24737,7 @@ installPolyV2Compat(window);
     else if (d.ecS) EC.sel = { s: d.ecS };
     else if (d.ecB != null) EC.sel = { b: Number(d.ecB), c: d.ecC != null ? Number(d.ecC) : null };
     ecRender();
-    if (d.ecB != null || d.ecS) { var det = root.querySelector(".ec-detail"); if (det) det.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    if (d.ecB != null || d.ecS || d.ecGo) { var det = root.querySelector(".ec-detail"); if (det) det.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
   });
 
   // ---------- Rubriques (on request, 2026-10-31) ----------
