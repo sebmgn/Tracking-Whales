@@ -3418,9 +3418,23 @@
   .ec-watch h3 { font-size: 15px; margin: 0; }
   .ec-watch .ec-hint { color: var(--text-dim); font-size: 12px; margin: 4px 0 8px; }
   .ec-watch-row { cursor: pointer; }
-  .ec-watch .ec-dt { font-size: 12.5px; }
-  .ec-watch .ec-dt th, .ec-watch .ec-dt td { padding-left: 6px; padding-right: 6px; }
-  .ec-watch .ec-dt td.ec-mt { max-width: 190px; }
+  .ec-sim { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 10px 14px 14px; margin: 0 0 12px; }
+  .ec-sim h3 { font-size: 15px; margin: 0; }
+  .ec-sim .ec-hint { color: var(--text-dim); font-size: 12px; margin: 6px 0 10px; }
+  .ec-tiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .ec-tile { border: 1px solid var(--panel-border); border-radius: 10px; padding: 6px 12px; min-width: 110px; }
+  .ec-tile span { display: block; font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .04em; }
+  .ec-tile b { font-size: 19px; } .ec-tile small { font-size: 12px; color: var(--text-dim); font-weight: 500; }
+  .ec-loss { color: var(--red); font-weight: 700; }
+  .ec-win { color: var(--green); font-weight: 700; } .ec-lose { color: var(--red); font-weight: 700; }
+  .ec-curve-box { margin: 0 0 12px; }
+  .ec-sim-by { margin-bottom: 12px; max-width: 560px; }
+  .ec-mag { display: inline-block; min-width: 26px; text-align: center; font-weight: 800; border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+  .ec-mag-pp { background: color-mix(in srgb, var(--green) 30%, var(--panel)); } .ec-mag-p { background: color-mix(in srgb, var(--green) 14%, var(--panel)); }
+  .ec-mag-m { background: color-mix(in srgb, var(--red) 14%, var(--panel)); } .ec-mag-mm { background: color-mix(in srgb, var(--red) 30%, var(--panel)); }
+  .ec-watch .ec-dt, .ec-sim .ec-dt { font-size: 12.5px; }
+  .ec-watch .ec-dt th, .ec-watch .ec-dt td, .ec-sim .ec-dt th, .ec-sim .ec-dt td { padding-left: 6px; padding-right: 6px; }
+  .ec-watch .ec-dt td.ec-mt, .ec-sim .ec-dt td.ec-mt { max-width: 190px; }
   .ec-watch .ec-dt .ec-tag { font-size: 11px; padding: 1px 6px; }
   .ec-wsort { cursor: pointer; white-space: nowrap; user-select: none; }
   .ec-wsort:hover, .ec-wsort.on { color: var(--accent); }
@@ -24507,7 +24521,7 @@ installPolyV2Compat(window);
     h += '<div class="ec-bar"><div class="ec-grp"><b>Compétitions</b><button type="button" class="ec-chip' + (big ? " on" : "") + '" data-ec-lgp="big">⭐ 5 grands</button><button type="button" class="ec-chip' + (!big && lgs.every(function (k) { return u.lg.indexOf(k) !== -1; }) ? " on" : "") + '" data-ec-lgp="all">Toutes</button>' +
       lgs.map(function (k) { return '<button type="button" class="ec-chip' + (u.lg.indexOf(k) !== -1 ? " on" : "") + '" data-ec-lg="' + k + '">' + esc(EC_LG[k]) + '<small>' + cnt[k] + '</small></button>'; }).join("") + '</div></div>';
     h += '<div class="ec-bar">' +
-      '<div class="ec-grp"><b>Vue</b>' + ecChips("view", [["table", "📋 Tableau"], ["plot", "✦ Nuage de points"]], u.view) + '</div>' +
+      '<div class="ec-grp"><b>Vue</b>' + ecChips("view", [["table", "📋 Tableau"], ["plot", "✦ Nuage de points"], ["sim", "📈 Paris simulés", "1 000 $ simulés sur chaque ligne « à regarder » au relevé ≈ 1 h avant le match"]], u.view) + '</div>' +
       '<div class="ec-grp"><b>Matchs</b>' + ecChips("when", [["all", "Tous"], ["next", "À venir"], ["done", "Joués"]], u.when) + '</div>' +
       '<div class="ec-grp"><b>Classer par</b>' + ecChips("by", [["fav", "Cote du favori"], ["gap", "Écart entre les 2 équipes"]], u.by) + '</div>' +
       (u.view === "table" ? '<div class="ec-grp"><b>Tranches</b>' + ecChips("step", [[2, "2 ¢"], [3, "3 ¢"], [5, "5 ¢"], [10, "10 ¢"]], u.step) + '</div>' : "") +
@@ -24520,6 +24534,7 @@ installPolyV2Compat(window);
     var last = EC.data.last;
     h += '<p class="ec-stats"><b>' + rows.length + '</b> matchs · <b>' + near + '</b> figés ≈ 1 h avant · <b>' + played + '</b> joués (résultat connu)' + (last ? ' · robot passé ' + esc(new Date(last.at * 1000).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" })) : "") + '</p>';
     var bk = ecBuckets(rows), ref = ecThrBuild();
+    if (u.view === "sim") { root.innerHTML = h + ecSimHtml(); return; }
     h += ecWatchHtml(ref);
     h += u.view === "plot" ? ecPlotHtml(rows) : ecTableHtml(bk);
     h += ecDetailHtml(rows, bk);
@@ -24557,8 +24572,7 @@ installPolyV2Compat(window);
     list.sort(function (a, b) { var ka = wkey(a), kb = wkey(b); var c = typeof ka === "string" ? ka.localeCompare(kb) : ka - kb; return c * u.wdir || (b.f.rel - a.f.rel); });
     var wth = function (k, label, tip) { return '<th class="ec-wsort' + (u.wsort === k ? " on" : "") + '" data-ec-wsort="' + k + '"' + (tip ? ' title="' + tip + '"' : "") + '>' + label + (u.wsort === k ? (u.wdir > 0 ? " ▲" : " ▼") : "") + '</th>'; };
     var h = '<div class="ec-watch"><div class="ec-watch-head"><h3>🎯 À regarder <span class="ec-meta">' + list.length + ' ligne' + (list.length > 1 ? "s" : "") + ' de matchs à venir</span></h3>' +
-      '<div class="ec-grp"><b>Prix</b>' + ecChips("wmin", [[0, "Tous"], [85, "≥ 85 ¢"], [92, "≥ 92 ¢"]], u.wmin) + '<b style="margin-left:12px">Sous la médiane de sa case d\'au moins</b>' + ecChips("thr", [[0.5, "0,5 ¢"], [1, "1 ¢"], [1.5, "1,5 ¢"], [2, "2 ¢"]], u.thr) + '</div></div>' +
-      '<div class="ec-grp" style="margin-top:6px"><b>Ligne</b>' + ecChips("wline", [["all", "Toutes"]].concat(EC_COLS.map(function (c, i) { return [i, c.t]; })), u.wline) + '</div>' +
+      '</div>' + ecRuleChips() + '<p class="ec-meta" style="margin:4px 0 0">Ces lignes sont prises automatiquement (1 000 $ simulés) au relevé ≈ 1 h avant le match : voir <a href="#" data-ec-view="sim">📈 Paris simulés</a>.</p>' +
       '<p class="ec-hint">Une ligne apparaît ici si son prix (1 000 $, ' + (u.px === "eff" ? "frais inclus" : "prix moyen") + ') est sous le <b>seuil</b> de sa case (médiane − ' + String(u.thr).replace(".", ",") + ' ¢) <b>et</b> si sa valeur bat d\'au moins 0,5 ¢ la valeur habituelle de cette ligne — pour écarter celles qui sont moins chères seulement parce que le match est attendu ouvert. <b>⭐ Intéressante</b> = en plus, prix payé sous le prix juste. Règle provisoire, à valider sur les résultats.</p>';
     if (!list.length) return h + '<p class="ec-meta">Aucune ligne à venir ne passe les deux conditions avec ces filtres.</p></div>';
     h += '<div class="ec-scroll"><table class="ec-dt"><thead><tr>' + wth("t", "Match") + wth("ko", "Date") + wth("l", "Ligne") + wth("p", "Prix") + wth("thr", "Seuil") + wth("dm", "vs médiane", "écart au prix médian de la case") + wth("fair", "Prix juste") + wth("val", "Valeur", "prix juste − prix payé") + wth("rel", "vs habit.", "écart de la valeur à la valeur habituelle de cette ligne") + wth("at", "Relevé") + '</tr></thead><tbody>';
@@ -24573,6 +24587,91 @@ installPolyV2Compat(window);
         '<td><span class="ec-tag' + (m.c === 1 ? " near" : "") + '">' + (m.c === 1 ? "figé" : Math.max(1, Math.round((now - m.at) / 60)) + " min") + '</span></td></tr>';
     });
     return h + '</tbody></table></div></div>';
+  }
+  // 📈 Paris simulés (2027-01-02, on request): 1 000 $ on every line that
+  // passed the « À regarder » rule at the reference capture (≈ 1 h before
+  // kickoff), with the median / fair price / usual Valeur the robot froze at
+  // that moment (rec.pk — no hindsight). Paid price = fees included. Result
+  // and « ampleur » filled from the final score: ++ won with ≥ 2 goals to
+  // spare, + won by one goal, - lost by one goal, -- lost by ≥ 2.
+  function ecSimBets() {
+    var u = EC.ui, out = [];
+    ((EC.data && EC.data.m) || []).forEach(function (m) {
+      if (!m.pk || !m.pk.l || m.c !== 1) return;
+      if (u.lg.length && u.lg.indexOf(m.lg) === -1) return;
+      EC_COLS.forEach(function (c, ci) {
+        var k = c.k + "+" + c.x, q = m.pk.l[k];
+        if (!q || q.md == null || q.vm == null || q.fair == null) return;
+        if (u.wline !== "all" && String(ci) !== String(u.wline)) return;
+        var val = q.fair - q.e, rel = val - q.vm;
+        if (q.p > q.md - u.thr / 100 + 1e-9 || rel < 0.005 || q.p < u.wmin / 100 - 1e-9) return;
+        var res = ecResult(q.side, c.x, m.sc), mg = null, sc = /^(\d+)-(\d+)$/.exec(m.sc || "");
+        if (sc) { var v = (q.side === "H" ? 1 : -1) * (Number(sc[1]) - Number(sc[2])) + c.x; mg = v >= 1.5 ? "++" : v > 0 ? "+" : v > -1.5 ? "-" : "--"; }
+        var stake = (EC.data && EC.data.stake) || 1000;
+        out.push({ m: m, ci: ci, c: c, q: q, val: val, rel: rel, res: res, mg: mg, stake: stake, pnl: res == null ? null : res === 1 ? stake / q.e - stake : res === 0 ? -stake : 0 });
+      });
+    });
+    return out.sort(function (a, b) { return a.m.ko - b.m.ko || a.ci - b.ci; });
+  }
+  function ecRuleChips() {
+    var u = EC.ui;
+    return '<div class="ec-grp"><b>Prix</b>' + ecChips("wmin", [[0, "Tous"], [85, "≥ 85 ¢"], [92, "≥ 92 ¢"]], u.wmin) + '<b style="margin-left:12px">Sous la médiane de sa case d\'au moins</b>' + ecChips("thr", [[0.5, "0,5 ¢"], [1, "1 ¢"], [1.5, "1,5 ¢"], [2, "2 ¢"]], u.thr) + '</div>' +
+      '<div class="ec-grp" style="margin-top:6px"><b>Ligne</b>' + ecChips("wline", [["all", "Toutes"]].concat(EC_COLS.map(function (c, i) { return [i, c.t]; })), u.wline) + '</div>';
+  }
+  function ecShort(x) { return String(x || "").replace(/\b(FC|CF|AC|SCO|SC|AFC|ACF|SS|AS|OGC|ES|RC|US)\b\.? ?/g, "").replace(/ ?\b(1901|1909|Balompié)\b/g, "").trim(); }
+  function ecSimHtml() {
+    var bets = ecSimBets(), done = bets.filter(function (b) { return b.res != null; }), open = bets.length - done.length;
+    var stake = done.reduce(function (a, b) { return a + b.stake; }, 0), gain = done.reduce(function (a, b) { return a + b.pnl; }, 0), won = done.filter(function (b) { return b.res === 1; }).length;
+    var avgP = bets.length ? bets.reduce(function (a, b) { return a + b.q.e; }, 0) / bets.length : null;
+    var usd = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("fr-FR") + " $"; };
+    var tile = function (k, v, cls, tip) { return '<div class="ec-tile"' + (tip ? ' title="' + tip + '"' : "") + '><span>' + k + '</span><b class="' + (cls || "") + '">' + v + '</b></div>'; };
+    var h = '<div class="ec-sim"><div class="ec-watch-head"><h3>📈 Paris simulés <span class="ec-meta">1 000 $ sur chaque ligne « à regarder » au relevé ≈ 1 h avant le match</span></h3></div>' + ecRuleChips() +
+      '<p class="ec-hint">Chaque ligne qui passait la règle au relevé figé (prix sous le seuil de sa case <b>et</b> valeur ≥ 0,5 ¢ au-dessus de l\'habituelle, avec la médiane et le prix juste <b>tels qu\'ils étaient à ce moment-là</b>) est prise à 1 000 $ au prix moyen frais inclus. Résultat et <b>ampleur</b> se remplissent tout seuls au score final : ++ gagné avec 2 buts de marge ou plus, + gagné à un but près, - perdu à un but près, -- perdu de 2 buts ou plus. Changer les réglages recalcule le portefeuille sur les mêmes relevés. Simulation : aucun ordre n\'est passé.</p>' +
+      '<div class="ec-tiles">' + tile("Paris", bets.length + (open ? ' <small>(' + open + ' en cours)</small>' : "")) + tile("Gagnés", done.length ? won + " / " + done.length : "—") +
+      tile("PnL", done.length ? usd(gain) : "—", gain > 0 ? "ec-cheap" : gain < 0 ? "ec-loss" : "") + tile("ROI", stake ? (gain >= 0 ? "+" : "−") + Math.abs(gain / stake * 100).toFixed(1).replace(".", ",") + " %" : "—", gain > 0 ? "ec-cheap" : gain < 0 ? "ec-loss" : "", "gain total ÷ mise totale") +
+      tile("Prix moyen", avgP ? ecFmt(avgP) + " ¢" : "—", "", "frais inclus") + tile("Réussite attendue", bets.length ? ecFmt(bets.reduce(function (a, b) { return a + b.q.fair; }, 0) / bets.length) + " %" : "—", "", "moyenne des prix justes : ce que le modèle attendait") + '</div>';
+    if (!bets.length) return h + '<p class="ec-meta" style="margin:14px 0 4px">Aucun pari pour l\'instant : le robot fige les lignes au relevé ≈ 1 h avant chaque match (premiers relevés depuis le 02/01). Le portefeuille se remplit tout seul.</p></div>';
+    h += ecSimCurve(done);
+    // by line type
+    var by = {};
+    bets.forEach(function (b) { var t = by[b.ci] || (by[b.ci] = { n: 0, d: 0, w: 0, s: 0, g: 0 }); t.n++; if (b.res != null) { t.d++; t.s += b.stake; t.g += b.pnl; if (b.res === 1) t.w++; } });
+    h += '<div class="ec-scroll"><table class="ec-dt ec-sim-by"><thead><tr><th>Ligne</th><th>Paris</th><th>Gagnés</th><th>PnL</th><th>ROI</th></tr></thead><tbody>' + Object.keys(by).sort(function (a, b) { return a - b; }).map(function (ci) {
+      var t = by[ci]; return '<tr><td><b>' + EC_COLS[ci].t + '</b></td><td class="ec-num">' + t.n + '</td><td class="ec-num">' + (t.d ? t.w + " / " + t.d : "—") + '</td><td class="ec-num ' + (t.g > 0 ? "ec-cheap" : t.g < 0 ? "ec-loss" : "") + '">' + (t.d ? usd(t.g) : "—") + '</td><td class="ec-num">' + (t.s ? (t.g >= 0 ? "+" : "−") + Math.abs(t.g / t.s * 100).toFixed(1).replace(".", ",") + " %" : "—") + '</td></tr>';
+    }).join("") + '</tbody></table></div>';
+    // the bets, latest first
+    h += '<div class="ec-scroll"><table class="ec-dt"><thead><tr><th>Date</th><th>Match</th><th>Ligne</th><th title="prix moyen de 1 000 $, frais inclus">Payé</th><th>Seuil</th><th>vs méd.</th><th>Prix juste</th><th>Valeur</th><th>Score</th><th>Résultat</th><th>Ampleur</th><th>PnL</th></tr></thead><tbody>';
+    bets.slice().reverse().forEach(function (b) {
+      var m = b.m, d = new Date(m.ko * 1000), team = b.q.side === "H" ? m.h : m.a;
+      h += '<tr><td>' + esc(d.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })) + '</td>' +
+        '<td class="ec-mt"><b>' + esc(ecShort(m.h) + " – " + ecShort(m.a)) + '</b> <span class="ec-meta">' + esc(EC_LG[m.lg] || m.lg) + '</span></td>' +
+        '<td><b>' + esc(ecShort(team)) + ' +' + String(b.c.x).replace(".", ",") + '</b><br><span class="ec-meta">' + (b.c.k === "F" ? "favori" : "outsider") + ' · fav. à ' + ecFmt(m.pk.pf) + '</span></td>' +
+        '<td class="ec-num"><b>' + ecFmt(b.q.e) + '</b></td><td class="ec-num">≤ ' + ecFmt(b.q.md - EC.ui.thr / 100) + ' <span class="ec-meta">(' + b.q.n + ')</span></td><td class="ec-num ec-cheap">−' + ecFmt(b.q.md - b.q.p) + ' ¢</td>' +
+        '<td class="ec-num">' + ecFmt(b.q.fair) + '</td><td class="ec-num">' + (b.val >= 0 ? "+" : "−") + ecFmt(Math.abs(b.val)) + ' ¢</td>' +
+        '<td class="ec-num">' + (m.sc ? esc(m.sc) : '<span class="ec-meta">à venir</span>') + '</td>' +
+        '<td>' + (b.res === 1 ? '<span class="ec-win">✓</span>' : b.res === 0 ? '<span class="ec-lose">✗</span>' : b.res === 0.5 ? "remboursé" : '<span class="ec-meta">en cours</span>') + '</td>' +
+        '<td>' + (b.mg ? '<span class="ec-mag ec-mag-' + (b.mg === "++" ? "pp" : b.mg === "+" ? "p" : b.mg === "-" ? "m" : "mm") + '">' + b.mg + '</span>' : "") + '</td>' +
+        '<td class="ec-num ' + (b.pnl > 0 ? "ec-cheap" : b.pnl < 0 ? "ec-loss" : "") + '">' + (b.pnl == null ? "" : usd(b.pnl)) + '</td></tr>';
+    });
+    return h + '</tbody></table></div></div>';
+  }
+  // cumulative PnL of the settled bets, in kickoff order, one point per bet
+  function ecSimCurve(done) {
+    if (!done.length) return '<p class="ec-meta" style="margin:12px 0">La courbe de PnL apparaît dès le premier pari réglé.</p>';
+    var pts = [], cum = 0;
+    done.forEach(function (b) { cum += b.pnl; pts.push({ t: b.m.ko, v: cum, b: b }); });
+    var W = 1000, H = 240, L = 64, R = 14, T = 14, B = 28;
+    var t0 = pts[0].t, t1 = pts[pts.length - 1].t; if (t1 === t0) { t0 -= 43200; t1 += 43200; }
+    var vs = pts.map(function (p) { return p.v; }).concat([0]), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), pad = Math.max(50, (hi - lo) * 0.1); lo -= pad; hi += pad;
+    var X = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+    var g = '<svg class="ec-curve" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" width="100%" height="' + H + '">';
+    for (var i = 0; i <= 4; i++) { var v = lo + (hi - lo) * i / 4; g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--panel-border)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--text-dim)">' + Math.round(v).toLocaleString("fr-FR") + ' $</text>'; }
+    g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="var(--text-dim)" stroke-width="1.5"/>';
+    var path = "M" + X(t0) + "," + Y(0) + pts.map(function (p) { return " L" + X(p.t) + "," + Y(p.v); }).join("");
+    g += '<path d="' + path + " L" + X(pts[pts.length - 1].t) + "," + Y(0) + ' Z" fill="color-mix(in srgb, var(--green) 14%, transparent)"/><path d="' + path + '" fill="none" stroke="var(--green)" stroke-width="2"/>';
+    pts.forEach(function (p) { g += '<circle cx="' + X(p.t) + '" cy="' + Y(p.v) + '" r="4.5" fill="' + (p.b.res === 1 ? "var(--green)" : p.b.res === 0 ? "var(--red)" : "var(--text-dim)") + '" stroke="var(--panel)" stroke-width="2"><title>' + esc(p.b.m.t + " · " + p.b.c.t + " à " + ecFmt(p.b.q.e) + " · " + (p.b.m.sc || "") + " · cumul " + Math.round(p.v).toLocaleString("fr-FR") + " $") + '</title></circle>'; });
+    var d0 = new Date(t0 * 1000), d1 = new Date(t1 * 1000), f = function (d) { return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }); };
+    g += '<text x="' + L + '" y="' + (H - 8) + '" font-size="11" fill="var(--text-dim)">' + f(d0) + '</text><text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" font-size="11" fill="var(--text-dim)">' + f(d1) + '</text>';
+    return '<div class="ec-curve-box"><div class="ec-meta" style="margin-bottom:4px">Évolution du PnL (paris réglés, dans l\'ordre des matchs)</div>' + g + '</svg></div>';
   }
   function ecValMed(rows, ci) {
     var v = rows.map(function (r) { return r.lines[ci]; }).filter(function (ln) { return ecLineOk(ln) && ln.val != null; }).map(function (ln) { return ln.val; });
@@ -24729,6 +24828,7 @@ installPolyV2Compat(window);
     var t = e.target.closest("[data-ec-view],[data-ec-when],[data-ec-by],[data-ec-step],[data-ec-cap],[data-ec-px],[data-ec-liq],[data-ec-line],[data-ec-color],[data-ec-thr],[data-ec-wmin],[data-ec-wline],[data-ec-wsort],[data-ec-lg],[data-ec-go],[data-ec-lgp],[data-ec-b],[data-ec-s],[data-ec-sort]");
     if (!t) return;
     var u = EC.ui, d = t.dataset;
+    if (t.tagName === "A") e.preventDefault();
     if (d.ecView) { u.view = d.ecView; EC.sel = null; }
     else if (d.ecWhen) u.when = d.ecWhen;
     else if (d.ecBy) { u.by = d.ecBy; EC.sel = null; }
