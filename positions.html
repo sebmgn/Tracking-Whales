@@ -3361,6 +3361,56 @@
   .tr-svg.tr-focus polyline.tr-hot { opacity: 1; stroke-width: 3.4px; }
   .fo-filters .gt-filters { margin-bottom: 8px; gap: 6px 8px; }
   .fo-lbl { font-size: 12px; font-weight: 700; color: var(--text-dim); min-width: 92px; }
+  /* 📐 Écarts foot (2027-01-02) */
+  .ec-intro { color: var(--text-dim); font-size: 13px; margin: -4px 0 12px; max-width: 1000px; }
+  .ec-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .ec-grp { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .ec-grp > b { color: var(--text-dim); font-weight: 500; font-size: 12.5px; margin-right: 2px; }
+  .ec-chip { font: inherit; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); cursor: pointer; }
+  .ec-chip:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--panel-border)); }
+  .ec-chip.on { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+  .ec-chip small { opacity: .7; margin-left: 3px; }
+  .ec-stats { color: var(--text-dim); font-size: 12.5px; margin: 0 0 8px; }
+  .ec-stats b { color: var(--text); }
+  .ec-tbl { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; overflow: hidden; }
+  .ec-tbl th, .ec-tbl td { border-bottom: 1px solid var(--panel-border); padding: 6px 8px; text-align: center; }
+  .ec-tbl thead th { color: var(--text-dim); font-weight: 600; font-size: 12px; }
+  .ec-tbl thead th span { display: block; font-weight: 400; font-size: 10.5px; opacity: .8; }
+  .ec-tbl tbody th { text-align: left; white-space: nowrap; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .ec-tbl tbody th small { display: block; color: var(--text-dim); font-weight: 400; font-size: 11.5px; }
+  .ec-tbl tbody th:hover { color: var(--accent); }
+  .ec-tbl td.ec-c { cursor: pointer; min-width: 128px; }
+  .ec-tbl td.ec-c:hover { background: var(--row-hover); }
+  .ec-tbl .ec-sel { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .ec-rng { font-weight: 600; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .ec-meta { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .ec-n { display: inline-block; min-width: 18px; padding: 0 4px; margin-left: 4px; border-radius: 6px; font-size: 10.5px; font-weight: 700; color: var(--panel); }
+  .ec-n.g { background: var(--green); } .ec-n.y { background: var(--gold); } .ec-n.r { background: var(--text-dim); }
+  .ec-wr { font-size: 11px; font-weight: 600; }
+  .ec-strip { display: block; margin: 2px auto 0; }
+  .ec-legend { color: var(--text-dim); font-size: 12px; margin: 8px 2px 0; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .ec-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .ec-detail { margin-top: 14px; background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 12px 14px; }
+  .ec-detail h3 { font-size: 15px; margin: 0 0 4px; }
+  .ec-detail .ec-hint { color: var(--text-dim); font-size: 12.5px; margin: 0 0 8px; }
+  .ec-dt { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .ec-dt th, .ec-dt td { padding: 5px 8px; border-bottom: 1px solid var(--panel-border); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ec-dt th { color: var(--text-dim); font-weight: 600; font-size: 11.5px; cursor: pointer; }
+  .ec-dt th:hover { color: var(--accent); }
+  .ec-dt td.ec-num { text-align: right; }
+  .ec-dt td.ec-mt { white-space: normal; min-width: 200px; }
+  .ec-dt tr:hover td { background: var(--row-hover); }
+  .ec-dt a { color: var(--accent); text-decoration: none; } .ec-dt a:hover { text-decoration: underline; }
+  .ec-scroll { overflow-x: auto; }
+  .ec-dt tr.ec-hl td { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+  .ec-won { color: var(--green); font-weight: 700; } .ec-lost { color: var(--red); font-weight: 700; } .ec-void { color: var(--text-dim); }
+  .ec-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--row-hover); color: var(--text-dim); }
+  .ec-tag.near { color: var(--green); }
+  .ec-cheap { color: var(--green); font-weight: 700; } .ec-dear { color: var(--text-dim); }
+  .ec-plot { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 10px 12px; }
+  .ec-plot svg text { fill: var(--text-dim); font-size: 11px; font-family: inherit; }
+  .ec-plot circle { cursor: pointer; }
+  .ec-plot circle:hover { stroke-width: 3; }
   .fo-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 14px; }
   .fo-tile { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
   .fo-tile small { font-size: 11.5px; color: var(--text-dim); }
@@ -3648,6 +3698,12 @@
     <button class="tab-btn tab-btn-quiet" data-tab="goaltrack" type="button"><span class="tab-btn-icon">⏱️</span>Ne marque plus</button>
     <button class="tab-btn tab-btn-quiet" data-tab="gt-pick" type="button"><span class="tab-btn-icon">💾</span>Choix ne marque plus</button>
     <button class="tab-btn tab-btn-quiet" data-tab="census" type="button"><span class="tab-btn-icon">🧮</span>Recensement</button>
+    <button class="tab-btn tab-btn-quiet" data-tab="ecarts" type="button"><span class="tab-btn-icon">📐</span>Écarts foot</button>
+  </div>
+
+  <div class="tab-panel" id="tab-ecarts">
+    <h2 class="section-title">📐 Écarts foot — lignes de handicap à 1 000 $</h2>
+    <div id="ecRoot"><div class="loading-state">Chargement…</div></div>
   </div>
 
   <div class="tab-panel" id="tab-census">
@@ -16518,6 +16574,7 @@ installPolyV2Compat(window);
       if (btn.getAttribute("data-tab") === "alertes") alertsOpen();
       if (btn.getAttribute("data-tab") === "goaltrack") gtOpen();
       if (btn.getAttribute("data-tab") === "census") csOpen();
+      if (btn.getAttribute("data-tab") === "ecarts") ecOpen();
       if (btn.getAttribute("data-tab") === "q90") q9Open();
       if (btn.getAttribute("data-tab") === "gt-pick") { renderStoreView(GT_PICK_STORE); gtFetch(); }
       if (btn.getAttribute("data-tab") === "manuel") { renderStoreView(MBET_STORE); mbOpen(); }
@@ -24277,6 +24334,256 @@ installPolyV2Compat(window);
     if (e.target && e.target.classList && e.target.classList.contains("tr-svg")) { var w = e.target.parentNode, tp = w.querySelector(".tr-tip"), c = e.target.querySelector(".tr-cross"); if (tp) tp.hidden = true; if (c) c.style.display = "none"; }
   }, true);
 
+  // ---------- 📐 Écarts foot (on request, 2027-01-02) ----------
+  // Handicap lines « +X » of football matches at the AVERAGE price of a
+  // 1 000 $ buy up the book (the user's rule: « sinon la cote est basse mais
+  // c'est juste pour 10 $ »), grouped by how favourite the favourite is.
+  // The notify Lambda (runEcarts, GET /ecarts) re-reads every match of the
+  // next 7 days every 2 h, then takes a last reference capture 90-30 min
+  // before kickoff, then the score. View A (default): table, each cell =
+  // min – max, number of matches and a strip with one dot per match; view C:
+  // one line at a time, x = favourite's price, y = line price. Read-only.
+  var EC_LG = { epl: "Premier League", lal: "Liga", bun: "Bundesliga", sea: "Serie A", fl1: "Ligue 1", ucl: "Ligue des champions", uel: "Ligue Europa", es2: "Liga 2", fr2: "Ligue 2", bl2: "2. Bundesliga", por: "Liga Portugal", elc: "Championship", ere: "Eredivisie", tur: "Süper Lig", bel1: "Pro League (BE)", efa: "FA Cup", efl: "EFL Cup", dfb: "Coupe d'Allemagne", itc: "Coupe d'Italie", cde: "Coupe de France" };
+  var EC_BIG5 = ["epl", "lal", "bun", "sea", "fl1"];
+  var EC_COLS = [
+    { k: "F", x: 1.5, t: "Favori +1,5", s: "ne perd pas de 2+" },
+    { k: "F", x: 2.5, t: "Favori +2,5", s: "ne perd pas de 3+" },
+    { k: "F", x: 3.5, t: "Favori +3,5", s: "ne perd pas de 4+" },
+    { k: "O", x: 1.5, t: "Outsider +1,5", s: "ne perd pas de 2+" },
+    { k: "O", x: 2.5, t: "Outsider +2,5", s: "ne perd pas de 3+" },
+    { k: "O", x: 3.5, t: "Outsider +3,5", s: "ne perd pas de 4+" },
+    { k: "O", x: 4.5, t: "Outsider +4,5", s: "ne perd pas de 5+" }
+  ];
+  var EC = { data: null, loadedAt: 0, loading: false, err: null, sel: null, timer: null,
+    ui: { lg: EC_BIG5.slice(), view: "table", by: "fav", step: 3, cap: "all", when: "all", px: "avg", liq: "1", line: 1, sort: "p", dir: 1 } };
+  try { var ecSaved = JSON.parse(localStorage.getItem("ecartsUi") || "null"); if (ecSaved) for (var ecK in ecSaved) if (ecK in EC.ui) EC.ui[ecK] = ecSaved[ecK]; } catch (e) { /* defaults */ }
+  function ecSave() { try { localStorage.setItem("ecartsUi", JSON.stringify(EC.ui)); } catch (e) { /* convenience only */ } }
+  function ecFmt(p) { return (p * 100).toFixed(1).replace(".", ","); }
+  function ecQ(v, p) { var s = v.slice().sort(function (a, b) { return a - b; }), i = (s.length - 1) * p, lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo); }
+  function ecOpen() {
+    ecRender();
+    ecFetch(10 * 60000);
+    // the Lambda refreshes every 2 h: read again every 15 min while the tab is open
+    if (!EC.timer) EC.timer = setInterval(function () { var p = document.getElementById("tab-ecarts"); if (p && p.classList.contains("active")) ecFetch(14 * 60000); }, 60000);
+  }
+  function ecFetch(maxAge) {
+    if (EC.loading || (EC.loadedAt && Date.now() - EC.loadedAt < maxAge)) return;
+    EC.loading = true;
+    fetch(AWS_NOTIFY_URL + "/ecarts", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
+      EC.data = d; EC.loadedAt = Date.now(); EC.err = null;
+    }).catch(function (e) { EC.err = e.message; }).then(function () { EC.loading = false; ecRender(); });
+  }
+  // What a « +X » line did with the final score « h-a »: 1 won, 0 lost, 0.5 void.
+  function ecResult(side, x, sc) {
+    var m = /^(\d+)-(\d+)$/.exec(sc || "");
+    if (!m) return null;
+    var v = (side === "H" ? 1 : -1) * (Number(m[1]) - Number(m[2])) + x;
+    return v > 0 ? 1 : v < 0 ? 0 : 0.5;
+  }
+  // One match → favourite side, the value it is grouped by, each column's line.
+  // A line counts when the 1 000 $ were filled and the book is real (best bid
+  // ≤ 4 ¢ under the average price paid).
+  function ecPrep(m) {
+    if (!m.ml || m.ml.h == null || m.ml.a == null) return null;
+    var fav = m.ml.h >= m.ml.a ? "H" : "A", dog = fav === "H" ? "A" : "H";
+    var pf = fav === "H" ? m.ml.h : m.ml.a, pd = fav === "H" ? m.ml.a : m.ml.h;
+    var stake = (EC.data && EC.data.stake) || 1000;
+    var lines = EC_COLS.map(function (c) {
+      var side = c.k === "F" ? fav : dog, v = m.l && m.l[side + "+" + c.x];
+      if (!v) return null;
+      var full = v[2] >= stake - 1, sane = v[3] != null && v[0] - v[3] <= 0.04;
+      return { side: side, avg: v[0], eff: v[1], usd: v[2], full: full, sane: sane, ok: full && sane, res: ecResult(side, c.x, m.sc) };
+    });
+    return { m: m, fav: fav, pf: pf, pd: pd, gap: pf - pd, lines: lines };
+  }
+  function ecLineOk(ln) { return !!ln && (EC.ui.liq === "0" || ln.ok); }
+  function ecPrice(ln) { return EC.ui.px === "eff" ? ln.eff : ln.avg; }
+  function ecRows() {
+    var u = EC.ui, now = Date.now() / 1000;
+    return ((EC.data && EC.data.m) || []).map(ecPrep).filter(function (r) {
+      if (!r || u.lg.indexOf(r.m.lg) === -1) return false;
+      if (u.cap === "near" && r.m.c !== 1) return false;
+      if (u.when === "next" && (r.m.sc || r.m.ko < now)) return false;
+      if (u.when === "done" && !r.m.sc) return false;
+      return true;
+    });
+  }
+  function ecBucket(r) { var v = (EC.ui.by === "fav" ? r.pf : r.gap) * 100; return Math.floor(v / EC.ui.step) * EC.ui.step; }
+  function ecBuckets(rows) {
+    var B = {}, keys = [];
+    rows.forEach(function (r) { var b = ecBucket(r); if (!B[b]) { B[b] = []; keys.push(b); } B[b].push(r); });
+    keys.sort(function (a, b) { return a - b; });
+    return { B: B, keys: keys };
+  }
+  function ecChips(group, items, cur) {
+    return items.map(function (it) { return '<button type="button" class="ec-chip' + (String(it[0]) === String(cur) ? " on" : "") + '" data-ec-' + group + '="' + esc(String(it[0])) + '"' + (it[2] ? ' title="' + esc(it[2]) + '"' : "") + '>' + it[1] + '</button>'; }).join("");
+  }
+  function ecRender() {
+    var root = document.getElementById("ecRoot");
+    if (!root) return;
+    if (!EC.data) { root.innerHTML = EC.err ? '<div class="loading-state">Données indisponibles (' + esc(EC.err) + ').</div>' : '<div class="loading-state">Chargement…</div>'; return; }
+    ecSave();
+    var u = EC.ui, all = EC.data.m || [], cnt = {};
+    all.forEach(function (m) { cnt[m.lg] = (cnt[m.lg] || 0) + 1; });
+    var lgs = Object.keys(EC_LG).filter(function (k) { return cnt[k]; });
+    var big = u.lg.length === EC_BIG5.length && EC_BIG5.every(function (k) { return u.lg.indexOf(k) !== -1; });
+    var h = '<p class="ec-intro"><b>Favori +2,5</b> = le favori ne perd pas par 3 buts d\'écart ou plus ; <b>outsider +3,5</b> = l\'outsider ne perd pas par 4 buts ou plus. Prix = <b>prix moyen d\'un achat de 1 000 $</b> dans le carnet Polymarket, relu toutes les 2 h jusqu\'au match, puis figé 30 à 90 min avant le coup d\'envoi. Clique sur une case (ou une tranche) pour voir ses matchs. Lecture seule : aucun ordre n\'est passé.</p>';
+    h += '<div class="ec-bar"><div class="ec-grp"><b>Compétitions</b><button type="button" class="ec-chip' + (big ? " on" : "") + '" data-ec-lgp="big">⭐ 5 grands</button><button type="button" class="ec-chip' + (!big && lgs.every(function (k) { return u.lg.indexOf(k) !== -1; }) ? " on" : "") + '" data-ec-lgp="all">Toutes</button>' +
+      lgs.map(function (k) { return '<button type="button" class="ec-chip' + (u.lg.indexOf(k) !== -1 ? " on" : "") + '" data-ec-lg="' + k + '">' + esc(EC_LG[k]) + '<small>' + cnt[k] + '</small></button>'; }).join("") + '</div></div>';
+    h += '<div class="ec-bar">' +
+      '<div class="ec-grp"><b>Vue</b>' + ecChips("view", [["table", "📋 Tableau"], ["plot", "✦ Nuage de points"]], u.view) + '</div>' +
+      '<div class="ec-grp"><b>Matchs</b>' + ecChips("when", [["all", "Tous"], ["next", "À venir"], ["done", "Joués"]], u.when) + '</div>' +
+      '<div class="ec-grp"><b>Classer par</b>' + ecChips("by", [["fav", "Cote du favori"], ["gap", "Écart entre les 2 équipes"]], u.by) + '</div>' +
+      (u.view === "table" ? '<div class="ec-grp"><b>Tranches</b>' + ecChips("step", [[2, "2 ¢"], [3, "3 ¢"], [5, "5 ¢"], [10, "10 ¢"]], u.step) + '</div>' : "") +
+      '<div class="ec-grp"><b>Prix</b>' + ecChips("cap", [["all", "Dernier relevé", "Le prix le plus récent : relu toutes les 2 h jusqu'au match, figé 30-90 min avant le coup d'envoi"], ["near", "Figé ≈ 1 h avant", "Seulement les matchs dont le relevé de référence (30-90 min avant le coup d'envoi) est fait"]], u.cap) +
+      ecChips("px", [["avg", "Moyen 1 000 $"], ["eff", "Frais inclus", "Prix moyen + frais Polymarket des paris sportifs"]], u.px) + '</div>' +
+      '<div class="ec-grp"><b>Liquidité</b>' + ecChips("liq", [["1", "1 000 $ remplis", "Ligne gardée si les 1 000 $ passent en entier et qu'un acheteur est à 4 ¢ maximum sous le prix payé"], ["0", "Tout"]], u.liq) + '</div></div>';
+    var rows = ecRows(), near = rows.filter(function (r) { return r.m.c === 1; }).length, played = rows.filter(function (r) { return r.m.sc; }).length;
+    var last = EC.data.last;
+    h += '<p class="ec-stats"><b>' + rows.length + '</b> matchs · <b>' + near + '</b> figés ≈ 1 h avant · <b>' + played + '</b> joués (résultat connu)' + (last ? ' · robot passé ' + esc(new Date(last.at * 1000).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" })) : "") + '</p>';
+    var bk = ecBuckets(rows);
+    h += u.view === "plot" ? ecPlotHtml(rows) : ecTableHtml(bk);
+    h += ecDetailHtml(rows, bk);
+    root.innerHTML = h;
+  }
+  // View A: same axis WIDTH for a whole column (spreads compare row to row), centred on each row's median
+  function ecTableHtml(bk) {
+    var u = EC.ui;
+    if (!bk.keys.length) return '<div class="loading-state">Aucun match avec ces filtres.</div>';
+    var hw = EC_COLS.map(function (c, ci) {
+      var m = 0.005;
+      bk.keys.forEach(function (b) { var v = bk.B[b].map(function (r) { return r.lines[ci]; }).filter(ecLineOk).map(ecPrice); if (v.length) { var md = ecQ(v, 0.5); v.forEach(function (x) { m = Math.max(m, Math.abs(x - md)); }); } });
+      return Math.ceil(m * 200) / 200;
+    });
+    var h = '<table class="ec-tbl"><thead><tr><th style="text-align:left">' + (u.by === "fav" ? "Cote du favori" : "Écart favori – outsider") + '<span>matchs dans la tranche</span></th>' +
+      EC_COLS.map(function (c, ci) { return '<th>' + c.t + '<span>' + c.s + ' · axe ± ' + ecFmt(hw[ci]) + ' ¢</span></th>'; }).join("") + '</tr></thead><tbody>';
+    bk.keys.forEach(function (b) {
+      var rs = bk.B[b], selRow = EC.sel && EC.sel.b === b && EC.sel.c == null;
+      h += '<tr><th data-ec-b="' + b + '"' + (selRow ? ' class="ec-sel"' : "") + '>' + b + '–' + (b + u.step) + ' ¢<small>' + rs.length + ' match' + (rs.length > 1 ? "s" : "") + '</small></th>';
+      EC_COLS.forEach(function (c, ci) {
+        var v = rs.map(function (r) { return r.lines[ci]; }).filter(ecLineOk), sel = EC.sel && EC.sel.b === b && EC.sel.c === ci ? " ec-sel" : "";
+        if (!v.length) { h += '<td class="ec-c' + sel + '" data-ec-b="' + b + '" data-ec-c="' + ci + '"><span class="ec-meta">—</span></td>'; return; }
+        var ps = v.map(ecPrice), mn = Math.min.apply(null, ps), mx = Math.max.apply(null, ps), md = ecQ(ps, 0.5), n = v.length;
+        var done = v.filter(function (ln) { return ln.res != null; }), won = done.reduce(function (s, ln) { return s + ln.res; }, 0);
+        h += '<td class="ec-c' + sel + '" data-ec-b="' + b + '" data-ec-c="' + ci + '"><div class="ec-rng">' + (n > 1 ? ecFmt(mn) + " – " + ecFmt(mx) : ecFmt(mn)) + '<span class="ec-n ' + (n >= 20 ? "g" : n >= 5 ? "y" : "r") + '">' + n + '</span></div>' +
+          ecStrip(ps, md - hw[ci], md + hw[ci]) + '<div class="ec-meta">méd ' + ecFmt(md) + '</div>' +
+          (done.length ? '<div class="ec-wr ' + (won / done.length >= md ? "ec-won" : "ec-lost") + '">' + Math.round(won / done.length * 100) + ' % gagnés sur ' + done.length + '</div>' : "") + '</td>';
+      });
+      h += '</tr>';
+    });
+    return h + '</tbody></table><div class="ec-legend"><span><span class="ec-dot" style="background:var(--accent)"></span>un match</span><span>trait = médiane</span><span><span class="ec-dot" style="background:color-mix(in srgb, var(--accent) 30%, transparent);border-radius:2px"></span>moitié centrale des matchs (dès 4)</span>' +
+      '<span>nombre de matchs : <span class="ec-n g">20+</span> fiable <span class="ec-n y">5-19</span> indicatif <span class="ec-n r">&lt;5</span> anecdotique</span><span>Même largeur d\'axe dans une colonne : l\'étalement se compare d\'une tranche à l\'autre.</span></div>';
+  }
+  function ecStrip(ps, lo, hi) {
+    var W = 140, H = 28, X = function (v) { return 6 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (W - 12); };
+    var g = '<svg class="ec-strip" width="' + W + '" height="' + H + '"><line x1="6" x2="' + (W - 6) + '" y1="16" y2="16" stroke="var(--panel-border)"/>';
+    if (ps.length >= 4) { var q1 = ecQ(ps, 0.25), q3 = ecQ(ps, 0.75); g += '<rect x="' + X(q1) + '" y="9" width="' + Math.max(2, X(q3) - X(q1)) + '" height="14" rx="3" fill="var(--accent)" opacity=".22"/>'; }
+    ps.forEach(function (x, i) { g += '<circle cx="' + X(x) + '" cy="' + (16 + ((i % 3) - 1) * 3) + '" r="3.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.5"/>'; });
+    var md = ecQ(ps, 0.5);
+    return g + '<line x1="' + X(md) + '" x2="' + X(md) + '" y1="5" y2="27" stroke="var(--text)" stroke-width="2"/></svg>';
+  }
+  // View C: one line, x = favourite's price, y = line price, colour = goals expected (over 2,5)
+  function ecPlotHtml(rows) {
+    var u = EC.ui, ci = u.line, pts = rows.filter(function (r) { return ecLineOk(r.lines[ci]); });
+    var h = '<div class="ec-plot"><div class="ec-grp" style="margin-bottom:8px"><b>Ligne</b>' + ecChips("line", EC_COLS.map(function (c, i) { return [i, c.t]; }), ci) + '</div>';
+    if (pts.length < 2) return h + '<div class="loading-state">Pas assez de matchs pour cette ligne.</div></div>';
+    var xv = function (r) { return u.by === "fav" ? r.pf : r.gap; };
+    var xs0 = pts.map(xv), ys0 = pts.map(function (r) { return ecPrice(r.lines[ci]); });
+    var xlo = Math.floor(Math.min.apply(null, xs0) * 20) / 20, xhi = Math.ceil(Math.max.apply(null, xs0) * 20) / 20;
+    var ylo = Math.floor(Math.min.apply(null, ys0) * 100) / 100, yhi = Math.min(1, Math.ceil(Math.max.apply(null, ys0) * 100) / 100 + 0.002);
+    if (yhi - ylo < 0.02) ylo = yhi - 0.02;
+    var w = 1180, hh = 420, L = 54, R = 16, T = 12, B = 40;
+    var X = function (v) { return L + (v - xlo) / (xhi - xlo || 1) * (w - L - R); }, Y = function (v) { return T + (yhi - v) / (yhi - ylo) * (hh - T - B); };
+    var g = '<svg viewBox="0 0 ' + w + ' ' + hh + '" width="100%" style="max-width:' + w + 'px">';
+    var ystep = yhi - ylo > 0.1 ? 0.05 : yhi - ylo > 0.04 ? 0.01 : 0.005;
+    for (var y = Math.ceil(ylo / ystep) * ystep; y <= yhi + 1e-9; y += ystep) g += '<line x1="' + L + '" x2="' + (w - R) + '" y1="' + Y(y) + '" y2="' + Y(y) + '" stroke="var(--panel-border)"/><text x="' + (L - 8) + '" y="' + (Y(y) + 4) + '" text-anchor="end">' + ecFmt(y) + '</text>';
+    for (var x = Math.ceil(xlo * 20) / 20; x <= xhi + 1e-9; x += 0.05) g += '<text x="' + X(x) + '" y="' + (hh - B + 16) + '" text-anchor="middle">' + Math.round(x * 100) + ' ¢</text>';
+    g += '<text x="' + (w / 2) + '" y="' + (hh - 6) + '" text-anchor="middle">' + (u.by === "fav" ? "Cote du favori (moneyline)" : "Écart favori – outsider") + '</text>';
+    // median per 3 ¢ bracket, dashed
+    var B3 = {}, k3 = [];
+    pts.forEach(function (r) { var b = Math.floor(xv(r) * 100 / 3) * 3; if (!B3[b]) { B3[b] = []; k3.push(b); } B3[b].push(ecPrice(r.lines[ci])); });
+    k3.sort(function (a, b) { return a - b; });
+    var path = "";
+    k3.forEach(function (b) { if (B3[b].length >= 3) path += (path ? " L" : "M") + X((b + 1.5) / 100) + " " + Y(ecQ(B3[b], 0.5)); });
+    if (path) g += '<path d="' + path + '" fill="none" stroke="var(--text)" stroke-width="2" stroke-dasharray="5 4" opacity=".75"/>';
+    pts.forEach(function (r) {
+      var ln = r.lines[ci], open = r.m.o25 != null && r.m.o25 >= 0.55, res = ln.res;
+      var sel = EC.sel && EC.sel.s === r.m.s;
+      g += '<circle data-ec-s="' + esc(r.m.s) + '" cx="' + X(xv(r)) + '" cy="' + Y(ecPrice(ln)) + '" r="' + (sel ? 8 : 6) + '" fill="' + (open ? "var(--tier-b)" : "var(--accent)") + '" stroke="' + (res === 0 ? "var(--red)" : res === 1 ? "var(--green)" : "var(--panel)") + '" stroke-width="2"><title>' + esc(r.m.t) + " — " + ecFmt(ecPrice(ln)) + (r.m.o25 != null ? " · +2,5 buts " + Math.round(r.m.o25 * 100) + " %" : "") + (res == null ? "" : res === 1 ? " · ✓ gagné" : res === 0 ? " · ✗ perdu" : " · remboursé") + '</title></circle>';
+    });
+    g += '</svg>';
+    return h + g + '<div class="ec-legend"><span><span class="ec-dot" style="background:var(--accent)"></span>match attendu fermé (+2,5 buts &lt; 55 %)</span><span><span class="ec-dot" style="background:var(--tier-b)"></span>match attendu ouvert (+2,5 buts ≥ 55 %)</span><span>- - - médiane par tranche de 3 ¢ : les points dessous sont moins chers que la normale</span><span>contour vert ✓ / rouge ✗ une fois joué</span><span>clic = le match</span></div></div>';
+  }
+  function ecDetailHtml(rows, bk) {
+    var u = EC.ui, sel = EC.sel;
+    if (!sel) return '<div class="ec-detail"><h3>Détail</h3><p class="ec-hint">' + (u.view === "plot" ? "Clique sur un point pour voir son match et ses voisins de tranche." : "Clique sur une case du tableau pour voir à quels matchs elle correspond.") + '</p></div>';
+    var list, col, title, ci;
+    if (sel.s) {
+      ci = u.line; col = EC_COLS[ci];
+      var r0 = rows.filter(function (r) { return r.m.s === sel.s; })[0];
+      if (!r0) return "";
+      var b0 = Math.floor(r0.pf * 100 / 3) * 3;
+      list = rows.filter(function (r) { return Math.floor(r.pf * 100 / 3) * 3 === b0 && r.lines[ci]; });
+      title = col.t + " · " + r0.m.t + " et les matchs où le favori est aussi à " + b0 + "–" + (b0 + 3) + " ¢";
+    } else {
+      if (!bk.B[sel.b]) return "";
+      ci = sel.c; col = ci != null ? EC_COLS[ci] : null;
+      list = bk.B[sel.b].filter(function (r) { return !col || r.lines[ci]; });
+      title = (col ? col.t + " · " : "") + (u.by === "fav" ? "Favori à " : "Écart de ") + sel.b + "–" + (sel.b + u.step) + " ¢";
+    }
+    var okp = col ? list.map(function (r) { return r.lines[ci]; }).filter(ecLineOk).map(ecPrice) : [];
+    var md = okp.length ? ecQ(okp, 0.5) : null;
+    var key = function (r) { var ln = col ? r.lines[ci] : null; return { p: ln ? ecPrice(ln) : r.pf, ko: r.m.ko, fav: r.pf, o25: r.m.o25 || 0, lg: r.m.lg, t: r.m.t }[u.sort]; };
+    list = list.slice().sort(function (a, b) { var A = key(a), Bv = key(b); return (A > Bv ? 1 : A < Bv ? -1 : 0) * u.dir; });
+    var th = function (k, t) { return '<th data-ec-sort="' + k + '">' + t + (u.sort === k ? (u.dir > 0 ? " ▲" : " ▼") : "") + '</th>'; };
+    var now = Date.now() / 1000;
+    var h = '<div class="ec-detail"><h3>' + esc(title) + ' — ' + list.length + ' match' + (list.length > 1 ? "s" : "") + '</h3><p class="ec-hint">' +
+      (col ? "« vs médiane » : combien cette ligne coûte de plus ou de moins que la médiane des matchs de la même tranche (négatif = moins cher). Regarde aussi « +2,5 buts » : un match attendu ouvert a logiquement des lignes +X moins chères. Lignes grisées = exclues (1 000 $ pas remplis ou carnet creux)." : "Tous les matchs de la tranche, avec leurs prix +X.") + '</p>';
+    h += '<div class="ec-scroll"><table class="ec-dt"><thead><tr>' + th("ko", "Date") + th("lg", "Compétition") + th("t", "Match") + '<th>Favori</th>' + th("fav", "Moneyline F / N / O") + th("o25", "+2,5 buts");
+    if (col) h += th("p", col.t) + '<th>vs médiane</th><th>Rempli</th>';
+    else h += EC_COLS.map(function (c) { return '<th>' + c.t.replace("Outsider", "Out.").replace("Favori", "Fav.") + '</th>'; }).join("");
+    h += '<th>Relevé</th><th>Score</th>' + (col ? "<th>Ligne</th>" : "") + '</tr></thead><tbody>';
+    list.forEach(function (r) {
+      var m = r.m, ln = col ? r.lines[ci] : null, d = new Date(m.ko * 1000);
+      var cap = m.c === 1 ? '<span class="ec-tag near">figé ≈ 1 h avant</span>' : '<span class="ec-tag">' + (m.ko > now ? "il y a " + Math.max(1, Math.round((now - m.at) / 60)) + " min" : Math.round((m.ko - m.at) / 3600) + " h avant") + '</span>';
+      var cls = (ln && !ecLineOk(ln) ? ' style="opacity:.45"' : "") + (sel.s === m.s ? ' class="ec-hl"' : "");
+      h += '<tr' + cls + '><td>' + esc(d.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })) + '</td><td>' + esc(EC_LG[m.lg] || m.lg) + '</td>' +
+        '<td class="ec-mt"><a href="https://polymarket.com/event/' + esc(m.s) + '" target="_blank" rel="noopener">' + esc(m.t) + '</a></td><td>' + esc(r.fav === "H" ? m.h : m.a) + '</td>' +
+        '<td class="ec-num">' + ecFmt(r.pf) + ' / ' + (m.ml.d != null ? ecFmt(m.ml.d) : "—") + ' / ' + ecFmt(r.pd) + '</td><td class="ec-num">' + (m.o25 != null ? Math.round(m.o25 * 100) + " %" : "—") + '</td>';
+      if (col) {
+        var dv = md != null ? ecPrice(ln) - md : null;
+        h += '<td class="ec-num"><b>' + ecFmt(ecPrice(ln)) + '</b></td><td class="ec-num ' + (dv != null && dv <= -0.01 ? "ec-cheap" : "ec-dear") + '">' + (dv == null ? "" : (dv > 0 ? "+" : dv < 0 ? "−" : "") + ecFmt(Math.abs(dv)) + " ¢") + '</td>' +
+          '<td class="ec-num">' + ln.usd.toLocaleString("fr-FR") + ' $' + (!ln.sane ? ' <span class="ec-tag" title="Aucun acheteur à moins de 4 ¢ du prix payé">carnet creux</span>' : "") + '</td>';
+      } else h += r.lines.map(function (l2) { return '<td class="ec-num"' + (l2 && !ecLineOk(l2) ? ' style="opacity:.45"' : "") + '>' + (l2 ? ecFmt(ecPrice(l2)) : "—") + '</td>'; }).join("");
+      var res = ln ? ln.res : null;
+      h += '<td>' + cap + '</td><td>' + (m.sc ? esc(m.sc) : '<span class="ec-meta">à venir</span>') + '</td>' +
+        (col ? '<td>' + (res == null ? "" : res === 1 ? '<span class="ec-won">✓ gagné</span>' : res === 0 ? '<span class="ec-lost">✗ perdu</span>' : '<span class="ec-void">remboursé</span>') + '</td>' : "") + '</tr>';
+    });
+    return h + '</tbody></table></div></div>';
+  }
+  document.addEventListener("click", function (e) {
+    var root = document.getElementById("ecRoot");
+    if (!root || !root.contains(e.target)) return;
+    var t = e.target.closest("[data-ec-view],[data-ec-when],[data-ec-by],[data-ec-step],[data-ec-cap],[data-ec-px],[data-ec-liq],[data-ec-line],[data-ec-lg],[data-ec-lgp],[data-ec-b],[data-ec-s],[data-ec-sort]");
+    if (!t) return;
+    var u = EC.ui, d = t.dataset;
+    if (d.ecView) { u.view = d.ecView; EC.sel = null; }
+    else if (d.ecWhen) u.when = d.ecWhen;
+    else if (d.ecBy) { u.by = d.ecBy; EC.sel = null; }
+    else if (d.ecStep) { u.step = Number(d.ecStep); EC.sel = null; }
+    else if (d.ecCap) u.cap = d.ecCap;
+    else if (d.ecPx) u.px = d.ecPx;
+    else if (d.ecLiq) u.liq = d.ecLiq;
+    else if (d.ecLine) { u.line = Number(d.ecLine); if (EC.sel && !EC.sel.s) EC.sel = null; }
+    else if (d.ecLgp) u.lg = d.ecLgp === "big" ? EC_BIG5.slice() : Object.keys(EC_LG);
+    else if (d.ecLg) u.lg = u.lg.indexOf(d.ecLg) !== -1 ? u.lg.filter(function (x) { return x !== d.ecLg; }) : u.lg.concat(d.ecLg);
+    else if (d.ecSort) { if (u.sort === d.ecSort) u.dir = -u.dir; else { u.sort = d.ecSort; u.dir = 1; } }
+    else if (d.ecS) EC.sel = { s: d.ecS };
+    else if (d.ecB != null) EC.sel = { b: Number(d.ecB), c: d.ecC != null ? Number(d.ecC) : null };
+    ecRender();
+    if (d.ecB != null || d.ecS) { var det = root.querySelector(".ec-detail"); if (det) det.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  });
+
   // ---------- Rubriques (on request, 2026-10-31) ----------
   // The 15 tabs sorted into 5 groups: the group row on top, the active
   // group's tabs as pills underneath (the .tab-btn buttons themselves, so
@@ -24291,7 +24598,7 @@ installPolyV2Compat(window);
     { id: "cmp", label: "⚖️ Comparateur", tabs: ["comparateur", "cmp-auto", "cmp-pick"] },
     { id: "alertes", label: "🔔 Alertes", tabs: ["alertes"] },
     { id: "signaux", label: "📡 Signaux", tabs: ["q90", "value-trades", "copiables", "auto-bigtrade", "by-match", "recent-trades", "trades-profiles"] },
-    { id: "labo", label: "🔬 Labo", tabs: ["analyse", "census", "goaltrack", "gt-pick", "sandbox"] }
+    { id: "labo", label: "🔬 Labo", tabs: ["ecarts", "analyse", "census", "goaltrack", "gt-pick", "sandbox"] }
   ];
   function tabGroupOf(tab) { return TAB_GROUPS.filter(function (g) { return g.tabs.indexOf(tab) !== -1; })[0] || TAB_GROUPS.filter(function (g) { return g.id === "signaux"; })[0]; }
   function renderTabGroups() {
