@@ -3402,6 +3402,12 @@
   .ec-dt tr:hover td { background: var(--row-hover); }
   .ec-dt a { color: var(--accent); text-decoration: none; } .ec-dt a:hover { text-decoration: underline; }
   .ec-scroll { overflow-x: auto; }
+  .ec-search { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 10px; }
+  .ec-search input { font: inherit; font-size: 14px; width: 300px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
+  .ec-search input:focus { outline: none; border-color: var(--gold); }
+  .ec-hits { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--text-dim); }
+  .ec-hit-chip { font: inherit; font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--panel)); color: var(--text); cursor: pointer; }
+  .ec-tbl td.ec-c.ec-hit { background: color-mix(in srgb, var(--gold) 13%, var(--panel)); }
   .ec-dt tr.ec-hl td { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
   .ec-won { color: var(--green); font-weight: 700; } .ec-lost { color: var(--red); font-weight: 700; } .ec-void { color: var(--text-dim); }
   .ec-tag { font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--row-hover); color: var(--text-dim); }
@@ -24418,9 +24424,28 @@ installPolyV2Compat(window);
   function ecChips(group, items, cur) {
     return items.map(function (it) { return '<button type="button" class="ec-chip' + (String(it[0]) === String(cur) ? " on" : "") + '" data-ec-' + group + '="' + esc(String(it[0])) + '"' + (it[2] ? ' title="' + esc(it[2]) + '"' : "") + '>' + it[1] + '</button>'; }).join("");
   }
+  // Team search (on request): highlights the UPCOMING matches of that team
+  // (not yet played, kickoff ahead) — dots in the table, points in the scatter.
+  var EC_ALIAS = { om: "marseille", ol: "lyonnais", psg: "paris saint", juve: "juventus", barca: "barcelona", "man utd": "manchester united", "man united": "manchester united", "man city": "manchester city", spurs: "tottenham", inter: "internazionale", atleti: "atletico", bayern: "bayern" };
+  function ecNorm(x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function ecHit(r) {
+    var q = ecNorm(EC.q).trim();
+    if (!q || r.m.sc || r.m.ko <= Date.now() / 1000) return false;
+    var hay = ecNorm(r.m.h + " | " + r.m.a), codes = String(r.m.s || "").split("-").slice(1, 3);
+    if (EC_ALIAS[q] && hay.indexOf(EC_ALIAS[q]) !== -1) return true;
+    if (q.length < 3) return codes.indexOf(q) !== -1;
+    return hay.indexOf(q) !== -1 || codes.indexOf(q) !== -1;
+  }
   function ecRender() {
-    var root = document.getElementById("ecRoot");
-    if (!root) return;
+    var host = document.getElementById("ecRoot");
+    if (!host) return;
+    if (!document.getElementById("ecBody")) {
+      host.innerHTML = '<div class="ec-search"><input type="search" id="ecQ" placeholder="🔎 Équipe : ses prochains matchs en surbrillance" autocomplete="off"><div class="ec-hits" id="ecHits"></div></div><div id="ecBody"></div>';
+      var inp = document.getElementById("ecQ");
+      inp.value = EC.q || "";
+      inp.addEventListener("input", function () { EC.q = inp.value; ecRender(); });
+    }
+    var root = document.getElementById("ecBody");
     if (!EC.data) { root.innerHTML = EC.err ? '<div class="loading-state">Données indisponibles (' + esc(EC.err) + ').</div>' : '<div class="loading-state">Chargement…</div>'; return; }
     ecSave();
     var u = EC.ui, all = EC.data.m || [], cnt = {};
@@ -24438,13 +24463,27 @@ installPolyV2Compat(window);
       '<div class="ec-grp"><b>Prix</b>' + ecChips("cap", [["all", "Dernier relevé", "Le prix le plus récent : relu toutes les 2 h jusqu'au match, figé 30-90 min avant le coup d'envoi"], ["near", "Figé ≈ 1 h avant", "Seulement les matchs dont le relevé de référence (30-90 min avant le coup d'envoi) est fait"]], u.cap) +
       ecChips("px", [["avg", "Moyen 1 000 $"], ["eff", "Frais inclus", "Prix moyen + frais Polymarket des paris sportifs"]], u.px) + '</div>' +
       '<div class="ec-grp"><b>Liquidité</b>' + ecChips("liq", [["1", "1 000 $ remplis", "Ligne gardée si les 1 000 $ passent en entier et qu'un acheteur est à 4 ¢ maximum sous le prix payé"], ["0", "Tout"]], u.liq) + '</div></div>';
-    var rows = ecRows(), near = rows.filter(function (r) { return r.m.c === 1; }).length, played = rows.filter(function (r) { return r.m.sc; }).length;
+    var rows = ecRows();
+    ecHitsRender(rows);
+    var near = rows.filter(function (r) { return r.m.c === 1; }).length, played = rows.filter(function (r) { return r.m.sc; }).length;
     var last = EC.data.last;
     h += '<p class="ec-stats"><b>' + rows.length + '</b> matchs · <b>' + near + '</b> figés ≈ 1 h avant · <b>' + played + '</b> joués (résultat connu)' + (last ? ' · robot passé ' + esc(new Date(last.at * 1000).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" })) : "") + '</p>';
     var bk = ecBuckets(rows);
     h += u.view === "plot" ? ecPlotHtml(rows) : ecTableHtml(bk);
     h += ecDetailHtml(rows, bk);
     root.innerHTML = h;
+  }
+  function ecHitsRender(rows) {
+    var el = document.getElementById("ecHits");
+    if (!el) return;
+    if (!ecNorm(EC.q).trim()) { el.innerHTML = ""; return; }
+    var seen = {}, hits = ((EC.data && EC.data.m) || []).map(ecPrep).filter(function (r) { if (!r || seen[r.m.s] || !ecHit(r)) return false; seen[r.m.s] = 1; return true; }).sort(function (a, b) { return a.m.ko - b.m.ko; });
+    if (!hits.length) { el.innerHTML = "aucun match à venir pour « " + esc(EC.q) + " »"; return; }
+    var shown = {}; rows.forEach(function (r) { shown[r.m.s] = 1; });
+    el.innerHTML = hits.length + " match" + (hits.length > 1 ? "s" : "") + " à venir :" + hits.map(function (r) {
+      var d = new Date(r.m.ko * 1000);
+      return '<button type="button" class="ec-hit-chip" data-ec-s="' + esc(r.m.s) + '"' + (shown[r.m.s] ? "" : ' title="Masqué par les filtres (compétition…)" style="opacity:.55"') + '>' + esc(r.m.t.replace(/ vs\.? /, " – ")) + ' · ' + esc(d.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })) + '</button>';
+    }).join("");
   }
   // View A: same axis WIDTH for a whole column (spreads compare row to row), centred on each row's median
   function ecTableHtml(bk) {
@@ -24463,24 +24502,30 @@ installPolyV2Compat(window);
       EC_COLS.forEach(function (c, ci) {
         var v = rs.map(function (r) { return r.lines[ci]; }).filter(ecLineOk), sel = EC.sel && EC.sel.b === b && EC.sel.c === ci ? " ec-sel" : "";
         if (!v.length) { h += '<td class="ec-c' + sel + '" data-ec-b="' + b + '" data-ec-c="' + ci + '"><span class="ec-meta">—</span></td>'; return; }
+        var items = rs.filter(function (r) { return ecLineOk(r.lines[ci]); }).map(function (r) { return { p: ecPrice(r.lines[ci]), hl: ecHit(r) }; });
+        var anyHit = items.some(function (it) { return it.hl; });
         var ps = v.map(ecPrice), mn = Math.min.apply(null, ps), mx = Math.max.apply(null, ps), md = ecQ(ps, 0.5), n = v.length;
         var done = v.filter(function (ln) { return ln.res != null; }), won = done.reduce(function (s, ln) { return s + ln.res; }, 0);
-        h += '<td class="ec-c' + sel + '" data-ec-b="' + b + '" data-ec-c="' + ci + '"><div class="ec-rng">' + (n > 1 ? ecFmt(mn) + " – " + ecFmt(mx) : ecFmt(mn)) + '<span class="ec-n ' + (n >= 20 ? "g" : n >= 5 ? "y" : "r") + '">' + n + '</span></div>' +
-          ecStrip(ps, md - hw[ci], md + hw[ci]) + '<div class="ec-meta">méd ' + ecFmt(md) + '</div>' +
+        h += '<td class="ec-c' + sel + (anyHit ? " ec-hit" : "") + '" data-ec-b="' + b + '" data-ec-c="' + ci + '"><div class="ec-rng">' + (n > 1 ? ecFmt(mn) + " – " + ecFmt(mx) : ecFmt(mn)) + '<span class="ec-n ' + (n >= 20 ? "g" : n >= 5 ? "y" : "r") + '">' + n + '</span></div>' +
+          ecStrip(items, md - hw[ci], md + hw[ci]) + '<div class="ec-meta">méd ' + ecFmt(md) + '</div>' +
           (done.length ? '<div class="ec-wr ' + (won / done.length >= md ? "ec-won" : "ec-lost") + '">' + Math.round(won / done.length * 100) + ' % gagnés sur ' + done.length + '</div>' : "") + '</td>';
       });
       h += '</tr>';
     });
     return h + '</tbody></table><div class="ec-legend"><span><span class="ec-dot" style="background:var(--accent)"></span>un match</span><span>trait = médiane</span><span><span class="ec-dot" style="background:color-mix(in srgb, var(--accent) 30%, transparent);border-radius:2px"></span>moitié centrale des matchs (dès 4)</span>' +
-      '<span>nombre de matchs : <span class="ec-n g">20+</span> fiable <span class="ec-n y">5-19</span> indicatif <span class="ec-n r">&lt;5</span> anecdotique</span><span>Même largeur d\'axe dans une colonne : l\'étalement se compare d\'une tranche à l\'autre.</span></div>';
+      '<span>nombre de matchs : <span class="ec-n g">20+</span> fiable <span class="ec-n y">5-19</span> indicatif <span class="ec-n r">&lt;5</span> anecdotique</span><span>Même largeur d\'axe dans une colonne : l\'étalement se compare d\'une tranche à l\'autre.</span>' + (ecNorm(EC.q).trim() ? '<span><span class="ec-dot" style="background:var(--gold)"></span>prochain match de l\'équipe cherchée</span>' : "") + '</div>';
   }
-  function ecStrip(ps, lo, hi) {
+  function ecStrip(items, lo, hi) {
+    var ps = items.map(function (it) { return it.p; });
     var W = 140, H = 28, X = function (v) { return 6 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (W - 12); };
     var g = '<svg class="ec-strip" width="' + W + '" height="' + H + '"><line x1="6" x2="' + (W - 6) + '" y1="16" y2="16" stroke="var(--panel-border)"/>';
     if (ps.length >= 4) { var q1 = ecQ(ps, 0.25), q3 = ecQ(ps, 0.75); g += '<rect x="' + X(q1) + '" y="9" width="' + Math.max(2, X(q3) - X(q1)) + '" height="14" rx="3" fill="var(--accent)" opacity=".22"/>'; }
-    ps.forEach(function (x, i) { g += '<circle cx="' + X(x) + '" cy="' + (16 + ((i % 3) - 1) * 3) + '" r="3.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.5"/>'; });
+    items.forEach(function (it, i) { if (!it.hl) g += '<circle cx="' + X(it.p) + '" cy="' + (16 + ((i % 3) - 1) * 3) + '" r="3.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.5"/>'; });
     var md = ecQ(ps, 0.5);
-    return g + '<line x1="' + X(md) + '" x2="' + X(md) + '" y1="5" y2="27" stroke="var(--text)" stroke-width="2"/></svg>';
+    g += '<line x1="' + X(md) + '" x2="' + X(md) + '" y1="5" y2="27" stroke="var(--text)" stroke-width="2"/>';
+    // the searched team's upcoming matches, on top
+    items.forEach(function (it) { if (it.hl) g += '<circle cx="' + X(it.p) + '" cy="16" r="6" fill="var(--gold)" stroke="var(--text)" stroke-width="2"/>'; });
+    return g + '</svg>';
   }
   // View C: one line, x = favourite's price, y = line price, colour = goals expected (over 2,5)
   function ecPlotHtml(rows) {
@@ -24506,13 +24551,13 @@ installPolyV2Compat(window);
     var path = "";
     k3.forEach(function (b) { if (B3[b].length >= 3) path += (path ? " L" : "M") + X((b + 1.5) / 100) + " " + Y(ecQ(B3[b], 0.5)); });
     if (path) g += '<path d="' + path + '" fill="none" stroke="var(--text)" stroke-width="2" stroke-dasharray="5 4" opacity=".75"/>';
-    pts.forEach(function (r) {
-      var ln = r.lines[ci], open = r.m.o25 != null && r.m.o25 >= 0.55, res = ln.res;
+    pts.slice().sort(function (a, b) { return ecHit(a) - ecHit(b); }).forEach(function (r) {
+      var ln = r.lines[ci], open = r.m.o25 != null && r.m.o25 >= 0.55, res = ln.res, hit = ecHit(r);
       var sel = EC.sel && EC.sel.s === r.m.s;
-      g += '<circle data-ec-s="' + esc(r.m.s) + '" cx="' + X(xv(r)) + '" cy="' + Y(ecPrice(ln)) + '" r="' + (sel ? 8 : 6) + '" fill="' + (open ? "var(--tier-b)" : "var(--accent)") + '" stroke="' + (res === 0 ? "var(--red)" : res === 1 ? "var(--green)" : "var(--panel)") + '" stroke-width="2"><title>' + esc(r.m.t) + " — " + ecFmt(ecPrice(ln)) + (r.m.o25 != null ? " · +2,5 buts " + Math.round(r.m.o25 * 100) + " %" : "") + (res == null ? "" : res === 1 ? " · ✓ gagné" : res === 0 ? " · ✗ perdu" : " · remboursé") + '</title></circle>';
+      g += '<circle data-ec-s="' + esc(r.m.s) + '" cx="' + X(xv(r)) + '" cy="' + Y(ecPrice(ln)) + '" r="' + (hit ? 10 : sel ? 8 : 6) + '" fill="' + (hit ? "var(--gold)" : open ? "var(--tier-b)" : "var(--accent)") + '" stroke="' + (hit ? "var(--text)" : res === 0 ? "var(--red)" : res === 1 ? "var(--green)" : "var(--panel)") + '" stroke-width="' + (hit ? 3 : 2) + '"><title>' + esc(r.m.t) + " — " + ecFmt(ecPrice(ln)) + (r.m.o25 != null ? " · +2,5 buts " + Math.round(r.m.o25 * 100) + " %" : "") + (res == null ? "" : res === 1 ? " · ✓ gagné" : res === 0 ? " · ✗ perdu" : " · remboursé") + '</title></circle>';
     });
     g += '</svg>';
-    return h + g + '<div class="ec-legend"><span><span class="ec-dot" style="background:var(--accent)"></span>match attendu fermé (+2,5 buts &lt; 55 %)</span><span><span class="ec-dot" style="background:var(--tier-b)"></span>match attendu ouvert (+2,5 buts ≥ 55 %)</span><span>- - - médiane par tranche de 3 ¢ : les points dessous sont moins chers que la normale</span><span>contour vert ✓ / rouge ✗ une fois joué</span><span>clic = le match</span></div></div>';
+    return h + g + '<div class="ec-legend"><span><span class="ec-dot" style="background:var(--accent)"></span>match attendu fermé (+2,5 buts &lt; 55 %)</span><span><span class="ec-dot" style="background:var(--tier-b)"></span>match attendu ouvert (+2,5 buts ≥ 55 %)</span><span>- - - médiane par tranche de 3 ¢ : les points dessous sont moins chers que la normale</span><span>contour vert ✓ / rouge ✗ une fois joué</span><span>clic = le match</span>' + (ecNorm(EC.q).trim() ? '<span><span class="ec-dot" style="background:var(--gold)"></span>prochain match de l\'équipe cherchée</span>' : "") + '</div></div>';
   }
   function ecDetailHtml(rows, bk) {
     var u = EC.ui, sel = EC.sel;
@@ -24539,16 +24584,16 @@ installPolyV2Compat(window);
     var now = Date.now() / 1000;
     var h = '<div class="ec-detail"><h3>' + esc(title) + ' — ' + list.length + ' match' + (list.length > 1 ? "s" : "") + '</h3><p class="ec-hint">' +
       (col ? "« vs médiane » : combien cette ligne coûte de plus ou de moins que la médiane des matchs de la même tranche (négatif = moins cher). Regarde aussi « +2,5 buts » : un match attendu ouvert a logiquement des lignes +X moins chères. Lignes grisées = exclues (1 000 $ pas remplis ou carnet creux)." : "Tous les matchs de la tranche, avec leurs prix +X.") + '</p>';
-    h += '<div class="ec-scroll"><table class="ec-dt"><thead><tr>' + th("ko", "Date") + th("lg", "Compétition") + th("t", "Match") + '<th>Favori</th>' + th("fav", "Moneyline F / N / O") + th("o25", "+2,5 buts");
+    h += '<div class="ec-scroll"><table class="ec-dt"><thead><tr>' + th("ko", "Date") + th("lg", "Compétition") + th("t", "Match") + '<th>' + (col && col.k === "O" ? "Outsider" : "Favori") + '</th>' + th("fav", "Moneyline F / N / O") + th("o25", "+2,5 buts");
     if (col) h += th("p", col.t) + '<th>vs médiane</th><th>Rempli</th>';
     else h += EC_COLS.map(function (c) { return '<th>' + c.t.replace("Outsider", "Out.").replace("Favori", "Fav.") + '</th>'; }).join("");
     h += '<th>Relevé</th><th>Score</th>' + (col ? "<th>Ligne</th>" : "") + '</tr></thead><tbody>';
     list.forEach(function (r) {
       var m = r.m, ln = col ? r.lines[ci] : null, d = new Date(m.ko * 1000);
       var cap = m.c === 1 ? '<span class="ec-tag near">figé ≈ 1 h avant</span>' : '<span class="ec-tag">' + (m.ko > now ? "il y a " + Math.max(1, Math.round((now - m.at) / 60)) + " min" : Math.round((m.ko - m.at) / 3600) + " h avant") + '</span>';
-      var cls = (ln && !ecLineOk(ln) ? ' style="opacity:.45"' : "") + (sel.s === m.s ? ' class="ec-hl"' : "");
+      var cls = (ln && !ecLineOk(ln) ? ' style="opacity:.45"' : "") + (sel.s === m.s || ecHit(r) ? ' class="ec-hl"' : "");
       h += '<tr' + cls + '><td>' + esc(d.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })) + '</td><td>' + esc(EC_LG[m.lg] || m.lg) + '</td>' +
-        '<td class="ec-mt"><a href="https://polymarket.com/event/' + esc(m.s) + '" target="_blank" rel="noopener">' + esc(m.t) + '</a></td><td>' + esc(r.fav === "H" ? m.h : m.a) + '</td>' +
+        '<td class="ec-mt"><a href="https://polymarket.com/event/' + esc(m.s) + '" target="_blank" rel="noopener">' + esc(m.t) + '</a></td><td>' + esc((col && col.k === "O" ? r.fav !== "H" : r.fav === "H") ? m.h : m.a) + '</td>' +
         '<td class="ec-num">' + ecFmt(r.pf) + ' / ' + (m.ml.d != null ? ecFmt(m.ml.d) : "—") + ' / ' + ecFmt(r.pd) + '</td><td class="ec-num">' + (m.o25 != null ? Math.round(m.o25 * 100) + " %" : "—") + '</td>';
       if (col) {
         var dv = md != null ? ecPrice(ln) - md : null;
@@ -24589,7 +24634,7 @@ installPolyV2Compat(window);
   // group's tabs as pills underneath (the .tab-btn buttons themselves, so
   // every existing handler keeps working). A group reopens on its last tab.
   var TAB_GROUPS = [
-    { id: "epargne", label: "💰 Épargne Avenir", tabs: ["ea"] },
+    { id: "epargne", label: "💰 Épargne Avenir", tabs: ["ea", "ecarts"] },
     { id: "test10k", label: "🧪 Test 10 k$", tabs: ["bk"] },
     { id: "traders", label: "👥 Traders & copie", tabs: ["traders"] },
     // Every former « Mes paris » tab, still read and synced as before
@@ -24598,7 +24643,7 @@ installPolyV2Compat(window);
     { id: "cmp", label: "⚖️ Comparateur", tabs: ["comparateur", "cmp-auto", "cmp-pick"] },
     { id: "alertes", label: "🔔 Alertes", tabs: ["alertes"] },
     { id: "signaux", label: "📡 Signaux", tabs: ["q90", "value-trades", "copiables", "auto-bigtrade", "by-match", "recent-trades", "trades-profiles"] },
-    { id: "labo", label: "🔬 Labo", tabs: ["ecarts", "analyse", "census", "goaltrack", "gt-pick", "sandbox"] }
+    { id: "labo", label: "🔬 Labo", tabs: ["analyse", "census", "goaltrack", "gt-pick", "sandbox"] }
   ];
   function tabGroupOf(tab) { return TAB_GROUPS.filter(function (g) { return g.tabs.indexOf(tab) !== -1; })[0] || TAB_GROUPS.filter(function (g) { return g.id === "signaux"; })[0]; }
   function renderTabGroups() {
