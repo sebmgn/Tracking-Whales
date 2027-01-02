@@ -24373,7 +24373,7 @@ installPolyV2Compat(window);
     { k: "O", x: 4.5, t: "Outsider +4,5", s: "ne perd pas de 5+" }
   ];
   var EC = { data: null, loadedAt: 0, loading: false, err: null, sel: null, timer: null,
-    ui: { lg: EC_BIG5.slice(), view: "table", by: "fav", step: 3, cap: "all", when: "all", px: "avg", liq: "1", line: 1, color: "goals", thr: 1, wmin: 92, wfold: false, wline: "all", wsort: "dm", wdir: 1, sort: "p", dir: 1 } };
+    ui: { lg: EC_BIG5.slice(), view: "table", by: "fav", step: 3, cap: "all", when: "all", px: "avg", liq: "1", line: 1, color: "goals", thr: 1, wmin: 92, wfold: false, day: "all", wline: "all", wsort: "dm", wdir: 1, sort: "p", dir: 1 } };
   try { var ecSaved = JSON.parse(localStorage.getItem("ecartsUi") || "null"); if (ecSaved) for (var ecK in ecSaved) if (ecK in EC.ui) EC.ui[ecK] = ecSaved[ecK]; } catch (e) { /* defaults */ }
   if (/^(fair|val|rel)$/.test(EC.ui.wsort)) { EC.ui.wsort = "dm"; EC.ui.wdir = 1; }
   if (EC.ui.color === "val") EC.ui.color = "goals";
@@ -24425,8 +24425,23 @@ installPolyV2Compat(window);
       if (u.cap === "near" && r.m.c !== 1) return false;
       if (!allWhen && u.when === "next" && (r.m.sc || r.m.ko < now)) return false;
       if (!allWhen && u.when === "done" && !r.m.sc) return false;
+      if (!allWhen && u.day !== "all" && ecDayKey(r.m.ko) !== u.day) return false;
       return true;
     });
+  }
+  // Day filter (on request, 2027-01-02): kickoff day in local time, one chip
+  // per day of the coming week (today → +6) plus any day still selected.
+  function ecDayKey(ko) { var d = new Date(ko * 1000); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function ecDayChips() {
+    var u = EC.ui, cnt = {}, today = ecDayKey(Date.now() / 1000), tomorrow = ecDayKey(Date.now() / 1000 + 86400);
+    ((EC.data && EC.data.m) || []).forEach(function (m) { if (u.lg.indexOf(m.lg) !== -1) { var k = ecDayKey(m.ko); cnt[k] = (cnt[k] || 0) + 1; } });
+    var days = [];
+    for (var i = 0; i < 7; i++) days.push(ecDayKey(Date.now() / 1000 + i * 86400));
+    if (u.day !== "all" && days.indexOf(u.day) === -1) days.unshift(u.day);
+    var lab = function (k) { var p = k.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); var w = d.toLocaleDateString("fr-FR", { weekday: "long" }); return (k === today ? "Aujourd'hui" : k === tomorrow ? "Demain" : w.charAt(0).toUpperCase() + w.slice(1)) + " " + p[2] + "/" + p[1]; };
+    return '<button type="button" class="ec-chip' + (u.day === "all" ? " on" : "") + '" data-ec-day="all">Tous</button>' + days.map(function (k) {
+      return '<button type="button" class="ec-chip' + (u.day === k ? " on" : "") + '" data-ec-day="' + k + '"' + (cnt[k] ? "" : ' style="opacity:.45"') + '>' + lab(k) + '<small>' + (cnt[k] || 0) + '</small></button>';
+    }).join("");
   }
   function ecBucket(r) { var v = (EC.ui.by === "fav" ? r.pf : r.gap) * 100; return Math.floor(v / EC.ui.step) * EC.ui.step; }
   function ecBuckets(rows) {
@@ -24472,6 +24487,7 @@ installPolyV2Compat(window);
     h += '<div class="ec-bar">' +
       '<div class="ec-grp"><b>Vue</b>' + ecChips("view", [["table", "📋 Tableau"], ["plot", "✦ Nuage de points"], ["sim", "📈 Paris simulés", "1 000 $ simulés sur chaque ligne « à regarder » au relevé ≈ 1 h avant le match"]], u.view) + '</div>' +
       '<div class="ec-grp"><b>Matchs</b>' + ecChips("when", [["all", "Tous"], ["next", "À venir"], ["done", "Joués"]], u.when) + '</div>' +
+      '<div class="ec-grp"><b>Jour</b>' + ecDayChips() + '</div>' +
       '<div class="ec-grp"><b>Classer par</b>' + ecChips("by", [["fav", "Cote du favori"], ["gap", "Écart entre les 2 équipes"]], u.by) + '</div>' +
       (u.view === "table" ? '<div class="ec-grp"><b>Tranches</b>' + ecChips("step", [[2, "2 ¢"], [3, "3 ¢"], [5, "5 ¢"], [10, "10 ¢"]], u.step) + '</div>' : "") +
       '<div class="ec-grp"><b>Prix</b>' + ecChips("cap", [["all", "Dernier relevé", "Le prix le plus récent : relu toutes les 2 h jusqu'au match, figé 30-90 min avant le coup d'envoi"], ["near", "Figé ≈ 1 h avant", "Seulement les matchs dont le relevé de référence (30-90 min avant le coup d'envoi) est fait"]], u.cap) +
@@ -24517,7 +24533,7 @@ installPolyV2Compat(window);
   }
   function ecWatchHtml(ref) {
     var u = EC.ui, list = [];
-    ref.forEach(function (r) { EC_COLS.forEach(function (c, ci) { var f = ecFlag(r, ci); if (f && ecPrice(r.lines[ci]) >= u.wmin / 100 - 1e-9 && (u.wline === "all" || String(ci) === String(u.wline))) list.push({ r: r, ci: ci, f: f }); }); });
+    ref.forEach(function (r) { EC_COLS.forEach(function (c, ci) { var f = ecFlag(r, ci); if (f && ecPrice(r.lines[ci]) >= u.wmin / 100 - 1e-9 && (u.wline === "all" || String(ci) === String(u.wline)) && (u.day === "all" || ecDayKey(r.m.ko) === u.day)) list.push({ r: r, ci: ci, f: f }); }); });
     // sortable columns (on request): click a header, click again to reverse
     var wkey = function (x) { var ln = x.r.lines[x.ci]; return { t: x.r.m.t, ko: x.r.m.ko, l: x.ci * 10 + x.r.pf, p: ecPrice(ln), thr: x.f.t.thr, dm: ecPrice(ln) - x.f.t.md, at: -x.r.m.at }[u.wsort]; };
     list.sort(function (a, b) { var ka = wkey(a), kb = wkey(b); var c = typeof ka === "string" ? ka.localeCompare(kb) : ka - kb; return c * u.wdir || (a.f.dm - b.f.dm); });
@@ -24552,6 +24568,7 @@ installPolyV2Compat(window);
     ((EC.data && EC.data.m) || []).forEach(function (m) {
       if (!m.pk || !m.pk.l || m.c !== 1) return;
       if (u.lg.length && u.lg.indexOf(m.lg) === -1) return;
+      if (u.day !== "all" && ecDayKey(m.ko) !== u.day) return;
       EC_COLS.forEach(function (c, ci) {
         var k = c.k + "+" + c.x, q = m.pk.l[k];
         if (!q || q.md == null) return;
@@ -24774,7 +24791,7 @@ installPolyV2Compat(window);
   document.addEventListener("click", function (e) {
     var root = document.getElementById("ecRoot");
     if (!root || !root.contains(e.target)) return;
-    var t = e.target.closest("[data-ec-view],[data-ec-when],[data-ec-by],[data-ec-step],[data-ec-cap],[data-ec-px],[data-ec-liq],[data-ec-line],[data-ec-color],[data-ec-thr],[data-ec-wmin],[data-ec-fold],[data-ec-wline],[data-ec-wsort],[data-ec-lg],[data-ec-go],[data-ec-lgp],[data-ec-b],[data-ec-s],[data-ec-sort]");
+    var t = e.target.closest("[data-ec-view],[data-ec-when],[data-ec-by],[data-ec-step],[data-ec-cap],[data-ec-px],[data-ec-liq],[data-ec-line],[data-ec-color],[data-ec-thr],[data-ec-wmin],[data-ec-day],[data-ec-fold],[data-ec-wline],[data-ec-wsort],[data-ec-lg],[data-ec-go],[data-ec-lgp],[data-ec-b],[data-ec-s],[data-ec-sort]");
     if (!t) return;
     var u = EC.ui, d = t.dataset;
     if (t.tagName === "A") e.preventDefault();
@@ -24789,6 +24806,7 @@ installPolyV2Compat(window);
     else if (d.ecThr) u.thr = Number(d.ecThr);
     else if (d.ecWmin != null) u.wmin = Number(d.ecWmin);
     else if (d.ecFold) u.wfold = !u.wfold;
+    else if (d.ecDay) u.day = d.ecDay;
     else if (d.ecWline != null) u.wline = d.ecWline;
     else if (d.ecWsort) { if (u.wsort === d.ecWsort) u.wdir = -u.wdir; else { u.wsort = d.ecWsort; u.wdir = /^(t|ko|l|p|thr|dm)$/.test(d.ecWsort) ? 1 : -1; } }
     else if (d.ecGo) { u.view = "table"; EC.sel = { b: Number(d.ecB), c: Number(d.ecC), go: d.ecGo }; }
